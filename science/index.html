@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Science — ROMAN IVANOV</title>
+  <meta name="description" content="Roman Ivanov, PhD — Researcher at Tallinn University of Technology (TalTech). Materials Science, Graphene Nanofibers, MAX Phases, MXenes.">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0d0d0d;
+      --surface-hover: #141414;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.45);
+      --text: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.78);
+      --text-muted: rgba(255, 255, 255, 0.5);
+      --text-dim: rgba(255, 255, 255, 0.35);
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .page {
+      min-height: 100vh;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 36px 48px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* =========================================================
+       HEADER
+       ========================================================= */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: clamp(16px, 1.8vw, 20px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color var(--transition), transform var(--transition);
+    }
+
+    .back-link:hover {
+      color: var(--text);
+      transform: translateX(-4px);
+    }
+
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font: inherit;
+      cursor: pointer;
+      padding: 4px 2px;
+      position: relative;
+      transition: color var(--transition);
+    }
+
+    .lang-btn:hover,
+    .lang-btn.active {
+      color: var(--text);
+    }
+
+    .lang-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background-color: var(--text);
+    }
+
+    .lang-sep {
+      color: var(--text-dim);
+      user-select: none;
+    }
+
+    /* =========================================================
+       CONTENT
+       ========================================================= */
+    .content {
+      padding: 48px 0 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 4.2vw, 48px);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .hero-role {
+      font-size: clamp(16px, 1.6vw, 19px);
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .hero-bio {
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text-muted);
+      max-width: 780px;
+    }
+
+    /* Academic Profile Links */
+    .profiles-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 6px;
+    }
+
+    .profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      transition:
+        border-color var(--transition),
+        background-color var(--transition),
+        transform var(--transition);
+    }
+
+    .profile-chip:hover {
+      border-color: #ffffff;
+      background-color: var(--surface-hover);
+      transform: translateY(-2px);
+    }
+
+    .profile-chip span.ext {
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    /* Sections */
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .section-note {
+      font-size: 12px;
+      color: var(--text-dim);
+      letter-spacing: 0.04em;
+    }
+
+    /* Research Interests Tags */
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag {
+      padding: 8px 14px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* Education & Affiliation Grid */
+    .cv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .cv-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cv-period {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .cv-heading {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .cv-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Publications List */
+    .pub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pub-item {
+      display: block;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 20px 24px;
+      text-decoration: none;
+      color: inherit;
+      transition:
+        border-color var(--transition),
+        background-color var(--transition),
+        transform var(--transition);
+    }
+
+    .pub-item:hover {
+      border-color: #ffffff;
+      background-color: var(--surface-hover);
+      transform: translateX(4px);
+    }
+
+    .pub-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .pub-year {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .pub-title {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .pub-venue {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .pub-status {
+      padding: 24px;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    /* =========================================================
+       FOOTER
+       ========================================================= */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    .footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .footer a:hover {
+      color: var(--text);
+    }
+
+    @media (max-width: 820px) {
+      .page {
+        padding: 24px 24px 36px;
+      }
+
+      .cv-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .content {
+        padding: 32px 0 48px;
+        gap: 36px;
+      }
+
+      .pub-item {
+        padding: 16px 18px;
+      }
+
+      .footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <a href="../" class="back-link">
+        <span>←</span>
+        <span>ROMAN IVANOV</span>
+      </a>
+      <nav class="lang-switcher" aria-label="Language switcher">
+        <button type="button" class="lang-btn" data-lang="et">ET</button>
+        <span class="lang-sep">|</span>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <span class="lang-sep">|</span>
+        <button type="button" class="lang-btn" data-lang="ru">RU</button>
+      </nav>
+    </header>
+
+    <main class="content">
+      <!-- Hero / Summary -->
+      <section class="hero">
+        <div class="eyebrow" data-i18n="eyebrow">SCIENCE &amp; RESEARCH</div>
+        <h1 class="hero-title" data-i18n="name">Roman Ivanov, PhD</h1>
+        <p class="hero-role" data-i18n="role">
+          Researcher, Department of Mechanical and Industrial Engineering — Tallinn University of Technology (TalTech)
+        </p>
+        <p class="hero-bio" data-i18n="bio">
+          Materials scientist specializing in ceramic and metal-ceramic composites, graphene-augmented inorganic nanofibers (GAIN), MAX phases, MXenes, tribology, and functional nanomaterials for sensing, EMI shielding, and additive manufacturing.
+        </p>
+
+        <div class="profiles-bar">
+          <a href="https://orcid.org/0000-0002-7262-4125" target="_blank" rel="noopener noreferrer" class="profile-chip">
+            <span>ORCID: 0000-0002-7262-4125</span>
+            <span class="ext">↗</span>
+          </a>
+          <a href="https://www.etis.ee/CV/Roman_Ivanov/eng/" target="_blank" rel="noopener noreferrer" class="profile-chip">
+            <span>ETIS (Estonian Research Information System)</span>
+            <span class="ext">↗</span>
+          </a>
+          <a href="https://scholar.google.com/citations?hl=en&user=-YAZkIAAAAAJ" target="_blank" rel="noopener noreferrer" class="profile-chip">
+            <span>Google Scholar</span>
+            <span class="ext">↗</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Academic Background -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="cvTitle">Affiliation &amp; Education</h2>
+        </div>
+        <div class="cv-grid">
+          <div class="cv-card">
+            <div class="cv-period" data-i18n="affPeriod">Current Affiliation</div>
+            <div class="cv-heading" data-i18n="affTitle">Tallinn University of Technology (TalTech)</div>
+            <div class="cv-sub" data-i18n="affDesc">Researcher, School of Engineering, Department of Mechanical and Industrial Engineering</div>
+          </div>
+          <div class="cv-card">
+            <div class="cv-period" data-i18n="phdPeriod">PhD · 2017</div>
+            <div class="cv-heading" data-i18n="phdTitle">Doctor of Philosophy in Mechanical Engineering</div>
+            <div class="cv-sub" data-i18n="phdDesc">Tallinn University of Technology — Chemical vapor deposition of graphene layers on ceramic nanofibers</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Research Areas -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="areasTitle">Research Areas</h2>
+        </div>
+        <div class="tags-list" id="tagsList">
+          <span class="tag">Materials Science &amp; Engineering</span>
+          <span class="tag">Graphene-Augmented Nanofibers (GAIN)</span>
+          <span class="tag">Ceramic &amp; Metal-Ceramic Composites</span>
+          <span class="tag">MAX Phases &amp; MXenes</span>
+          <span class="tag">Tribology &amp; Wear-Resistant Coatings</span>
+          <span class="tag">Additive Manufacturing (3D Printing)</span>
+          <span class="tag">Functional Nanomaterials &amp; Sensors</span>
+        </div>
+      </section>
+
+      <!-- Latest 5 Publications (Live from ORCID API) -->
+      <section class="section">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="pubTitle">Latest 5 Publications</h2>
+          <span class="section-note" data-i18n="pubSource">Auto-synced via ORCID API</span>
+        </div>
+        <div class="pub-list" id="pubList">
+          <div class="pub-status" id="pubStatus" data-i18n="loadingPubs">Loading publications from ORCID...</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a href="../" data-i18n="backHome">← Back to main page</a>
+      <span>romanivanov.ee/science</span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. МУЛЬТИЯЗЫЧНОСТЬ (ET | EN | RU)
+    // =========================================================
+    const I18N = {
+      en: {
+        eyebrow: 'SCIENCE & RESEARCH',
+        name: 'Roman Ivanov, PhD',
+        role: 'Researcher, Department of Mechanical and Industrial Engineering — Tallinn University of Technology (TalTech)',
+        bio: 'Materials scientist specializing in ceramic and metal-ceramic composites, graphene-augmented inorganic nanofibers (GAIN), MAX phases, MXenes, tribology, and functional nanomaterials for sensing, EMI shielding, and additive manufacturing.',
+        cvTitle: 'Affiliation & Education',
+        affPeriod: 'Current Affiliation',
+        affTitle: 'Tallinn University of Technology (TalTech)',
+        affDesc: 'Researcher, School of Engineering, Department of Mechanical and Industrial Engineering',
+        phdPeriod: 'PhD · 2017',
+        phdTitle: 'Doctor of Philosophy in Mechanical Engineering',
+        phdDesc: 'Tallinn University of Technology — Chemical vapor deposition of graphene layers on ceramic nanofibers',
+        areasTitle: 'Research Areas',
+        pubTitle: 'Latest 5 Publications',
+        pubSource: 'Auto-synced via ORCID API',
+        loadingPubs: 'Loading publications from ORCID...',
+        noPubs: 'No publications found. Please view full list on ORCID or Google Scholar.',
+        backHome: '← Back to main page',
+        tags: [
+          'Materials Science & Engineering',
+          'Graphene-Augmented Nanofibers (GAIN)',
+          'Ceramic & Metal-Ceramic Composites',
+          'MAX Phases & MXenes',
+          'Tribology & Wear-Resistant Coatings',
+          'Additive Manufacturing (3D Printing)',
+          'Functional Nanomaterials & Sensors'
+        ]
+      },
+      et: {
+        eyebrow: 'TEADUS JA ARENDUS',
+        name: 'Roman Ivanov, PhD',
+        role: 'Teadur, Mehaanika ja tööstustehnika instituut — Tallinna Tehnikaülikool (TalTech)',
+        bio: 'Materjaliteadlane, kelle peamised uurimissuunad on keraamilised ja metallkeraamilised komposiidid, grafeeniga kaetud keraamilised nanokiud (GAIN), MAX-faasid, MXene-materjalid, triboloogia ning funktsionaalsed nanomaterjalid sensorite ja 3D-printimise jaoks.',
+        cvTitle: 'Töökoht ja haridus',
+        affPeriod: 'Praegune töökoht',
+        affTitle: 'Tallinna Tehnikaülikool (TalTech)',
+        affDesc: 'Teadur, Inseneriteaduskond, Mehaanika ja tööstustehnika instituut',
+        phdPeriod: 'PhD · 2017',
+        phdTitle: 'Filosoofiadoktor (mehaanika ja tööstustehnika)',
+        phdDesc: 'Tallinna Tehnikaülikool — Grafeenikihtide keemiline aurufaasist sadestamine keraamilistele nanokiududele',
+        areasTitle: 'Uurimisvaldkonnad',
+        pubTitle: 'Viimased 5 publikatsiooni',
+        pubSource: 'Automaatne sünkroonimine ORCID API kaudu',
+        loadingPubs: 'Publikatsioonide laadimine ORCID-ist...',
+        noPubs: 'Publikatsioone ei leitud. Vaata täielikku nimekirja ORCID-is või Google Scholaris.',
+        backHome: '← Tagasi avalehele',
+        tags: [
+          'Materjaliteadus ja -tehnoloogia',
+          'Grafeeniga nanokiud (GAIN)',
+          'Keraamilised ja metallkeraamilised komposiidid',
+          'MAX-faasid ja MXene-materjalid',
+          'Triboloogia ja kulumiskindlad katted',
+          'Lisandustootmine (3D-printimine)',
+          'Funktsionaalsed nanomaterjalid ja sensorid'
+        ]
+      },
+      ru: {
+        eyebrow: 'НАУКА И ИССЛЕДОВАНИЯ',
+        name: 'Роман Иванов, PhD',
+        role: 'Научный сотрудник, Департамент механики и промышленной инженерии — Таллиннский технический университет (TalTech)',
+        bio: 'Материаловед, специализирующийся на керамических и металлокерамических композитах, графеновых нановолокнах (GAIN), MAX-фазах, MXene-материалах, трибологии и функциональных наноматериалах для сенсорики, экранирования и аддитивных технологий.',
+        cvTitle: 'Аффилиация и образование',
+        affPeriod: 'Текущая позиция',
+        affTitle: 'Таллиннский технический университет (TalTech)',
+        affDesc: 'Научный сотрудник, Школа инженерии, Департамент механики и промышленной инженерии',
+        phdPeriod: 'PhD · 2017',
+        phdTitle: 'Доктор философии (PhD) в области машиностроения и материаловедения',
+        phdDesc: 'Таллиннский технический университет — Химическое осаждение графеновых слоёв на керамические нановолокна',
+        areasTitle: 'Области исследований',
+        pubTitle: 'Последние 5 публикаций',
+        pubSource: 'Автоподгрузка из ORCID API',
+        loadingPubs: 'Загрузка публикаций из ORCID...',
+        noPubs: 'Публикации не найдены. Полный список доступен в ORCID или Google Scholar.',
+        backHome: '← На главную',
+        tags: [
+          'Материаловедение и инженерия',
+          'Графеновые нановолокна (GAIN)',
+          'Керамические и металлокерамические композиты',
+          'MAX-фазы и MXene-материалы',
+          'Трибология и износостойкие покрытия',
+          'Аддитивные технологии (3D-печать)',
+          'Функциональные наноматериалы и сенсоры'
+        ]
+      }
+    };
+
+    const langButtons = document.querySelectorAll('.lang-btn[data-lang]');
+
+    function detectInitialLang() {
+      const saved = localStorage.getItem('ri_site_lang');
+      if (saved && I18N[saved]) return saved;
+      const browserLang = (navigator.language || '').toLowerCase().slice(0, 2);
+      if (I18N[browserLang]) return browserLang;
+      return 'en';
+    }
+
+    function applyLang(lang) {
+      const dict = I18N[lang] || I18N.en;
+      localStorage.setItem('ri_site_lang', lang);
+      document.documentElement.lang = lang;
+
+      langButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) {
+          el.textContent = dict[key];
+        }
+      });
+
+      const tagsList = document.getElementById('tagsList');
+      if (tagsList && dict.tags) {
+        tagsList.innerHTML = dict.tags
+          .map(tag => `<span class="tag">${escapeHtml(tag)}</span>`)
+          .join('');
+      }
+    }
+
+    langButtons.forEach(btn => {
+      btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+    });
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    applyLang(detectInitialLang());
+
+    // =========================================================
+    // 2. АВТОПОДГРУЗКА ПОСЛЕДНИХ 5 ПУБЛИКАЦИЙ ИЗ ORCID API
+    // =========================================================
+    const ORCID_ID = '0000-0002-7262-4125';
+    const ORCID_API_URL = `https://pub.orcid.org/v3.0/${ORCID_ID}/works`;
+    const CACHE_KEY = 'ri_orcid_works_v1';
+    const CACHE_TTL_MS = 12 * 60 * 60 * 1000; // 12 часов
+
+    function formatWorkType(type) {
+      if (!type) return 'Publication';
+      return type
+        .toLowerCase()
+        .replace(/-/g, ' ')
+        .replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function extractPublicationUrl(summary) {
+      const extIds = summary['external-ids'] && summary['external-ids']['external-id']
+        ? summary['external-ids']['external-id']
+        : [];
+
+      // Приоритет: DOI -> прямой URL -> страница ORCID
+      const doiObj = extIds.find(item => item['external-id-type'] === 'doi');
+      if (doiObj) {
+        if (doiObj['external-id-url'] && doiObj['external-id-url'].value) {
+          return doiObj['external-id-url'].value;
+        }
+        if (doiObj['external-id-value']) {
+          return `https://doi.org/${encodeURIComponent(doiObj['external-id-value']).replace(/%2F/g, '/')}`;
+        }
+      }
+
+      const urlObj = extIds.find(item => item['external-id-url'] && item['external-id-url'].value);
+      if (urlObj) {
+        return urlObj['external-id-url'].value;
+      }
+
+      if (summary.url && summary.url.value) {
+        return summary.url.value;
+      }
+
+      return `https://orcid.org/${ORCID_ID}`;
+    }
+
+    function parseOrcidWorks(data) {
+      const groups = Array.isArray(data.group) ? data.group : [];
+      const items = [];
+
+      groups.forEach(group => {
+        const summaries = group['work-summary'];
+        if (!Array.isArray(summaries) || summaries.length === 0) return;
+
+        // Берём самый информативный summary в группе
+        const s = summaries[0];
+        const title = s.title && s.title.title && s.title.title.value
+          ? s.title.title.value.trim()
+          : '';
+        if (!title) return;
+
+        const pubDate = s['publication-date'] || {};
+        const year = pubDate.year && pubDate.year.value ? Number(pubDate.year.value) : 0;
+        const month = pubDate.month && pubDate.month.value ? Number(pubDate.month.value) : 0;
+        const day = pubDate.day && pubDate.day.value ? Number(pubDate.day.value) : 0;
+
+        const journal = s['journal-title'] && s['journal-title'].value
+          ? s['journal-title'].value.trim()
+          : '';
+
+        const type = formatWorkType(s.type);
+        const url = extractPublicationUrl(s);
+
+        items.push({
+          title,
+          year,
+          month,
+          day,
+          sortKey: year * 10000 + month * 100 + day,
+          journal,
+          type,
+          url
+        });
+      });
+
+      // Сортируем от самых новых к старым и берём топ-5
+      items.sort((a, b) => b.sortKey - a.sortKey);
+      return items.slice(0, 5);
+    }
+
+    function renderPublications(pubs) {
+      const pubList = document.getElementById('pubList');
+      if (!pubs || pubs.length === 0) {
+        const lang = detectInitialLang();
+        pubList.innerHTML = `<div class="pub-status">${escapeHtml((I18N[lang] || I18N.en).noPubs)}</div>`;
+        return;
+      }
+
+      pubList.innerHTML = pubs.map(pub => `
+        <a href="${escapeHtml(pub.url)}" target="_blank" rel="noopener noreferrer" class="pub-item">
+          <div class="pub-meta">
+            ${pub.year ? `<span class="pub-year">${pub.year}</span>` : ''}
+            <span>·</span>
+            <span>${escapeHtml(pub.type)}</span>
+            <span style="margin-left:auto;">↗</span>
+          </div>
+          <div class="pub-title">${escapeHtml(pub.title)}</div>
+          ${pub.journal ? `<div class="pub-venue">${escapeHtml(pub.journal)}</div>` : ''}
+        </a>
+      `).join('');
+    }
+
+    async function loadPublications() {
+      // 1. Проверяем свежий кэш в localStorage
+      try {
+        const cachedRaw = localStorage.getItem(CACHE_KEY);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && Array.isArray(cached.items) && (Date.now() - cached.ts < CACHE_TTL_MS)) {
+            renderPublications(cached.items);
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // 2. Запрашиваем актуальные данные из ORCID Public API
+      try {
+        const res = await fetch(ORCID_API_URL, {
+          headers: { 'Accept': 'application/json' }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const latestFive = parseOrcidWorks(data);
+
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify({
+            ts: Date.now(),
+            items: latestFive
+          }));
+        } catch (e) {}
+
+        renderPublications(latestFive);
+      } catch (err) {
+        // Если есть устаревший кэш — показываем его, иначе сообщение со ссылкой
+        try {
+          const staleRaw = localStorage.getItem(CACHE_KEY);
+          if (staleRaw) {
+            const stale = JSON.parse(staleRaw);
+            if (stale && Array.isArray(stale.items) && stale.items.length > 0) {
+              renderPublications(stale.items);
+              return;
+            }
+          }
+        } catch (e) {}
+
+        const lang = detectInitialLang();
+        const pubList = document.getElementById('pubList');
+        pubList.innerHTML = `<div class="pub-status">${escapeHtml((I18N[lang] || I18N.en).noPubs)}</div>`;
+      }
+    }
+
+    loadPublications();
+  </script>
+</body>
+</html>
