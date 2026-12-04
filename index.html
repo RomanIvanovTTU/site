@@ -44,9 +44,6 @@
       justify-content: space-between;
     }
 
-    /* =========================================================
-       HEADER
-       ========================================================= */
     .header {
       display: flex;
       justify-content: space-between;
@@ -83,10 +80,7 @@
       transition: color var(--transition);
     }
 
-    .lang-btn:hover {
-      color: var(--text);
-    }
-
+    .lang-btn:hover,
     .lang-btn.active {
       color: var(--text);
     }
@@ -106,9 +100,6 @@
       user-select: none;
     }
 
-    /* =========================================================
-       MAIN SPLIT LAYOUT
-       ========================================================= */
     .main {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
@@ -118,7 +109,6 @@
       padding: 40px 0;
     }
 
-    /* Left Navigation List */
     .nav-list {
       list-style: none;
       display: flex;
@@ -169,7 +159,6 @@
       transition: color var(--transition), transform var(--transition);
     }
 
-    /* Active / Hover State for List */
     .nav-item.is-active .nav-link {
       color: var(--text);
       transform: translateX(6px);
@@ -193,7 +182,6 @@
       transform: translate(2px, -2px);
     }
 
-    /* Right 2x3 Square Tiles Grid */
     .tiles-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -230,7 +218,6 @@
       transform: translateY(-2px);
     }
 
-    /* Placeholder typography inside tiles (before logos are added) */
     .tile-placeholder {
       font-size: clamp(22px, 2.4vw, 32px);
       font-weight: 700;
@@ -246,9 +233,6 @@
       color: #ffffff;
     }
 
-    /* =========================================================
-       FOOTER
-       ========================================================= */
     .footer {
       display: flex;
       justify-content: space-between;
@@ -258,9 +242,6 @@
       color: var(--text-dim);
     }
 
-    /* =========================================================
-       RESPONSIVE
-       ========================================================= */
     @media (max-width: 900px) {
       .page {
         padding: 24px 24px 32px;
@@ -304,7 +285,7 @@
 <body>
   <div class="page">
     <header class="header">
-      <a href="/" class="brand">ROMAN IVANOV</a>
+      <a href="./" class="brand">ROMAN IVANOV</a>
       <nav class="lang-switcher" aria-label="Language switcher">
         <button type="button" class="lang-btn" data-lang="et">ET</button>
         <span class="lang-sep">|</span>
@@ -315,24 +296,23 @@
     </header>
 
     <main class="main">
-      <!-- Left Column: Navigation List -->
       <ul class="nav-list" id="navList">
         <li class="nav-item" data-section="science">
-          <a href="/science/" class="nav-link">
+          <a href="./science/" class="nav-link">
             <span class="nav-arrow">→</span>
             <span class="nav-title" data-i18n="science">Science</span>
           </a>
         </li>
 
         <li class="nav-item" data-section="channel">
-          <a href="/channel/" class="nav-link">
+          <a href="./channel/" class="nav-link">
             <span class="nav-arrow">→</span>
             <span class="nav-title" data-i18n="channel">Roman Ivanov Channel</span>
           </a>
         </li>
 
         <li class="nav-item" data-section="events">
-          <a href="/events/" class="nav-link">
+          <a href="./events/" class="nav-link">
             <span class="nav-arrow">→</span>
             <span>
               <span class="nav-title" data-i18n="events">EVENTS</span>
@@ -342,14 +322,14 @@
         </li>
 
         <li class="nav-item" data-section="add">
-          <a href="/add/" class="nav-link">
+          <a href="./add/" class="nav-link">
             <span class="nav-arrow">→</span>
             <span class="nav-title" data-i18n="add">Add Event</span>
           </a>
         </li>
 
         <li class="nav-item" data-section="club">
-          <a href="/club/" class="nav-link">
+          <a href="./club/" class="nav-link">
             <span class="nav-arrow">→</span>
             <span class="nav-title" data-i18n="club">Club "Opinio Cogitantis"</span>
           </a>
@@ -364,25 +344,24 @@
         </li>
       </ul>
 
-      <!-- Right Column: 2x3 Square Tiles Grid -->
       <section class="tiles-grid" id="tilesGrid" aria-label="Sections">
-        <a href="/science/" class="tile" data-section="science" aria-label="Science">
+        <a href="./science/" class="tile" data-section="science" aria-label="Science">
           <span class="tile-placeholder">TAL<br>TECH</span>
         </a>
 
-        <a href="/channel/" class="tile" data-section="channel" aria-label="Roman Ivanov Channel">
+        <a href="./channel/" class="tile" data-section="channel" aria-label="Roman Ivanov Channel">
           <span class="tile-placeholder">RI</span>
         </a>
 
-        <a href="/events/" class="tile" data-section="events" aria-label="EVENTS (Public Google Calendar)">
+        <a href="./events/" class="tile" data-section="events" aria-label="EVENTS (Public Google Calendar)">
           <span class="tile-placeholder">E</span>
         </a>
 
-        <a href="/add/" class="tile" data-section="add" aria-label="Add Event">
+        <a href="./add/" class="tile" data-section="add" aria-label="Add Event">
           <span class="tile-placeholder">E+</span>
         </a>
 
-        <a href="/club/" class="tile" data-section="club" aria-label="Club Opinio Cogitantis">
+        <a href="./club/" class="tile" data-section="club" aria-label="Club Opinio Cogitantis">
           <span class="tile-placeholder">OIC</span>
         </a>
 
@@ -399,9 +378,6 @@
   </div>
 
   <script>
-    // =========================================================
-    // 1. СИНХРОННАЯ ПОДСВЕТКА (СПИСОК <-> ТАЙЛЫ)
-    // =========================================================
     const navItems = document.querySelectorAll('.nav-item[data-section]');
     const tiles = document.querySelectorAll('.tile[data-section]');
 
@@ -427,9 +403,6 @@
       el.addEventListener('focusout', clearActiveSection);
     });
 
-    // =========================================================
-    // 2. ПЕРЕКЛЮЧЕНИЕ ЯЗЫКОВ (ET | EN | RU)
-    // =========================================================
     const I18N = {
       en: {
         science: 'Science',
