@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROMAN IVANOV</title>
+  <meta name="description" content="Roman Ivanov — Science, Events, Channel, Club Opinio Cogitantis, Spada e Fiore">
+  <style>
+    :root {
+      --bg: #000000;
+      --tile-bg: #0d0d0d;
+      --tile-hover-bg: #141414;
+      --tile-border: rgba(255, 255, 255, 0.12);
+      --tile-active-border: #ffffff;
+      --text: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.55);
+      --text-dim: rgba(255, 255, 255, 0.35);
+      --glow: 0 0 22px rgba(255, 255, 255, 0.22);
+      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .page {
+      min-height: 100vh;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 36px 48px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* =========================================================
+       HEADER
+       ========================================================= */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .brand {
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+    }
+
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font: inherit;
+      cursor: pointer;
+      padding: 4px 2px;
+      position: relative;
+      transition: color var(--transition);
+    }
+
+    .lang-btn:hover {
+      color: var(--text);
+    }
+
+    .lang-btn.active {
+      color: var(--text);
+    }
+
+    .lang-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background-color: var(--text);
+    }
+
+    .lang-sep {
+      color: var(--text-dim);
+      user-select: none;
+    }
+
+    /* =========================================================
+       MAIN SPLIT LAYOUT
+       ========================================================= */
+    .main {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 48px;
+      margin: auto 0;
+      padding: 40px 0;
+    }
+
+    /* Left Navigation List */
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 16px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: clamp(20px, 2.3vw, 30px);
+      font-weight: 400;
+      line-height: 1.3;
+      padding: 6px 0;
+      transition: color var(--transition), transform var(--transition);
+      outline: none;
+    }
+
+    .nav-arrow {
+      font-weight: 300;
+      color: var(--text-dim);
+      transition: color var(--transition), transform var(--transition);
+      user-select: none;
+    }
+
+    .nav-title {
+      transition: text-shadow var(--transition);
+    }
+
+    .nav-sub {
+      font-size: 0.68em;
+      color: var(--text-dim);
+      font-weight: 300;
+      transition: color var(--transition);
+    }
+
+    .nav-ext {
+      font-size: 0.6em;
+      color: var(--text-dim);
+      align-self: center;
+      transition: color var(--transition), transform var(--transition);
+    }
+
+    /* Active / Hover State for List */
+    .nav-item.is-active .nav-link {
+      color: var(--text);
+      transform: translateX(6px);
+    }
+
+    .nav-item.is-active .nav-arrow {
+      color: var(--text);
+      transform: translateX(3px);
+    }
+
+    .nav-item.is-active .nav-title {
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.32);
+    }
+
+    .nav-item.is-active .nav-sub {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .nav-item.is-active .nav-ext {
+      color: var(--text);
+      transform: translate(2px, -2px);
+    }
+
+    /* Right 2x3 Square Tiles Grid */
+    .tiles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      width: 100%;
+      max-width: 440px;
+      justify-self: end;
+    }
+
+    .tile {
+      aspect-ratio: 1 / 1;
+      background-color: var(--tile-bg);
+      border: 1.5px solid var(--tile-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-decoration: none;
+      color: var(--text);
+      position: relative;
+      transition:
+        border-color var(--transition),
+        background-color var(--transition),
+        box-shadow var(--transition),
+        transform var(--transition);
+      outline: none;
+    }
+
+    .tile.is-active {
+      border-color: var(--tile-active-border);
+      background-color: var(--tile-hover-bg);
+      box-shadow: var(--glow);
+      transform: translateY(-2px);
+    }
+
+    /* Placeholder typography inside tiles (before logos are added) */
+    .tile-placeholder {
+      font-size: clamp(22px, 2.4vw, 32px);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-align: center;
+      line-height: 1.1;
+      color: rgba(255, 255, 255, 0.85);
+      transition: color var(--transition);
+      user-select: none;
+    }
+
+    .tile.is-active .tile-placeholder {
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       FOOTER
+       ========================================================= */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+    @media (max-width: 900px) {
+      .page {
+        padding: 24px 24px 32px;
+      }
+
+      .main {
+        grid-template-columns: 1fr;
+        gap: 36px;
+        padding: 28px 0;
+      }
+
+      .tiles-grid {
+        max-width: 100%;
+        justify-self: stretch;
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav-list {
+        gap: 14px;
+      }
+
+      .nav-link {
+        gap: 10px;
+        font-size: 19px;
+      }
+
+      .tiles-grid {
+        gap: 12px;
+      }
+
+      .footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <a href="/" class="brand">ROMAN IVANOV</a>
+      <nav class="lang-switcher" aria-label="Language switcher">
+        <button type="button" class="lang-btn" data-lang="et">ET</button>
+        <span class="lang-sep">|</span>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <span class="lang-sep">|</span>
+        <button type="button" class="lang-btn" data-lang="ru">RU</button>
+      </nav>
+    </header>
+
+    <main class="main">
+      <!-- Left Column: Navigation List -->
+      <ul class="nav-list" id="navList">
+        <li class="nav-item" data-section="science">
+          <a href="/science/" class="nav-link">
+            <span class="nav-arrow">→</span>
+            <span class="nav-title" data-i18n="science">Science</span>
+          </a>
+        </li>
+
+        <li class="nav-item" data-section="channel">
+          <a href="/channel/" class="nav-link">
+            <span class="nav-arrow">→</span>
+            <span class="nav-title" data-i18n="channel">Roman Ivanov Channel</span>
+          </a>
+        </li>
+
+        <li class="nav-item" data-section="events">
+          <a href="/events/" class="nav-link">
+            <span class="nav-arrow">→</span>
+            <span>
+              <span class="nav-title" data-i18n="events">EVENTS</span>
+              <span class="nav-sub" data-i18n="eventsSub">(Public Google Calendar)</span>
+            </span>
+          </a>
+        </li>
+
+        <li class="nav-item" data-section="add">
+          <a href="/add/" class="nav-link">
+            <span class="nav-arrow">→</span>
+            <span class="nav-title" data-i18n="add">Add Event</span>
+          </a>
+        </li>
+
+        <li class="nav-item" data-section="club">
+          <a href="/club/" class="nav-link">
+            <span class="nav-arrow">→</span>
+            <span class="nav-title" data-i18n="club">Club "Opinio Cogitantis"</span>
+          </a>
+        </li>
+
+        <li class="nav-item" data-section="spada">
+          <a href="https://www.spadaefiore.com/" target="_blank" rel="noopener noreferrer" class="nav-link">
+            <span class="nav-arrow">→</span>
+            <span class="nav-title" data-i18n="spada">Spada e Fiore</span>
+            <span class="nav-ext" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      </ul>
+
+      <!-- Right Column: 2x3 Square Tiles Grid -->
+      <section class="tiles-grid" id="tilesGrid" aria-label="Sections">
+        <a href="/science/" class="tile" data-section="science" aria-label="Science">
+          <span class="tile-placeholder">TAL<br>TECH</span>
+        </a>
+
+        <a href="/channel/" class="tile" data-section="channel" aria-label="Roman Ivanov Channel">
+          <span class="tile-placeholder">RI</span>
+        </a>
+
+        <a href="/events/" class="tile" data-section="events" aria-label="EVENTS (Public Google Calendar)">
+          <span class="tile-placeholder">E</span>
+        </a>
+
+        <a href="/add/" class="tile" data-section="add" aria-label="Add Event">
+          <span class="tile-placeholder">E+</span>
+        </a>
+
+        <a href="/club/" class="tile" data-section="club" aria-label="Club Opinio Cogitantis">
+          <span class="tile-placeholder">OIC</span>
+        </a>
+
+        <a href="https://www.spadaefiore.com/" target="_blank" rel="noopener noreferrer" class="tile" data-section="spada" aria-label="Spada e Fiore">
+          <span class="tile-placeholder">S&amp;F</span>
+        </a>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>TALLINN, ESTONIA</span>
+      <span>romanivanov.ee</span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. СИНХРОННАЯ ПОДСВЕТКА (СПИСОК <-> ТАЙЛЫ)
+    // =========================================================
+    const navItems = document.querySelectorAll('.nav-item[data-section]');
+    const tiles = document.querySelectorAll('.tile[data-section]');
+
+    function setActiveSection(sectionId) {
+      navItems.forEach(item => {
+        item.classList.toggle('is-active', item.dataset.section === sectionId);
+      });
+      tiles.forEach(tile => {
+        tile.classList.toggle('is-active', tile.dataset.section === sectionId);
+      });
+    }
+
+    function clearActiveSection() {
+      navItems.forEach(item => item.classList.remove('is-active'));
+      tiles.forEach(tile => tile.classList.remove('is-active'));
+    }
+
+    [...navItems, ...tiles].forEach(el => {
+      const sectionId = el.dataset.section;
+      el.addEventListener('mouseenter', () => setActiveSection(sectionId));
+      el.addEventListener('mouseleave', clearActiveSection);
+      el.addEventListener('focusin', () => setActiveSection(sectionId));
+      el.addEventListener('focusout', clearActiveSection);
+    });
+
+    // =========================================================
+    // 2. ПЕРЕКЛЮЧЕНИЕ ЯЗЫКОВ (ET | EN | RU)
+    // =========================================================
+    const I18N = {
+      en: {
+        science: 'Science',
+        channel: 'Roman Ivanov Channel',
+        events: 'EVENTS',
+        eventsSub: '(Public Google Calendar)',
+        add: 'Add Event',
+        club: 'Club "Opinio Cogitantis"',
+        spada: 'Spada e Fiore'
+      },
+      et: {
+        science: 'Science',
+        channel: 'Roman Ivanov Channel',
+        events: 'EVENTS',
+        eventsSub: '(Avalik Google Kalender)',
+        add: 'Lisa üritus',
+        club: 'Club "Opinio Cogitantis"',
+        spada: 'Spada e Fiore'
+      },
+      ru: {
+        science: 'Science',
+        channel: 'Roman Ivanov Channel',
+        events: 'EVENTS',
+        eventsSub: '(Публичный Google Календарь)',
+        add: 'Добавить мероприятие',
+        club: 'Клуб «Opinio Cogitantis»',
+        spada: 'Spada e Fiore'
+      }
+    };
+
+    const langButtons = document.querySelectorAll('.lang-btn[data-lang]');
+
+    function detectInitialLang() {
+      const saved = localStorage.getItem('ri_site_lang');
+      if (saved && I18N[saved]) return saved;
+      const browserLang = (navigator.language || '').toLowerCase().slice(0, 2);
+      if (I18N[browserLang]) return browserLang;
+      return 'en';
+    }
+
+    function applyLang(lang) {
+      const dict = I18N[lang] || I18N.en;
+      localStorage.setItem('ri_site_lang', lang);
+      document.documentElement.lang = lang;
+
+      langButtons.forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === lang);
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key] !== undefined) {
+          el.textContent = dict[key];
+        }
+      });
+    }
+
+    langButtons.forEach(btn => {
+      btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+    });
+
+    applyLang(detectInitialLang());
+  </script>
+</body>
+</html>
