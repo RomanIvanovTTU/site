@@ -13,12 +13,18 @@
 
   <style>
     :root {
-      --bg: #000000;
+      --bg: #08080a;
       --tile-active-border: rgba(255, 255, 255, 0.72);
-      --text: #ffffff;
-      --text-muted: rgba(255, 255, 255, 0.54);
-      --text-dim: rgba(255, 255, 255, 0.34);
+      --text: #f5f4f0;
+      --text-muted: rgba(245, 244, 240, 0.56);
+      --text-dim: rgba(245, 244, 240, 0.35);
       --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Optics & Film Variables (controlled via OPTICS panel) */
+      --grain-opacity: 0.042;
+      --glass-opacity: 0.45;
+      --flicker-opacity: 0.022;
+      --bloom-strength: 16px;
     }
 
     * {
@@ -34,9 +40,111 @@
       font-family: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
     }
 
+    /* =========================================================
+       OPTICAL LAYERS (35mm Film + Imperfect Glass + Projector)
+       ========================================================= */
+    .optics-stage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    /* Base film emulsion vignette */
+    .film-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 75% 68% at 48% 48%, rgba(26, 27, 32, 0.34) 0%, rgba(8, 8, 10, 0.65) 68%, rgba(2, 2, 3, 0.96) 100%);
+    }
+
+    /* Animated 35mm silver grain */
+    .film-grain {
+      position: absolute;
+      inset: -25%;
+      width: 150%;
+      height: 150%;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 220px 220px;
+      mix-blend-mode: screen;
+      animation: filmGrainShift 0.85s steps(8) infinite;
+      will-change: transform;
+    }
+
+    @keyframes filmGrainShift {
+      0%   { transform: translate3d(0, 0, 0); }
+      14%  { transform: translate3d(-4%, -6%, 0); }
+      28%  { transform: translate3d(5%, -3%, 0); }
+      42%  { transform: translate3d(-6%, 5%, 0); }
+      57%  { transform: translate3d(4%, 7%, 0); }
+      71%  { transform: translate3d(-3%, -5%, 0); }
+      85%  { transform: translate3d(6%, 3%, 0); }
+      100% { transform: translate3d(0, 0, 0); }
+    }
+
+    /* Imperfect glass surface: subtle smudges + drifting diagonal reflection */
+    .glass-surface {
+      position: absolute;
+      inset: -15%;
+      width: 130%;
+      height: 130%;
+      opacity: var(--glass-opacity);
+      background:
+        radial-gradient(ellipse 46% 32% at 24% 28%, rgba(255, 255, 255, 0.055) 0%, transparent 70%),
+        radial-gradient(ellipse 38% 45% at 76% 68%, rgba(215, 224, 240, 0.04) 0%, transparent 72%),
+        linear-gradient(122deg, transparent 22%, rgba(255, 255, 255, 0.045) 47%, rgba(255, 255, 255, 0.015) 54%, transparent 76%);
+      animation: glassDrift 36s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes glassDrift {
+      0%   { transform: translate3d(-3%, -2%, 0) rotate(-0.8deg); }
+      50%  { transform: translate3d(2.5%, 1.5%, 0) rotate(0.6deg); }
+      100% { transform: translate3d(-1.5%, 3%, 0) rotate(-0.4deg); }
+    }
+
+    /* Subtle projector lamp breathing */
+    .projector-flicker {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(255, 248, 236, 1) 0%, rgba(220, 225, 235, 0.4) 65%, transparent 100%);
+      opacity: 0;
+      mix-blend-mode: screen;
+      animation: projectorPulse 4.6s infinite;
+    }
+
+    @keyframes projectorPulse {
+      0%, 100% { opacity: 0; }
+      12%      { opacity: var(--flicker-opacity); }
+      15%      { opacity: calc(var(--flicker-opacity) * 0.25); }
+      28%      { opacity: calc(var(--flicker-opacity) * 0.85); }
+      45%      { opacity: 0; }
+      67%      { opacity: calc(var(--flicker-opacity) * 1.15); }
+      70%      { opacity: calc(var(--flicker-opacity) * 0.3); }
+      84%      { opacity: calc(var(--flicker-opacity) * 0.7); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .film-grain,
+      .glass-surface,
+      .projector-flicker {
+        animation: none;
+      }
+    }
+
+    /* =========================================================
+       PAGE SHELL
+       ========================================================= */
     .page {
+      position: relative;
+      z-index: 10;
       min-height: 100vh;
       max-width: 1280px;
       margin: 0 auto;
@@ -64,6 +172,7 @@
       text-transform: uppercase;
       color: var(--text);
       text-decoration: none;
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.14);
     }
 
     .lang-switcher {
@@ -119,7 +228,6 @@
       padding: 40px 0;
     }
 
-    /* Left Navigation List */
     .nav-list {
       list-style: none;
       display: flex;
@@ -132,7 +240,6 @@
       position: relative;
     }
 
-    /* External vertical indicator bar outside the list */
     .nav-bar {
       position: absolute;
       left: -24px;
@@ -140,6 +247,7 @@
       bottom: 3px;
       width: 2px;
       background-color: var(--text);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
       opacity: 0;
       transform: scaleY(0.35);
       transform-origin: center;
@@ -286,11 +394,11 @@
     }
 
     .nav-item.is-active .nav-title {
-      text-shadow: 0 0 18px rgba(255, 255, 255, 0.28);
+      text-shadow: 0 0 var(--bloom-strength) rgba(255, 255, 255, 0.34);
     }
 
     .nav-item.is-active .nav-sub {
-      color: rgba(255, 255, 255, 0.78);
+      color: rgba(245, 244, 240, 0.8);
     }
 
     .nav-item.is-active .nav-ext {
@@ -299,7 +407,7 @@
     }
 
     /* =========================================================
-       RIGHT 2x3 TILES GRID (Seamless #000000 until hovered)
+       RIGHT 2x3 TILES GRID (Seamless background until hovered)
        ========================================================= */
     .tiles-grid {
       display: grid;
@@ -313,7 +421,7 @@
 
     .tile {
       aspect-ratio: 1 / 1;
-      background-color: var(--bg);
+      background-color: transparent;
       border: 1px solid transparent;
       display: flex;
       flex-direction: column;
@@ -323,12 +431,13 @@
       text-decoration: none;
       color: var(--text);
       position: relative;
-      transition: border-color var(--transition);
+      transition: border-color var(--transition), box-shadow var(--transition);
       outline: none;
     }
 
     .tile.is-active {
       border-color: var(--tile-active-border);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.09);
     }
 
     .tile-logo {
@@ -336,7 +445,7 @@
       height: 72%;
       object-fit: contain;
       opacity: 0.82;
-      transition: opacity var(--transition), transform var(--transition);
+      transition: opacity var(--transition), transform var(--transition), filter var(--transition);
       user-select: none;
       pointer-events: none;
     }
@@ -344,6 +453,7 @@
     .tile.is-active .tile-logo {
       opacity: 1;
       transform: scale(1.03);
+      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.25));
     }
 
     .tile-placeholder {
@@ -353,26 +463,189 @@
       letter-spacing: 0.06em;
       text-align: center;
       line-height: 1.1;
-      color: rgba(255, 255, 255, 0.78);
-      transition: color var(--transition);
+      color: rgba(245, 244, 240, 0.78);
+      transition: color var(--transition), text-shadow var(--transition);
       user-select: none;
     }
 
     .tile.is-active .tile-placeholder {
       color: #ffffff;
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.25);
     }
 
     /* =========================================================
-       FOOTER
+       FOOTER & OPTICS VIEWFINDER POPOVER (Bottom Left)
        ========================================================= */
     .footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 16px;
       font-family: "Outfit", sans-serif;
       font-size: 12px;
       letter-spacing: 0.06em;
       color: var(--text-dim);
+      position: relative;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .optics-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-dim);
+      font: inherit;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      cursor: pointer;
+      transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+    }
+
+    .optics-trigger:hover,
+    .optics-trigger.is-open {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.55);
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    .optics-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+
+    .optics-popover {
+      position: absolute;
+      bottom: calc(100% + 12px);
+      left: 0;
+      width: 280px;
+      background-color: rgba(11, 11, 14, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 16px 18px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      z-index: 60;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .optics-popover.is-open {
+      display: flex;
+    }
+
+    .optics-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .optics-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    .optics-close:hover {
+      color: var(--text);
+    }
+
+    .optics-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      padding: 6px 4px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .preset-btn:hover {
+      color: var(--text);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .preset-btn.active {
+      background-color: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+
+    .optics-control {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .optics-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .optics-val {
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .optics-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .optics-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 11px;
+      height: 11px;
+      background: #ffffff;
+      border: none;
+      cursor: pointer;
+    }
+
+    .optics-slider::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      background: #ffffff;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
     }
 
     /* =========================================================
@@ -421,12 +694,25 @@
       .footer {
         flex-direction: column;
         align-items: flex-start;
-        gap: 6px;
+        gap: 10px;
+      }
+
+      .optics-popover {
+        width: calc(100vw - 48px);
+        max-width: 300px;
       }
     }
   </style>
 </head>
 <body>
+  <!-- Base Vignette + Optical Overlay Layers -->
+  <div class="film-vignette" aria-hidden="true"></div>
+  <div class="optics-stage" aria-hidden="true">
+    <div class="film-grain"></div>
+    <div class="glass-surface"></div>
+    <div class="projector-flicker"></div>
+  </div>
+
   <div class="page">
     <header class="header">
       <a href="./" class="brand">ROMAN IVANOV</a>
@@ -505,7 +791,6 @@
         <li class="nav-item" data-section="spada">
           <span class="nav-bar" aria-hidden="true"></span>
           <a href="https://www.spadaefiore.com/" target="_blank" rel="noopener noreferrer" class="nav-link">
-            <span class="nav-dot" aria-hidden="true"></span>
             <span class="nav-body">
               <span class="nav-title-row">
                 <span class="nav-title font-spada" data-i18n="spada">SPADA e FIORE</span>
@@ -546,7 +831,52 @@
     </main>
 
     <footer class="footer">
-      <span>TALLINN, ESTONIA</span>
+      <div class="footer-left">
+        <button type="button" class="optics-trigger" id="opticsTrigger" aria-expanded="false" aria-controls="opticsPopover">
+          <span class="optics-dot" aria-hidden="true"></span>
+          <span data-i18n="opticsBtn">OPTICS</span>
+        </button>
+        <span>TALLINN, ESTONIA</span>
+
+        <!-- Viewfinder / Optics Settings Popover -->
+        <div class="optics-popover" id="opticsPopover" role="dialog" aria-label="Projection and Glass settings">
+          <div class="optics-header">
+            <span data-i18n="opticsTitle">PROJECTION &amp; GLASS</span>
+            <button type="button" class="optics-close" id="opticsClose" aria-label="Close">✕</button>
+          </div>
+
+          <div class="optics-presets">
+            <button type="button" class="preset-btn" data-preset="pure" data-i18n="presetPure">Pure</button>
+            <button type="button" class="preset-btn" data-preset="cinema" data-i18n="presetCinema">Cinema</button>
+            <button type="button" class="preset-btn" data-preset="archive" data-i18n="presetArchive">Archive</button>
+          </div>
+
+          <div class="optics-control">
+            <div class="optics-label-row">
+              <label for="sliderGrain" data-i18n="optGrain">35mm Film Grain</label>
+              <span class="optics-val" id="valGrain">35%</span>
+            </div>
+            <input type="range" id="sliderGrain" class="optics-slider" min="0" max="100" value="35">
+          </div>
+
+          <div class="optics-control">
+            <div class="optics-label-row">
+              <label for="sliderGlass" data-i18n="optGlass">Glass Sheen &amp; Dust</label>
+              <span class="optics-val" id="valGlass">45%</span>
+            </div>
+            <input type="range" id="sliderGlass" class="optics-slider" min="0" max="100" value="45">
+          </div>
+
+          <div class="optics-control">
+            <div class="optics-label-row">
+              <label for="sliderProjector" data-i18n="optProjector">Projector Flicker</label>
+              <span class="optics-val" id="valProjector">30%</span>
+            </div>
+            <input type="range" id="sliderProjector" class="optics-slider" min="0" max="100" value="30">
+          </div>
+        </div>
+      </div>
+
       <span>romanivanov.ee</span>
     </footer>
   </div>
@@ -624,6 +954,124 @@
     });
 
     applyLang(detectInitialLang());
+
+    // =========================================================
+    // 3. НАСТРОЙКИ ОПТИКИ И КИНОПЛЁНКИ (OPTICS PANEL)
+    // =========================================================
+    const OPTICS_STORAGE_KEY = 'ri_optics_v1';
+    const PRESETS = {
+      pure:    { grain: 0,  glass: 0,  projector: 0 },
+      cinema:  { grain: 35, glass: 45, projector: 30 },
+      archive: { grain: 75, glass: 80, projector: 65 }
+    };
+
+    const opticsTrigger = document.getElementById('opticsTrigger');
+    const opticsPopover = document.getElementById('opticsPopover');
+    const opticsClose = document.getElementById('opticsClose');
+    const sliderGrain = document.getElementById('sliderGrain');
+    const sliderGlass = document.getElementById('sliderGlass');
+    const sliderProjector = document.getElementById('sliderProjector');
+    const valGrain = document.getElementById('valGrain');
+    const valGlass = document.getElementById('valGlass');
+    const valProjector = document.getElementById('valProjector');
+    const presetButtons = document.querySelectorAll('.preset-btn[data-preset]');
+
+    function loadOpticsState() {
+      try {
+        const raw = localStorage.getItem(OPTICS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (
+            typeof parsed.grain === 'number' &&
+            typeof parsed.glass === 'number' &&
+            typeof parsed.projector === 'number'
+          ) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return { ...PRESETS.cinema };
+    }
+
+    function applyOptics(state) {
+      const g = Math.max(0, Math.min(100, Number(state.grain)));
+      const gl = Math.max(0, Math.min(100, Number(state.glass)));
+      const p = Math.max(0, Math.min(100, Number(state.projector)));
+
+      sliderGrain.value = g;
+      sliderGlass.value = gl;
+      sliderProjector.value = p;
+
+      valGrain.textContent = `${g}%`;
+      valGlass.textContent = `${gl}%`;
+      valProjector.textContent = `${p}%`;
+
+      // Map 0..100 sliders to subtle physical optical ranges
+      const root = document.documentElement.style;
+      root.setProperty('--grain-opacity', ((g / 100) * 0.11).toFixed(4));
+      root.setProperty('--glass-opacity', (gl / 100).toFixed(3));
+      root.setProperty('--flicker-opacity', ((p / 100) * 0.065).toFixed(4));
+      root.setProperty('--bloom-strength', `${Math.round(12 + (gl / 100) * 14)}px`);
+
+      // Highlight matching preset if exact match
+      presetButtons.forEach(btn => {
+        const pr = PRESETS[btn.dataset.preset];
+        const isMatch = pr && pr.grain === g && pr.glass === gl && pr.projector === p;
+        btn.classList.toggle('active', isMatch);
+      });
+
+      try {
+        localStorage.setItem(OPTICS_STORAGE_KEY, JSON.stringify({ grain: g, glass: gl, projector: p }));
+      } catch (e) {}
+    }
+
+    opticsTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = opticsPopover.classList.toggle('is-open');
+      opticsTrigger.classList.toggle('is-open', isOpen);
+      opticsTrigger.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    opticsClose.addEventListener('click', () => {
+      opticsPopover.classList.remove('is-open');
+      opticsTrigger.classList.remove('is-open');
+      opticsTrigger.setAttribute('aria-expanded', 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!opticsPopover.contains(e.target) && !opticsTrigger.contains(e.target)) {
+        opticsPopover.classList.remove('is-open');
+        opticsTrigger.classList.remove('is-open');
+        opticsTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && opticsPopover.classList.contains('is-open')) {
+        opticsPopover.classList.remove('is-open');
+        opticsTrigger.classList.remove('is-open');
+        opticsTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    presetButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const preset = PRESETS[btn.dataset.preset];
+        if (preset) applyOptics(preset);
+      });
+    });
+
+    [sliderGrain, sliderGlass, sliderProjector].forEach(slider => {
+      slider.addEventListener('input', () => {
+        applyOptics({
+          grain: sliderGrain.value,
+          glass: sliderGlass.value,
+          projector: sliderProjector.value
+        });
+      });
+    });
+
+    applyOptics(loadOpticsState());
   </script>
 </body>
 </html>
