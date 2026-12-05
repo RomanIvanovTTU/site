@@ -11,7 +11,15 @@ const TRANSLATIONS = {
     club: 'Club "Opinio Cogitantis"',
     clubSub: 'Telegram chat for philosophical discussions',
     spada: 'SPADA e FIORE',
-    spadaSub: 'Club of Physical Interaction and Fencing'
+    spadaSub: 'Club of Physical Interaction and Fencing',
+    opticsBtn: 'OPTICS',
+    opticsTitle: 'PROJECTION & GLASS',
+    presetPure: 'Pure',
+    presetCinema: 'Cinema',
+    presetArchive: 'Archive',
+    optGrain: '35mm Film Grain',
+    optGlass: 'Glass Sheen & Dust',
+    optProjector: 'Projector Flicker'
   },
   et: {
     science: 'Science',
@@ -25,7 +33,15 @@ const TRANSLATIONS = {
     club: 'Club "Opinio Cogitantis"',
     clubSub: 'Telegrami vestlus filosoofilisteks aruteludeks',
     spada: 'SPADA e FIORE',
-    spadaSub: 'Füüsilise suhtluse ja vehklemise klubi'
+    spadaSub: 'Füüsilise suhtluse ja vehklemise klubi',
+    opticsBtn: 'OPTICS',
+    opticsTitle: 'PROJEKTSIOON JA KLAAS',
+    presetPure: 'Pure',
+    presetCinema: 'Cinema',
+    presetArchive: 'Archive',
+    optGrain: '35mm filmiteralisus',
+    optGlass: 'Klaasi helk ja tolm',
+    optProjector: 'Projektori värelus'
   },
   ru: {
     science: 'Science',
@@ -39,6 +55,14 @@ const TRANSLATIONS = {
     club: 'Клуб «Opinio Cogitantis»',
     clubSub: 'Телеграм чат для философских дискуссий',
     spada: 'SPADA e FIORE',
-    spadaSub: 'Клуб физического взаимодействия и Фехтования'
+    spadaSub: 'Клуб физического взаимодействия и Фехтования',
+    opticsBtn: 'OPTICS',
+    opticsTitle: 'ПРОЕКЦИЯ И СТЕКЛО',
+    presetPure: 'Pure',
+    presetCinema: 'Cinema',
+    presetArchive: 'Archive',
+    optGrain: 'Зерно киноплёнки',
+    optGlass: 'Блик и фактура стекла',
+    optProjector: 'Лампа проектора'
   }
 };
