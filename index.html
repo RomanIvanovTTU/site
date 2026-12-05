@@ -9,7 +9,7 @@
   <!-- Google Fonts Matrix -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=EB+Garamond:ital,wght@0,400..600;1,400&family=Google+Sans+Flex:opsz,wght@6..144,300..500&family=Great+Vibes&family=IM+Fell+DW+Pica:ital@0;1&family=Montserrat:wght@400;500;600&family=Outfit:wght@300;400;500;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baskervville:ital@0;1&family=EB+Garamond:ital,wght@0,400..600;1,400&family=Google+Sans+Flex:opsz,wght@6..144,300..500&family=Great+Vibes&family=IM+Fell+DW+Pica:ital@0;1&family=Montserrat+Alternates:wght@200;400&family=Outfit:wght@200;300;400;500;600&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -160,7 +160,7 @@
     .nav-body {
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .nav-title-row {
@@ -184,7 +184,7 @@
     }
 
     .nav-sub {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 400;
       line-height: 1.25;
       color: var(--text-dim);
@@ -195,7 +195,7 @@
       display: none;
     }
 
-    /* Custom Section Fonts */
+    /* Custom Section Fonts & Weights */
     .font-science {
       font-family: "Baskervville", Georgia, serif;
       letter-spacing: -0.042em;
@@ -213,14 +213,33 @@
     }
 
     .font-photography {
-      font-family: "Montserrat", sans-serif;
-      font-weight: 400;
-      letter-spacing: 0.01em;
+      font-family: "Montserrat Alternates", sans-serif;
+      font-weight: 200;
+      letter-spacing: 0.04em;
     }
 
-    .font-outfit {
+    .font-events {
+      font-family: "Outfit", sans-serif;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .font-add {
       font-family: "Outfit", sans-serif;
       font-weight: 400;
+      font-size: clamp(20px, 2.2vw, 29px);
+    }
+
+    .font-outfit-sub {
+      font-family: "Outfit", sans-serif;
+    }
+
+    .sub-light {
+      font-weight: 200;
+    }
+
+    .sub-med {
+      font-weight: 500;
     }
 
     .font-google {
@@ -235,10 +254,17 @@
       letter-spacing: 0.01em;
     }
 
+    .font-garamond-sub {
+      font-family: "EB Garamond", Georgia, serif;
+      font-weight: 400;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+    }
+
     .font-spada {
       font-family: "IM Fell DW Pica", Georgia, serif;
       font-size: clamp(25px, 2.7vw, 36px);
-      letter-spacing: 0.01em;
+      letter-spacing: 0.02em;
     }
 
     .font-great-vibes {
@@ -249,7 +275,7 @@
       margin-top: 2px;
     }
 
-    /* Active / Hover State for List (Color + External Bar only, no shift) */
+    /* Active / Hover State for List */
     .nav-item.is-active .nav-link {
       color: var(--text);
     }
@@ -264,7 +290,7 @@
     }
 
     .nav-item.is-active .nav-sub {
-      color: rgba(255, 255, 255, 0.74);
+      color: rgba(255, 255, 255, 0.78);
     }
 
     .nav-item.is-active .nav-ext {
@@ -433,9 +459,9 @@
           <a href="./photography/" class="nav-link">
             <span class="nav-body">
               <span class="nav-title-row">
-                <span class="nav-title font-photography" data-i18n="photography">Photography</span>
+                <span class="nav-title font-photography" data-i18n="photography">PHOTOGRAPHY</span>
               </span>
-              <span class="nav-sub font-photography" data-i18n="photographySub"></span>
+              <span class="nav-sub font-outfit-sub" data-i18n-html="photographySub"><span class="sub-light">Roman Ivanov</span> <span class="sub-med">Channel</span></span>
             </span>
           </a>
         </li>
@@ -445,7 +471,7 @@
           <a href="./events/" class="nav-link">
             <span class="nav-body">
               <span class="nav-title-row">
-                <span class="nav-title font-outfit" data-i18n="events">EVENTS</span>
+                <span class="nav-title font-events" data-i18n="events">EVENTS</span>
               </span>
               <span class="nav-sub font-google" data-i18n="eventsSub">Public Google Calendar</span>
             </span>
@@ -457,9 +483,9 @@
           <a href="./add/" class="nav-link">
             <span class="nav-body">
               <span class="nav-title-row">
-                <span class="nav-title font-outfit" data-i18n="add">Add Event</span>
+                <span class="nav-title font-add" data-i18n="add">+ Add Event</span>
               </span>
-              <span class="nav-sub font-outfit" data-i18n="addSub"></span>
+              <span class="nav-sub font-outfit-sub" data-i18n-html="addSub"><span class="sub-light">Roman Ivanov</span> <span class="sub-med">Events</span></span>
             </span>
           </a>
         </li>
@@ -471,7 +497,7 @@
               <span class="nav-title-row">
                 <span class="nav-title font-garamond" data-i18n="club">Club "Opinio Cogitantis"</span>
               </span>
-              <span class="nav-sub font-garamond" data-i18n="clubSub"></span>
+              <span class="nav-sub font-garamond-sub" data-i18n="clubSub">Telegram chat for philosophical discussions</span>
             </span>
           </a>
         </li>
@@ -479,9 +505,10 @@
         <li class="nav-item" data-section="spada">
           <span class="nav-bar" aria-hidden="true"></span>
           <a href="https://www.spadaefiore.com/" target="_blank" rel="noopener noreferrer" class="nav-link">
+            <span class="nav-dot" aria-hidden="true"></span>
             <span class="nav-body">
               <span class="nav-title-row">
-                <span class="nav-title font-spada" data-i18n="spada">Spada e Fiore</span>
+                <span class="nav-title font-spada" data-i18n="spada">SPADA e FIORE</span>
                 <span class="nav-ext" aria-hidden="true">↗</span>
               </span>
               <span class="nav-sub font-great-vibes" data-i18n="spadaSub">Club of Physical Interaction and Fencing</span>
@@ -524,6 +551,7 @@
     </footer>
   </div>
 
+  <script src="./translation.js"></script>
   <script>
     // =========================================================
     // 1. СИНХРОННАЯ ПОДСВЕТКА (СПИСОК <-> ТАЙЛЫ)
@@ -556,63 +584,19 @@
     // =========================================================
     // 2. ПЕРЕКЛЮЧЕНИЕ ЯЗЫКОВ (ET | EN | RU)
     // =========================================================
-    const I18N = {
-      en: {
-        science: 'Science',
-        scienceSub: 'Academic curriculum vitae',
-        photography: 'Photography',
-        photographySub: '',
-        events: 'EVENTS',
-        eventsSub: 'Public Google Calendar',
-        add: 'Add Event',
-        addSub: '',
-        club: 'Club "Opinio Cogitantis"',
-        clubSub: '',
-        spada: 'Spada e Fiore',
-        spadaSub: 'Club of Physical Interaction and Fencing'
-      },
-      et: {
-        science: 'Science',
-        scienceSub: 'Academic curriculum vitae',
-        photography: 'Fotograafia',
-        photographySub: '',
-        events: 'EVENTS',
-        eventsSub: 'Avalik Google Kalender',
-        add: 'Lisa üritus',
-        addSub: '',
-        club: 'Club "Opinio Cogitantis"',
-        clubSub: '',
-        spada: 'Spada e Fiore',
-        spadaSub: 'Füüsilise suhtluse ja vehklemise klubi'
-      },
-      ru: {
-        science: 'Science',
-        scienceSub: 'Academic curriculum vitae',
-        photography: 'Фотография',
-        photographySub: '',
-        events: 'EVENTS',
-        eventsSub: 'Общедоступный Google Календарь',
-        add: 'Добавить мероприятие',
-        addSub: '',
-        club: 'Клуб «Opinio Cogitantis»',
-        clubSub: '',
-        spada: 'Spada e Fiore',
-        spadaSub: 'Клуб физического взаимодействия и Фехтования'
-      }
-    };
-
     const langButtons = document.querySelectorAll('.lang-btn[data-lang]');
 
     function detectInitialLang() {
       const saved = localStorage.getItem('ri_site_lang');
-      if (saved && I18N[saved]) return saved;
+      if (saved && typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[saved]) return saved;
       const browserLang = (navigator.language || '').toLowerCase().slice(0, 2);
-      if (I18N[browserLang]) return browserLang;
+      if (typeof TRANSLATIONS !== 'undefined' && TRANSLATIONS[browserLang]) return browserLang;
       return 'en';
     }
 
     function applyLang(lang) {
-      const dict = I18N[lang] || I18N.en;
+      if (typeof TRANSLATIONS === 'undefined') return;
+      const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
       localStorage.setItem('ri_site_lang', lang);
       document.documentElement.lang = lang;
 
@@ -624,6 +608,13 @@
         const key = el.getAttribute('data-i18n');
         if (dict[key] !== undefined) {
           el.textContent = dict[key];
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        if (dict[key] !== undefined) {
+          el.innerHTML = dict[key];
         }
       });
     }
