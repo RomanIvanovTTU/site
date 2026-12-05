@@ -16,8 +16,8 @@
       --bg: #000000;
       --tile-active-border: rgba(255, 255, 255, 0.72);
       --text: #ffffff;
-      --text-muted: rgba(255, 255, 255, 0.58);
-      --text-dim: rgba(255, 255, 255, 0.36);
+      --text-muted: rgba(255, 255, 255, 0.54);
+      --text-dim: rgba(255, 255, 255, 0.34);
       --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -108,12 +108,12 @@
     }
 
     /* =========================================================
-       MAIN SPLIT LAYOUT
+       MAIN SPLIT LAYOUT (Equal height: Nav List == Tiles Grid)
        ========================================================= */
     .main {
       display: grid;
       grid-template-columns: 1.18fr 0.82fr;
-      align-items: center;
+      align-items: stretch;
       gap: 48px;
       margin: auto 0;
       padding: 40px 0;
@@ -124,37 +124,37 @@
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      justify-content: space-between;
+      height: 100%;
     }
 
     .nav-item {
       position: relative;
     }
 
-    .nav-link {
-      display: inline-flex;
-      align-items: flex-start;
-      text-decoration: none;
-      color: var(--text-muted);
-      padding: 4px 0;
-      position: relative;
-      transition: color var(--transition), transform var(--transition);
-      outline: none;
-    }
-
-    /* Dot indicator (visible only when active/hovered) */
-    .nav-dot {
+    /* External vertical indicator bar outside the list */
+    .nav-bar {
       position: absolute;
-      left: -22px;
-      top: 0.56em;
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
+      left: -24px;
+      top: 3px;
+      bottom: 3px;
+      width: 2px;
       background-color: var(--text);
       opacity: 0;
-      transform: scale(0.4);
+      transform: scaleY(0.35);
+      transform-origin: center;
       transition: opacity var(--transition), transform var(--transition);
       pointer-events: none;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: var(--text-muted);
+      padding: 0;
+      transition: color var(--transition);
+      outline: none;
     }
 
     .nav-body {
@@ -172,7 +172,7 @@
     .nav-title {
       font-size: clamp(23px, 2.5vw, 33px);
       font-weight: 400;
-      line-height: 1.18;
+      line-height: 1.08;
       transition: text-shadow var(--transition), color var(--transition);
     }
 
@@ -186,7 +186,7 @@
     .nav-sub {
       font-size: 13px;
       font-weight: 400;
-      line-height: 1.35;
+      line-height: 1.25;
       color: var(--text-dim);
       transition: color var(--transition);
     }
@@ -203,6 +203,7 @@
       transform: scaleX(0.91);
       transform-origin: left center;
       font-size: clamp(26px, 2.8vw, 37px);
+      line-height: 1.02;
     }
 
     .font-roboto {
@@ -243,20 +244,19 @@
     .font-great-vibes {
       font-family: "Great Vibes", cursive;
       font-size: 21px;
-      line-height: 1.25;
+      line-height: 1.15;
       letter-spacing: 0.02em;
       margin-top: 2px;
     }
 
-    /* Active / Hover State for List */
+    /* Active / Hover State for List (Color + External Bar only, no shift) */
     .nav-item.is-active .nav-link {
       color: var(--text);
-      transform: translateX(18px);
     }
 
-    .nav-item.is-active .nav-dot {
+    .nav-item.is-active .nav-bar {
       opacity: 1;
-      transform: scale(1);
+      transform: scaleY(1);
     }
 
     .nav-item.is-active .nav-title {
@@ -264,7 +264,7 @@
     }
 
     .nav-item.is-active .nav-sub {
-      color: rgba(255, 255, 255, 0.72);
+      color: rgba(255, 255, 255, 0.74);
     }
 
     .nav-item.is-active .nav-ext {
@@ -282,6 +282,7 @@
       width: 100%;
       max-width: 440px;
       justify-self: end;
+      align-self: center;
     }
 
     .tile {
@@ -296,9 +297,7 @@
       text-decoration: none;
       color: var(--text);
       position: relative;
-      transition:
-        border-color var(--transition),
-        transform var(--transition);
+      transition: border-color var(--transition);
       outline: none;
     }
 
@@ -364,6 +363,15 @@
         padding: 28px 0;
       }
 
+      .nav-list {
+        gap: 20px;
+        height: auto;
+      }
+
+      .nav-bar {
+        left: -14px;
+      }
+
       .tiles-grid {
         max-width: 100%;
         justify-self: stretch;
@@ -376,12 +384,8 @@
         gap: 18px;
       }
 
-      .nav-item.is-active .nav-link {
-        transform: translateX(14px);
-      }
-
-      .nav-dot {
-        left: -14px;
+      .nav-bar {
+        left: -12px;
       }
 
       .tiles-grid {
@@ -413,8 +417,8 @@
       <!-- Left Column: Navigation List -->
       <ul class="nav-list" id="navList">
         <li class="nav-item" data-section="science">
+          <span class="nav-bar" aria-hidden="true"></span>
           <a href="./science/" class="nav-link">
-            <span class="nav-dot" aria-hidden="true"></span>
             <span class="nav-body">
               <span class="nav-title-row">
                 <span class="nav-title font-science" data-i18n="science">Science</span>
@@ -425,8 +429,8 @@
         </li>
 
         <li class="nav-item" data-section="photography">
+          <span class="nav-bar" aria-hidden="true"></span>
           <a href="./photography/" class="nav-link">
-            <span class="nav-dot" aria-hidden="true"></span>
             <span class="nav-body">
               <span class="nav-title-row">
                 <span class="nav-title font-photography" data-i18n="photography">Photography</span>
@@ -437,8 +441,8 @@
         </li>
 
         <li class="nav-item" data-section="events">
+          <span class="nav-bar" aria-hidden="true"></span>
           <a href="./events/" class="nav-link">
-            <span class="nav-dot" aria-hidden="true"></span>
             <span class="nav-body">
               <span class="nav-title-row">
                 <span class="nav-title font-outfit" data-i18n="events">EVENTS</span>
@@ -449,8 +453,8 @@
         </li>
 
         <li class="nav-item" data-section="add">
+          <span class="nav-bar" aria-hidden="true"></span>
           <a href="./add/" class="nav-link">
-            <span class="nav-dot" aria-hidden="true"></span>
             <span class="nav-body">
               <span class="nav-title-row">
                 <span class="nav-title font-outfit" data-i18n="add">Add Event</span>
@@ -461,8 +465,8 @@
         </li>
 
         <li class="nav-item" data-section="club">
+          <span class="nav-bar" aria-hidden="true"></span>
           <a href="./club/" class="nav-link">
-            <span class="nav-dot" aria-hidden="true"></span>
             <span class="nav-body">
               <span class="nav-title-row">
                 <span class="nav-title font-garamond" data-i18n="club">Club "Opinio Cogitantis"</span>
@@ -473,8 +477,8 @@
         </li>
 
         <li class="nav-item" data-section="spada">
+          <span class="nav-bar" aria-hidden="true"></span>
           <a href="https://www.spadaefiore.com/" target="_blank" rel="noopener noreferrer" class="nav-link">
-            <span class="nav-dot" aria-hidden="true"></span>
             <span class="nav-body">
               <span class="nav-title-row">
                 <span class="nav-title font-spada" data-i18n="spada">Spada e Fiore</span>
