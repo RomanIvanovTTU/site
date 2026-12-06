@@ -1,5 +1,7 @@
 const TRANSLATIONS = {
   en: {
+    themeNeg: 'negative',
+    themePos: 'positive',
     science: 'Science',
     scienceSub: 'Academic curriculum vitae',
     photography: 'PHOTOGRAPHY',
@@ -14,6 +16,8 @@ const TRANSLATIONS = {
     spadaSub: 'Club of Physical Interaction and Fencing'
   },
   et: {
+    themeNeg: 'negatiiv',
+    themePos: 'positiiv',
     science: 'Science',
     scienceSub: 'Academic curriculum vitae',
     photography: 'FOTOGRAAFIA',
@@ -28,6 +32,8 @@ const TRANSLATIONS = {
     spadaSub: 'Füüsilise suhtluse ja vehklemise klubi'
   },
   ru: {
+    themeNeg: 'негатив',
+    themePos: 'позитив',
     science: 'Science',
     scienceSub: 'Academic curriculum vitae',
     photography: 'ФОТОГРАФИЯ',
