@@ -169,7 +169,6 @@ F/**
       o.floatEl.style.transform = `translate3d(${o.currX.toFixed(2)}px, ${o.currY.toFixed(2)}px, 0) rotate(${o.currRot.toFixed(2)}deg)`;
 
       const isPositive = document.documentElement.getAttribute('data-theme') === 'positive';
-      const invertStr = isPositive ? 'invert(1) ' : '';
       const glowRgb = isPositive ? '0, 0, 0' : '255, 255, 255';
       const glowAlpha = isPositive ? o.currGlowAlpha * 0.55 : o.currGlowAlpha;
 
@@ -178,7 +177,7 @@ F/**
         ? ` drop-shadow(0 0 ${cfg.glowSize}px rgba(${glowRgb}, ${glowAlpha.toFixed(3)}))`
         : '';
 
-      o.focusEl.style.filter = invertStr + blurStr + glowStr;
+      o.focusEl.style.filter = blurStr + glowStr;
       o.focusEl.style.opacity = o.currOpacity.toFixed(3);
       o.focusEl.style.transform = `scale(${o.currScale.toFixed(4)})`;
     });
