@@ -107,10 +107,9 @@
     const isPositive = document.documentElement.getAttribute('data-theme') === 'positive';
     const glowRgb = isPositive ? '0, 0, 0' : '255, 255, 255';
 
-    for (let i = 0; i < state.length; i++) {
+for (let i = 0; i < state.length; i++) {
       const o = state[i];
       const isFocused = activeSection === o.sec;
-      const someoneElseFocused = activeSection !== null && !isFocused;
 
       let targetX = 0;
       let targetY = 0;
@@ -121,8 +120,8 @@
       let targetGlowAlpha = 0;
 
       if (prefersReducedMotion) {
-        targetBlur = isFocused ? 0 : (someoneElseFocused ? cfg.blurMax : cfg.blurMin);
-        targetOpacity = isFocused ? 1 : (someoneElseFocused ? 0.24 : 0.62);
+        targetBlur = isFocused ? 0 : cfg.blurMin;
+        targetOpacity = isFocused ? 1 : 0.62;
         targetScale = isFocused ? 1.03 : 1.0;
         targetGlowAlpha = isFocused ? cfg.glowAlpha : 0;
       } else if (isFocused) {
@@ -133,15 +132,6 @@
         targetOpacity = 1.0;
         targetScale = 1.045;
         targetGlowAlpha = cfg.glowAlpha;
-      } else if (someoneElseFocused) {
-        const sp = cfg.driftSpeed * 0.65;
-        targetX = Math.sin(t * sp * o.freqX + o.phaseX) * (cfg.driftRadius * 0.6);
-        targetY = Math.cos(t * sp * o.freqY + o.phaseY) * (cfg.driftRadius * 0.6);
-        targetRot = Math.sin(t * sp * o.freqR + o.phaseR) * (cfg.driftRotate * 0.5);
-        targetBlur = cfg.blurMax + 1.4;
-        targetOpacity = 0.22;
-        targetScale = 0.97;
-        targetGlowAlpha = 0;
       } else {
         const sp = cfg.driftSpeed;
         targetX = Math.sin(t * sp * o.freqX + o.phaseX) * cfg.driftRadius;
