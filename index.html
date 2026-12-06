@@ -14,11 +14,10 @@
   <style>
     :root {
       --bg: #050507;
-      --tile-active-border: rgba(255, 255, 255, 0.75);
       --text: #f5f4f0;
       --text-muted: rgba(245, 244, 240, 0.58);
       --text-dim: rgba(245, 244, 240, 0.36);
-      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       --video-opacity: 0.85;
       --bloom-strength: 20px;
     }
@@ -338,7 +337,7 @@
     }
 
     /* =========================================================
-       RIGHT 2x3 TILES GRID (Seamless background until hovered)
+       RIGHT 2x3 FLOATING SYMBOLS (Frameless, drifting + breathing blur)
        ========================================================= */
     .tiles-grid {
       display: grid;
@@ -352,39 +351,104 @@
 
     .tile {
       aspect-ratio: 1 / 1;
-      background-color: transparent;
-      border: 1px solid transparent;
+      background: transparent;
+      border: none;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 20px;
       text-decoration: none;
       color: var(--text);
       position: relative;
-      transition: border-color var(--transition), box-shadow var(--transition);
       outline: none;
     }
 
-    .tile.is-active {
-      border-color: var(--tile-active-border);
-      box-shadow: 0 0 22px rgba(255, 255, 255, 0.14);
+    /* Outer wrapper controls gentle planar drift inside invisible 12x12 box */
+    .tile-float {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Inner wrapper controls breathing defocus (3px <-> 5px) and focus+glow */
+    .tile-focus {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: tileDefocus 6.8s ease-in-out infinite;
+      will-change: filter, opacity, transform;
+      transition: filter 0.28s ease-out, opacity 0.28s ease-out, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 3 organic drift paths + staggered delays across all 6 items */
+    .tile:nth-child(1) .tile-float { animation: tileDriftA 11.5s ease-in-out infinite -1.2s; }
+    .tile:nth-child(2) .tile-float { animation: tileDriftB 13.0s ease-in-out infinite -4.5s; }
+    .tile:nth-child(3) .tile-float { animation: tileDriftC 12.2s ease-in-out infinite -7.1s; }
+    .tile:nth-child(4) .tile-float { animation: tileDriftA 14.0s ease-in-out infinite -2.8s reverse; }
+    .tile:nth-child(5) .tile-float { animation: tileDriftB 11.8s ease-in-out infinite -6.0s reverse; }
+    .tile:nth-child(6) .tile-float { animation: tileDriftC 13.4s ease-in-out infinite -9.3s; }
+
+    .tile:nth-child(1) .tile-focus { animation-delay: -0.6s; }
+    .tile:nth-child(2) .tile-focus { animation-delay: -2.4s; }
+    .tile:nth-child(3) .tile-focus { animation-delay: -4.1s; }
+    .tile:nth-child(4) .tile-focus { animation-delay: -1.5s; }
+    .tile:nth-child(5) .tile-focus { animation-delay: -5.2s; }
+    .tile:nth-child(6) .tile-focus { animation-delay: -3.3s; }
+
+    @keyframes tileDriftA {
+      0%, 100% { transform: translate3d(-7px, -6px, 0) rotate(-1.1deg); }
+      33%      { transform: translate3d(8px, -3px, 0) rotate(0.9deg); }
+      66%      { transform: translate3d(-2px, 8px, 0) rotate(-0.4deg); }
+    }
+
+    @keyframes tileDriftB {
+      0%, 100% { transform: translate3d(7px, -5px, 0) rotate(1.0deg); }
+      40%      { transform: translate3d(-8px, 4px, 0) rotate(-0.9deg); }
+      75%      { transform: translate3d(4px, 7px, 0) rotate(0.5deg); }
+    }
+
+    @keyframes tileDriftC {
+      0%, 100% { transform: translate3d(-5px, 7px, 0) rotate(-0.8deg); }
+      35%      { transform: translate3d(6px, 5px, 0) rotate(1.1deg); }
+      70%      { transform: translate3d(2px, -8px, 0) rotate(-0.5deg); }
+    }
+
+    @keyframes tileDefocus {
+      0%, 100% {
+        filter: blur(3px);
+        opacity: 0.56;
+      }
+      50% {
+        filter: blur(5px);
+        opacity: 0.36;
+      }
+    }
+
+    /* Active / Hover State: Autofocus + Glow */
+    .tile.is-active .tile-float {
+      animation: none;
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+
+    .tile.is-active .tile-focus {
+      animation: none;
+      filter: blur(0px) drop-shadow(0 0 18px rgba(255, 255, 255, 0.38));
+      opacity: 1;
+      transform: scale(1.05);
     }
 
     .tile-logo {
-      width: 72%;
-      height: 72%;
+      width: 74%;
+      height: 74%;
       object-fit: contain;
-      opacity: 0.84;
-      transition: opacity var(--transition), transform var(--transition), filter var(--transition);
       user-select: none;
       pointer-events: none;
-    }
-
-    .tile.is-active .tile-logo {
-      opacity: 1;
-      transform: scale(1.03);
-      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.32));
     }
 
     .tile-placeholder {
@@ -394,14 +458,20 @@
       letter-spacing: 0.06em;
       text-align: center;
       line-height: 1.1;
-      color: rgba(245, 244, 240, 0.8);
-      transition: color var(--transition), text-shadow var(--transition);
+      color: #ffffff;
       user-select: none;
+      pointer-events: none;
     }
 
-    .tile.is-active .tile-placeholder {
-      color: #ffffff;
-      text-shadow: 0 0 18px rgba(255, 255, 255, 0.32);
+    @media (prefers-reduced-motion: reduce) {
+      .tile-float,
+      .tile-focus {
+        animation: none !important;
+      }
+      .tile-focus {
+        filter: blur(3.5px);
+        opacity: 0.48;
+      }
     }
 
     /* =========================================================
@@ -567,30 +637,54 @@
         </li>
       </ul>
 
-      <!-- Right Column: 2x3 Square Tiles Grid -->
+      <!-- Right Column: 2x3 Floating Symbols Grid -->
       <section class="tiles-grid" id="tilesGrid" aria-label="Sections">
         <a href="./science/" class="tile" data-section="science" aria-label="Science">
-          <span class="tile-placeholder">TAL<br>TECH</span>
+          <span class="tile-float">
+            <span class="tile-focus">
+              <span class="tile-placeholder">TAL<br>TECH</span>
+            </span>
+          </span>
         </a>
 
         <a href="./photography/" class="tile" data-section="photography" aria-label="Photography">
-          <img src="./assets/logos/romanivanovchannel-pure-v01.svg" alt="Photography" class="tile-logo">
+          <span class="tile-float">
+            <span class="tile-focus">
+              <img src="./assets/logos/romanivanovchannel-pure-v01.svg" alt="Photography" class="tile-logo">
+            </span>
+          </span>
         </a>
 
         <a href="./events/" class="tile" data-section="events" aria-label="EVENTS — Public Google Calendar">
-          <span class="tile-placeholder">E</span>
+          <span class="tile-float">
+            <span class="tile-focus">
+              <span class="tile-placeholder">E</span>
+            </span>
+          </span>
         </a>
 
         <a href="./add/" class="tile" data-section="add" aria-label="Add Event">
-          <span class="tile-placeholder">E+</span>
+          <span class="tile-float">
+            <span class="tile-focus">
+              <span class="tile-placeholder">E+</span>
+            </span>
+          </span>
         </a>
 
         <a href="./club/" class="tile" data-section="club" aria-label="Club Opinio Cogitantis">
-          <span class="tile-placeholder">OIC</span>
+          <span class="tile-float">
+            <span class="tile-focus">
+              <span class="tile-placeholder">OIC</span>
+            </span>
+          </span>
         </a>
 
         <a href="https://www.spadaefiore.com/" target="_blank" rel="noopener noreferrer" class="tile" data-section="spada" aria-label="Spada e Fiore">
-          <span class="tile-placeholder">S&amp;F</span>
+          <span class="tile-float">
+            <span class="tile-focus">
+              <span class="tile-placeholder">S&amp;F</span>
+            </span>
+          </span>
         </a>
       </section>
     </main>
@@ -604,7 +698,7 @@
   <script src="./translation.js"></script>
   <script>
     // =========================================================
-    // 1. СИНХРОННАЯ ПОДСВЕТКА (СПИСОК <-> ТАЙЛЫ)
+    // 1. СИНХРОННАЯ ПОДСВЕТКА И АВТОФОКУС (СПИСОК <-> ЗНАЧКИ)
     // =========================================================
     const navItems = document.querySelectorAll('.nav-item[data-section]');
     const tiles = document.querySelectorAll('.tile[data-section]');
