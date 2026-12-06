@@ -19,12 +19,8 @@
       --text-muted: rgba(245, 244, 240, 0.58);
       --text-dim: rgba(245, 244, 240, 0.36);
       --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-
-      /* Optics & Film Variables (controlled via OPTICS panel) */
-      --video-opacity: 0.38;
-      --glass-opacity: 0.45;
-      --flicker-opacity: 0.022;
-      --bloom-strength: 18px;
+      --video-opacity: 0.85;
+      --bloom-strength: 20px;
     }
 
     * {
@@ -44,7 +40,7 @@
     }
 
     /* =========================================================
-       BACKGROUND FILM VIDEO & OPTICAL LAYERS
+       BACKGROUND FILM VIDEO & VIGNETTE
        ========================================================= */
     .bg-video-wrap {
       position: fixed;
@@ -61,75 +57,15 @@
       object-fit: cover;
       opacity: var(--video-opacity);
       mix-blend-mode: screen;
-      transition: opacity 0.35s ease;
-      will-change: opacity;
     }
 
-    /* Soft vignette over video to keep typography crisp */
     .film-vignette {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 1;
       background:
-        radial-gradient(ellipse 78% 70% at 48% 48%, rgba(5, 5, 7, 0.18) 0%, rgba(5, 5, 7, 0.62) 72%, rgba(2, 2, 3, 0.92) 100%);
-    }
-
-    .optics-stage {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 50;
-      overflow: hidden;
-    }
-
-    /* Imperfect glass surface: subtle smudges + drifting diagonal reflection */
-    .glass-surface {
-      position: absolute;
-      inset: -15%;
-      width: 130%;
-      height: 130%;
-      opacity: var(--glass-opacity);
-      background:
-        radial-gradient(ellipse 46% 32% at 24% 28%, rgba(255, 255, 255, 0.055) 0%, transparent 70%),
-        radial-gradient(ellipse 38% 45% at 76% 68%, rgba(215, 224, 240, 0.04) 0%, transparent 72%),
-        linear-gradient(122deg, transparent 22%, rgba(255, 255, 255, 0.045) 47%, rgba(255, 255, 255, 0.015) 54%, transparent 76%);
-      animation: glassDrift 36s ease-in-out infinite alternate;
-      will-change: transform;
-    }
-
-    @keyframes glassDrift {
-      0%   { transform: translate3d(-3%, -2%, 0) rotate(-0.8deg); }
-      50%  { transform: translate3d(2.5%, 1.5%, 0) rotate(0.6deg); }
-      100% { transform: translate3d(-1.5%, 3%, 0) rotate(-0.4deg); }
-    }
-
-    /* Subtle projector lamp breathing */
-    .projector-flicker {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 48%, rgba(255, 248, 236, 1) 0%, rgba(220, 225, 235, 0.4) 65%, transparent 100%);
-      opacity: 0;
-      mix-blend-mode: screen;
-      animation: projectorPulse 4.6s infinite;
-    }
-
-    @keyframes projectorPulse {
-      0%, 100% { opacity: 0; }
-      12%      { opacity: var(--flicker-opacity); }
-      15%      { opacity: calc(var(--flicker-opacity) * 0.25); }
-      28%      { opacity: calc(var(--flicker-opacity) * 0.85); }
-      45%      { opacity: 0; }
-      67%      { opacity: calc(var(--flicker-opacity) * 1.15); }
-      70%      { opacity: calc(var(--flicker-opacity) * 0.3); }
-      84%      { opacity: calc(var(--flicker-opacity) * 0.7); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .glass-surface,
-      .projector-flicker {
-        animation: none;
-      }
+        radial-gradient(ellipse 78% 70% at 48% 48%, rgba(5, 5, 7, 0.16) 0%, rgba(5, 5, 7, 0.58) 72%, rgba(2, 2, 3, 0.9) 100%);
     }
 
     /* =========================================================
@@ -388,12 +324,12 @@
     }
 
     .nav-item.is-active .nav-title {
-      text-shadow: 0 0 var(--bloom-strength) rgba(255, 255, 255, 0.42);
+      text-shadow: 0 0 var(--bloom-strength) rgba(255, 255, 255, 0.45);
     }
 
     .nav-item.is-active .nav-sub {
-      color: rgba(245, 244, 240, 0.84);
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.22);
+      color: rgba(245, 244, 240, 0.86);
+      text-shadow: 0 0 14px rgba(255, 255, 255, 0.24);
     }
 
     .nav-item.is-active .nav-ext {
@@ -432,7 +368,7 @@
 
     .tile.is-active {
       border-color: var(--tile-active-border);
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
+      box-shadow: 0 0 22px rgba(255, 255, 255, 0.14);
     }
 
     .tile-logo {
@@ -448,7 +384,7 @@
     .tile.is-active .tile-logo {
       opacity: 1;
       transform: scale(1.03);
-      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.3));
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.32));
     }
 
     .tile-placeholder {
@@ -465,11 +401,11 @@
 
     .tile.is-active .tile-placeholder {
       color: #ffffff;
-      text-shadow: 0 0 16px rgba(255, 255, 255, 0.3);
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.32);
     }
 
     /* =========================================================
-       FOOTER & OPTICS VIEWFINDER POPOVER (Bottom Left)
+       FOOTER
        ========================================================= */
     .footer {
       display: flex;
@@ -480,167 +416,6 @@
       font-size: 12px;
       letter-spacing: 0.06em;
       color: var(--text-dim);
-      position: relative;
-    }
-
-    .footer-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      position: relative;
-    }
-
-    .optics-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(5, 5, 7, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: var(--text-dim);
-      font: inherit;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 5px 10px;
-      cursor: pointer;
-      transition: color var(--transition), border-color var(--transition), background-color var(--transition);
-    }
-
-    .optics-trigger:hover,
-    .optics-trigger.is-open {
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.55);
-      background-color: rgba(255, 255, 255, 0.06);
-    }
-
-    .optics-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background-color: currentColor;
-    }
-
-    .optics-popover {
-      position: absolute;
-      bottom: calc(100% + 12px);
-      left: 0;
-      width: 280px;
-      background-color: rgba(10, 10, 13, 0.92);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      padding: 16px 18px;
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      z-index: 60;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
-    }
-
-    .optics-popover.is-open {
-      display: flex;
-    }
-
-    .optics-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      color: var(--text-muted);
-    }
-
-    .optics-close {
-      background: none;
-      border: none;
-      color: var(--text-dim);
-      font-size: 14px;
-      cursor: pointer;
-      padding: 0 2px;
-      line-height: 1;
-    }
-
-    .optics-close:hover {
-      color: var(--text);
-    }
-
-    .optics-presets {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .preset-btn {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: var(--text-muted);
-      font: inherit;
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      padding: 6px 4px;
-      cursor: pointer;
-      transition: all var(--transition);
-    }
-
-    .preset-btn:hover {
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.45);
-    }
-
-    .preset-btn.active {
-      background-color: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
-      font-weight: 600;
-    }
-
-    .optics-control {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .optics-label-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 11.5px;
-      letter-spacing: 0.03em;
-      color: var(--text-muted);
-    }
-
-    .optics-val {
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-    }
-
-    .optics-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 2px;
-      background: rgba(255, 255, 255, 0.2);
-      outline: none;
-      cursor: pointer;
-    }
-
-    .optics-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 11px;
-      height: 11px;
-      background: #ffffff;
-      border: none;
-      cursor: pointer;
-    }
-
-    .optics-slider::-moz-range-thumb {
-      width: 11px;
-      height: 11px;
-      background: #ffffff;
-      border: none;
-      border-radius: 0;
-      cursor: pointer;
     }
 
     /* =========================================================
@@ -689,28 +464,19 @@
       .footer {
         flex-direction: column;
         align-items: flex-start;
-        gap: 10px;
-      }
-
-      .optics-popover {
-        width: calc(100vw - 48px);
-        max-width: 300px;
+        gap: 6px;
       }
     }
   </style>
 </head>
 <body>
-  <!-- Background Film Video + Vignette + Optical Overlay Layers -->
+  <!-- Background Film Video + Vignette -->
   <div class="bg-video-wrap" aria-hidden="true">
-    <video class="bg-video" id="bgVideo" autoplay loop muted playsinline preload="auto">
+    <video class="bg-video" autoplay loop muted playsinline preload="auto">
       <source src="./assets/video/video_bg_a01_1080p.mp4" type="video/mp4">
     </video>
   </div>
   <div class="film-vignette" aria-hidden="true"></div>
-  <div class="optics-stage" aria-hidden="true">
-    <div class="glass-surface"></div>
-    <div class="projector-flicker"></div>
-  </div>
 
   <div class="page">
     <header class="header">
@@ -830,52 +596,7 @@
     </main>
 
     <footer class="footer">
-      <div class="footer-left">
-        <button type="button" class="optics-trigger" id="opticsTrigger" aria-expanded="false" aria-controls="opticsPopover">
-          <span class="optics-dot" aria-hidden="true"></span>
-          <span data-i18n="opticsBtn">OPTICS</span>
-        </button>
-        <span>TALLINN, ESTONIA</span>
-
-        <!-- Viewfinder / Optics Settings Popover -->
-        <div class="optics-popover" id="opticsPopover" role="dialog" aria-label="Projection and Glass settings">
-          <div class="optics-header">
-            <span data-i18n="opticsTitle">PROJECTION &amp; GLASS</span>
-            <button type="button" class="optics-close" id="opticsClose" aria-label="Close">✕</button>
-          </div>
-
-          <div class="optics-presets">
-            <button type="button" class="preset-btn" data-preset="pure" data-i18n="presetPure">Pure</button>
-            <button type="button" class="preset-btn" data-preset="cinema" data-i18n="presetCinema">Cinema</button>
-            <button type="button" class="preset-btn" data-preset="archive" data-i18n="presetArchive">Archive</button>
-          </div>
-
-          <div class="optics-control">
-            <div class="optics-label-row">
-              <label for="sliderGrain" data-i18n="optGrain">35mm Film Grain</label>
-              <span class="optics-val" id="valGrain">45%</span>
-            </div>
-            <input type="range" id="sliderGrain" class="optics-slider" min="0" max="100" value="45">
-          </div>
-
-          <div class="optics-control">
-            <div class="optics-label-row">
-              <label for="sliderGlass" data-i18n="optGlass">Glass Sheen &amp; Dust</label>
-              <span class="optics-val" id="valGlass">45%</span>
-            </div>
-            <input type="range" id="sliderGlass" class="optics-slider" min="0" max="100" value="45">
-          </div>
-
-          <div class="optics-control">
-            <div class="optics-label-row">
-              <label for="sliderProjector" data-i18n="optProjector">Projector Flicker</label>
-              <span class="optics-val" id="valProjector">30%</span>
-            </div>
-            <input type="range" id="sliderProjector" class="optics-slider" min="0" max="100" value="30">
-          </div>
-        </div>
-      </div>
-
+      <span>TALLINN, ESTONIA</span>
       <span>romanivanov.ee</span>
     </footer>
   </div>
@@ -953,134 +674,6 @@
     });
 
     applyLang(detectInitialLang());
-
-    // =========================================================
-    // 3. НАСТРОЙКИ ОПТИКИ И ФОНОВОГО ВИДЕО (OPTICS PANEL)
-    // =========================================================
-    const OPTICS_STORAGE_KEY = 'ri_optics_v2';
-    const PRESETS = {
-      pure:    { grain: 0,  glass: 0,  projector: 0 },
-      cinema:  { grain: 45, glass: 45, projector: 30 },
-      archive: { grain: 85, glass: 80, projector: 65 }
-    };
-
-    const bgVideo = document.getElementById('bgVideo');
-    const opticsTrigger = document.getElementById('opticsTrigger');
-    const opticsPopover = document.getElementById('opticsPopover');
-    const opticsClose = document.getElementById('opticsClose');
-    const sliderGrain = document.getElementById('sliderGrain');
-    const sliderGlass = document.getElementById('sliderGlass');
-    const sliderProjector = document.getElementById('sliderProjector');
-    const valGrain = document.getElementById('valGrain');
-    const valGlass = document.getElementById('valGlass');
-    const valProjector = document.getElementById('valProjector');
-    const presetButtons = document.querySelectorAll('.preset-btn[data-preset]');
-
-    function loadOpticsState() {
-      try {
-        const raw = localStorage.getItem(OPTICS_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (
-            typeof parsed.grain === 'number' &&
-            typeof parsed.glass === 'number' &&
-            typeof parsed.projector === 'number'
-          ) {
-            return parsed;
-          }
-        }
-      } catch (e) {}
-      return { ...PRESETS.cinema };
-    }
-
-    function applyOptics(state) {
-      const g = Math.max(0, Math.min(100, Number(state.grain)));
-      const gl = Math.max(0, Math.min(100, Number(state.glass)));
-      const p = Math.max(0, Math.min(100, Number(state.projector)));
-
-      sliderGrain.value = g;
-      sliderGlass.value = gl;
-      sliderProjector.value = p;
-
-      valGrain.textContent = `${g}%`;
-      valGlass.textContent = `${gl}%`;
-      valProjector.textContent = `${p}%`;
-
-      // Map 0..100 sliders to video opacity & optical glass effects
-      const root = document.documentElement.style;
-      const videoOpacity = (g / 100) * 0.85;
-      root.setProperty('--video-opacity', videoOpacity.toFixed(3));
-      root.setProperty('--glass-opacity', (gl / 100).toFixed(3));
-      root.setProperty('--flicker-opacity', ((p / 100) * 0.065).toFixed(4));
-      root.setProperty('--bloom-strength', `${Math.round(14 + (gl / 100) * 14)}px`);
-
-      // Pause video when set to 0% to save battery/CPU
-      if (bgVideo) {
-        if (g === 0) {
-          bgVideo.pause();
-        } else if (bgVideo.paused) {
-          bgVideo.play().catch(() => {});
-        }
-      }
-
-      presetButtons.forEach(btn => {
-        const pr = PRESETS[btn.dataset.preset];
-        const isMatch = pr && pr.grain === g && pr.glass === gl && pr.projector === p;
-        btn.classList.toggle('active', isMatch);
-      });
-
-      try {
-        localStorage.setItem(OPTICS_STORAGE_KEY, JSON.stringify({ grain: g, glass: gl, projector: p }));
-      } catch (e) {}
-    }
-
-    opticsTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = opticsPopover.classList.toggle('is-open');
-      opticsTrigger.classList.toggle('is-open', isOpen);
-      opticsTrigger.setAttribute('aria-expanded', String(isOpen));
-    });
-
-    opticsClose.addEventListener('click', () => {
-      opticsPopover.classList.remove('is-open');
-      opticsTrigger.classList.remove('is-open');
-      opticsTrigger.setAttribute('aria-expanded', 'false');
-    });
-
-    document.addEventListener('click', (e) => {
-      if (!opticsPopover.contains(e.target) && !opticsTrigger.contains(e.target)) {
-        opticsPopover.classList.remove('is-open');
-        opticsTrigger.classList.remove('is-open');
-        opticsTrigger.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && opticsPopover.classList.contains('is-open')) {
-        opticsPopover.classList.remove('is-open');
-        opticsTrigger.classList.remove('is-open');
-        opticsTrigger.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-    presetButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const preset = PRESETS[btn.dataset.preset];
-        if (preset) applyOptics(preset);
-      });
-    });
-
-    [sliderGrain, sliderGlass, sliderProjector].forEach(slider => {
-      slider.addEventListener('input', () => {
-        applyOptics({
-          grain: sliderGrain.value,
-          glass: sliderGlass.value,
-          projector: sliderProjector.value
-        });
-      });
-    });
-
-    applyOptics(loadOpticsState());
   </script>
 </body>
 </html>
