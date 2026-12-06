@@ -1,1 +1,9 @@
-romanivanovchannel-pure-v01.svg
+// Logos 
+
+logo_taltech_pure_v01.svg
+logo_romanivanovchannel_pure_v01.svg
+
+logo_romanivanovevents_pure_v01.svg
+logo_addevent_pure_v01.svg
+
+logo_cluboc_pure_v01.svg
