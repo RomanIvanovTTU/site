@@ -13,18 +13,18 @@
 
   <style>
     :root {
-      --bg: #08080a;
-      --tile-active-border: rgba(255, 255, 255, 0.72);
+      --bg: #050507;
+      --tile-active-border: rgba(255, 255, 255, 0.75);
       --text: #f5f4f0;
-      --text-muted: rgba(245, 244, 240, 0.56);
-      --text-dim: rgba(245, 244, 240, 0.35);
+      --text-muted: rgba(245, 244, 240, 0.58);
+      --text-dim: rgba(245, 244, 240, 0.36);
       --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 
       /* Optics & Film Variables (controlled via OPTICS panel) */
-      --grain-opacity: 0.042;
+      --video-opacity: 0.38;
       --glass-opacity: 0.45;
       --flicker-opacity: 0.022;
-      --bloom-strength: 16px;
+      --bloom-strength: 18px;
     }
 
     * {
@@ -44,49 +44,43 @@
     }
 
     /* =========================================================
-       OPTICAL LAYERS (35mm Film + Imperfect Glass + Projector)
+       BACKGROUND FILM VIDEO & OPTICAL LAYERS
        ========================================================= */
+    .bg-video-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background-color: var(--bg);
+    }
+
+    .bg-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: var(--video-opacity);
+      mix-blend-mode: screen;
+      transition: opacity 0.35s ease;
+      will-change: opacity;
+    }
+
+    /* Soft vignette over video to keep typography crisp */
+    .film-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse 78% 70% at 48% 48%, rgba(5, 5, 7, 0.18) 0%, rgba(5, 5, 7, 0.62) 72%, rgba(2, 2, 3, 0.92) 100%);
+    }
+
     .optics-stage {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 50;
       overflow: hidden;
-    }
-
-    /* Base film emulsion vignette */
-    .film-vignette {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      background:
-        radial-gradient(ellipse 75% 68% at 48% 48%, rgba(26, 27, 32, 0.34) 0%, rgba(8, 8, 10, 0.65) 68%, rgba(2, 2, 3, 0.96) 100%);
-    }
-
-    /* Animated 35mm silver grain */
-    .film-grain {
-      position: absolute;
-      inset: -25%;
-      width: 150%;
-      height: 150%;
-      opacity: var(--grain-opacity);
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      background-size: 220px 220px;
-      mix-blend-mode: screen;
-      animation: filmGrainShift 0.85s steps(8) infinite;
-      will-change: transform;
-    }
-
-    @keyframes filmGrainShift {
-      0%   { transform: translate3d(0, 0, 0); }
-      14%  { transform: translate3d(-4%, -6%, 0); }
-      28%  { transform: translate3d(5%, -3%, 0); }
-      42%  { transform: translate3d(-6%, 5%, 0); }
-      57%  { transform: translate3d(4%, 7%, 0); }
-      71%  { transform: translate3d(-3%, -5%, 0); }
-      85%  { transform: translate3d(6%, 3%, 0); }
-      100% { transform: translate3d(0, 0, 0); }
     }
 
     /* Imperfect glass surface: subtle smudges + drifting diagonal reflection */
@@ -132,7 +126,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .film-grain,
       .glass-surface,
       .projector-flicker {
         animation: none;
@@ -172,7 +165,7 @@
       text-transform: uppercase;
       color: var(--text);
       text-decoration: none;
-      text-shadow: 0 0 14px rgba(255, 255, 255, 0.14);
+      text-shadow: 0 0 16px rgba(255, 255, 255, 0.18);
     }
 
     .lang-switcher {
@@ -247,7 +240,7 @@
       bottom: 3px;
       width: 2px;
       background-color: var(--text);
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.55);
       opacity: 0;
       transform: scaleY(0.35);
       transform-origin: center;
@@ -281,6 +274,7 @@
       font-size: clamp(23px, 2.5vw, 33px);
       font-weight: 400;
       line-height: 1.08;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.08);
       transition: text-shadow var(--transition), color var(--transition);
     }
 
@@ -296,7 +290,7 @@
       font-weight: 400;
       line-height: 1.25;
       color: var(--text-dim);
-      transition: color var(--transition);
+      transition: color var(--transition), text-shadow var(--transition);
     }
 
     .nav-sub:empty {
@@ -394,11 +388,12 @@
     }
 
     .nav-item.is-active .nav-title {
-      text-shadow: 0 0 var(--bloom-strength) rgba(255, 255, 255, 0.34);
+      text-shadow: 0 0 var(--bloom-strength) rgba(255, 255, 255, 0.42);
     }
 
     .nav-item.is-active .nav-sub {
-      color: rgba(245, 244, 240, 0.8);
+      color: rgba(245, 244, 240, 0.84);
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.22);
     }
 
     .nav-item.is-active .nav-ext {
@@ -437,14 +432,14 @@
 
     .tile.is-active {
       border-color: var(--tile-active-border);
-      box-shadow: 0 0 18px rgba(255, 255, 255, 0.09);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
     }
 
     .tile-logo {
       width: 72%;
       height: 72%;
       object-fit: contain;
-      opacity: 0.82;
+      opacity: 0.84;
       transition: opacity var(--transition), transform var(--transition), filter var(--transition);
       user-select: none;
       pointer-events: none;
@@ -453,7 +448,7 @@
     .tile.is-active .tile-logo {
       opacity: 1;
       transform: scale(1.03);
-      filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.25));
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.3));
     }
 
     .tile-placeholder {
@@ -463,14 +458,14 @@
       letter-spacing: 0.06em;
       text-align: center;
       line-height: 1.1;
-      color: rgba(245, 244, 240, 0.78);
+      color: rgba(245, 244, 240, 0.8);
       transition: color var(--transition), text-shadow var(--transition);
       user-select: none;
     }
 
     .tile.is-active .tile-placeholder {
       color: #ffffff;
-      text-shadow: 0 0 14px rgba(255, 255, 255, 0.25);
+      text-shadow: 0 0 16px rgba(255, 255, 255, 0.3);
     }
 
     /* =========================================================
@@ -499,8 +494,8 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      background: none;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(5, 5, 7, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       color: var(--text-dim);
       font: inherit;
       font-size: 11px;
@@ -515,7 +510,7 @@
     .optics-trigger.is-open {
       color: var(--text);
       border-color: rgba(255, 255, 255, 0.55);
-      background-color: rgba(255, 255, 255, 0.04);
+      background-color: rgba(255, 255, 255, 0.06);
     }
 
     .optics-dot {
@@ -530,7 +525,7 @@
       bottom: calc(100% + 12px);
       left: 0;
       width: 280px;
-      background-color: rgba(11, 11, 14, 0.92);
+      background-color: rgba(10, 10, 13, 0.92);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(255, 255, 255, 0.22);
@@ -705,10 +700,14 @@
   </style>
 </head>
 <body>
-  <!-- Base Vignette + Optical Overlay Layers -->
+  <!-- Background Film Video + Vignette + Optical Overlay Layers -->
+  <div class="bg-video-wrap" aria-hidden="true">
+    <video class="bg-video" id="bgVideo" autoplay loop muted playsinline preload="auto">
+      <source src="./assets/video/video_bg_a01_1080p.mp4" type="video/mp4">
+    </video>
+  </div>
   <div class="film-vignette" aria-hidden="true"></div>
   <div class="optics-stage" aria-hidden="true">
-    <div class="film-grain"></div>
     <div class="glass-surface"></div>
     <div class="projector-flicker"></div>
   </div>
@@ -854,9 +853,9 @@
           <div class="optics-control">
             <div class="optics-label-row">
               <label for="sliderGrain" data-i18n="optGrain">35mm Film Grain</label>
-              <span class="optics-val" id="valGrain">35%</span>
+              <span class="optics-val" id="valGrain">45%</span>
             </div>
-            <input type="range" id="sliderGrain" class="optics-slider" min="0" max="100" value="35">
+            <input type="range" id="sliderGrain" class="optics-slider" min="0" max="100" value="45">
           </div>
 
           <div class="optics-control">
@@ -956,15 +955,16 @@
     applyLang(detectInitialLang());
 
     // =========================================================
-    // 3. НАСТРОЙКИ ОПТИКИ И КИНОПЛЁНКИ (OPTICS PANEL)
+    // 3. НАСТРОЙКИ ОПТИКИ И ФОНОВОГО ВИДЕО (OPTICS PANEL)
     // =========================================================
-    const OPTICS_STORAGE_KEY = 'ri_optics_v1';
+    const OPTICS_STORAGE_KEY = 'ri_optics_v2';
     const PRESETS = {
       pure:    { grain: 0,  glass: 0,  projector: 0 },
-      cinema:  { grain: 35, glass: 45, projector: 30 },
-      archive: { grain: 75, glass: 80, projector: 65 }
+      cinema:  { grain: 45, glass: 45, projector: 30 },
+      archive: { grain: 85, glass: 80, projector: 65 }
     };
 
+    const bgVideo = document.getElementById('bgVideo');
     const opticsTrigger = document.getElementById('opticsTrigger');
     const opticsPopover = document.getElementById('opticsPopover');
     const opticsClose = document.getElementById('opticsClose');
@@ -1006,14 +1006,23 @@
       valGlass.textContent = `${gl}%`;
       valProjector.textContent = `${p}%`;
 
-      // Map 0..100 sliders to subtle physical optical ranges
+      // Map 0..100 sliders to video opacity & optical glass effects
       const root = document.documentElement.style;
-      root.setProperty('--grain-opacity', ((g / 100) * 0.11).toFixed(4));
+      const videoOpacity = (g / 100) * 0.85;
+      root.setProperty('--video-opacity', videoOpacity.toFixed(3));
       root.setProperty('--glass-opacity', (gl / 100).toFixed(3));
       root.setProperty('--flicker-opacity', ((p / 100) * 0.065).toFixed(4));
-      root.setProperty('--bloom-strength', `${Math.round(12 + (gl / 100) * 14)}px`);
+      root.setProperty('--bloom-strength', `${Math.round(14 + (gl / 100) * 14)}px`);
 
-      // Highlight matching preset if exact match
+      // Pause video when set to 0% to save battery/CPU
+      if (bgVideo) {
+        if (g === 0) {
+          bgVideo.pause();
+        } else if (bgVideo.paused) {
+          bgVideo.play().catch(() => {});
+        }
+      }
+
       presetButtons.forEach(btn => {
         const pr = PRESETS[btn.dataset.preset];
         const isMatch = pr && pr.grain === g && pr.glass === gl && pr.projector === p;
