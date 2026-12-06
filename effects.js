@@ -1,4 +1,4 @@
-/**
+F/**
  * ROMAN IVANOV — Optical Drift & Focus Engine + Calibration Panel
  */
 (function () {
@@ -150,7 +150,7 @@
         const bMax = Math.max(cfg.blurMin, cfg.blurMax);
         targetBlur = bMin + (bMax - bMin) * wave;
 
-        // Чем ближе к фокусу, тем чуть выше прозрачность
+// Чем ближе к фокусу, тем чуть выше прозрачность
         targetOpacity = 0.62 - wave * 0.22;
         targetScale = 1.0;
         targetGlowAlpha = 0;
@@ -168,12 +168,17 @@
       // Применяем трансформации на GPU
       o.floatEl.style.transform = `translate3d(${o.currX.toFixed(2)}px, ${o.currY.toFixed(2)}px, 0) rotate(${o.currRot.toFixed(2)}deg)`;
 
+      const isPositive = document.documentElement.getAttribute('data-theme') === 'positive';
+      const invertStr = isPositive ? 'invert(1) ' : '';
+      const glowRgb = isPositive ? '0, 0, 0' : '255, 255, 255';
+      const glowAlpha = isPositive ? o.currGlowAlpha * 0.55 : o.currGlowAlpha;
+
       const blurStr = o.currBlur > 0.02 ? `blur(${o.currBlur.toFixed(2)}px)` : 'blur(0px)';
-      const glowStr = (o.currGlowAlpha > 0.01 && cfg.glowSize > 0)
-        ? ` drop-shadow(0 0 ${cfg.glowSize}px rgba(255, 255, 255, ${o.currGlowAlpha.toFixed(3)}))`
+      const glowStr = (glowAlpha > 0.01 && cfg.glowSize > 0)
+        ? ` drop-shadow(0 0 ${cfg.glowSize}px rgba(${glowRgb}, ${glowAlpha.toFixed(3)}))`
         : '';
 
-      o.focusEl.style.filter = blurStr + glowStr;
+      o.focusEl.style.filter = invertStr + blurStr + glowStr;
       o.focusEl.style.opacity = o.currOpacity.toFixed(3);
       o.focusEl.style.transform = `scale(${o.currScale.toFixed(4)})`;
     });
