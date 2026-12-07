@@ -18,32 +18,39 @@
       flex: 1;
     }
 
-    /* 6-колоночная адаптивная сетка:
-       Горизонтальные кадры = 3 колонки (2 в ряд),
-       Вертикальные/квадратные = 2 колонки (3 в ряд или пара к горизонтальному) */
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 56px 48px;
+    .photo-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+      width: 100%;
+    }
+
+    .photo-row {
+      display: flex;
       align-items: center;
+      justify-content: space-between;
+      gap: 48px;
+      width: 100%;
+    }
+
+    /* Остаток из 2 вертикальных кадров в самом конце — по центру */
+    .photo-row.is-centered-pair {
+      justify-content: center;
     }
 
     .photo-card {
-      grid-column: span 2;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: zoom-in;
       outline: none;
-    }
-
-    .photo-card.is-landscape {
-      grid-column: span 3;
+      flex-shrink: 0;
     }
 
     .photo-float {
       width: 100%;
+      height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -52,10 +59,10 @@
 
     .photo-frame {
       position: relative;
-      display: inline-block;
-      max-width: 100%;
+      width: 100%;
+      height: 100%;
       line-height: 0;
-      transition: box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
     }
 
     .photo-card:hover .photo-frame,
@@ -66,9 +73,8 @@
     .photo-img {
       display: block;
       width: 100%;
-      height: auto;
-      max-height: 72vh;
-      object-fit: contain;
+      height: 100%;
+      object-fit: cover;
       opacity: 0;
       transition: opacity 0.6s ease;
       user-select: none;
@@ -85,7 +91,6 @@
 
     /* Статус загрузки / пустой папки */
     .photo-status {
-      grid-column: 1 / -1;
       text-align: center;
       padding: 80px 20px;
       font-family: var(--sys-font);
@@ -166,22 +171,21 @@
     }
 
     @media (max-width: 1024px) {
-      .photo-grid {
-        gap: 40px 32px;
-      }
+      .photo-feed { gap: 40px; }
+      .photo-row { gap: 32px; }
     }
 
     @media (max-width: 720px) {
       .photo-main {
         padding: 28px 0 44px;
       }
-      .photo-grid {
-        grid-template-columns: 1fr;
+      .photo-feed {
         gap: 36px;
       }
-      .photo-card,
-      .photo-card.is-landscape {
-        grid-column: span 1;
+      .photo-row,
+      .photo-row.is-centered-pair {
+        flex-direction: column;
+        gap: 36px;
       }
     }
   </style>
@@ -189,7 +193,7 @@
 <body data-page="photography" data-root="../">
   <div class="page">
     <main class="photo-main">
-      <section class="photo-grid" id="photoGrid" aria-label="Photography gallery">
+      <section class="photo-feed" id="photoFeed" aria-label="Photography gallery">
         <div class="photo-status" id="photoStatus">LOADING...</div>
       </section>
     </main>
@@ -207,7 +211,7 @@
       const DRIVE_API_KEY = 'AIzaSyCigpbDIAB_sw-5fQfds5hXgzNpIKG4aXI';
       const FOLDER_ID = '191kdu-TpaFLSMT-5c5-OsyngABoOlnFD';
 
-      const grid = document.getElementById('photoGrid');
+      const feedEl = document.getElementById('photoFeed');
       const statusEl = document.getElementById('photoStatus');
       const lbBackdrop = document.getElementById('lbBackdrop');
       const lbStage = document.getElementById('lbStage');
@@ -223,6 +227,16 @@
         return document.documentElement.lang || 'en';
       }
 
+      // Алгоритм Фишера — Йетса для честного перемешивания при каждом обновлении
+      function shuffleArray(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
       // =========================================================
       // 1. ЗАГРУЗКА СПИСКА ФАЙЛОВ ИЗ GOOGLE DRIVE API
       // =========================================================
@@ -232,10 +246,10 @@
 
         const query = encodeURIComponent(`'${FOLDER_ID}' in parents and mimeType contains 'image/' and trashed = false`);
         const fields = encodeURIComponent('files(id,name,description,createdTime,imageMediaMetadata(width,height,cameraModel,focalLength,aperture,exposureTime,isoSpeed))');
-        const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=${fields}&orderBy=name&pageSize=100&key=${DRIVE_API_KEY}`;
+        const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=${fields}&pageSize=100&key=${DRIVE_API_KEY}`;
 
         try {
-          const res = await fetch(url);
+          const res = await fetch(url, { cache: 'no-store' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           const files = data.files || [];
@@ -245,7 +259,8 @@
             return;
           }
 
-          renderGallery(files);
+          const randomized = shuffleArray(files);
+          buildSmartFeed(randomized);
         } catch (err) {
           console.error('Drive API error:', err);
           if (statusEl) {
@@ -255,9 +270,72 @@
       }
 
       // =========================================================
-      // 2. РЕНДЕР СЕТКИ И ЗАПУСК ЖИВОГО ПЛАВАНИЯ (БЕЗ BLUR)
+      // 2. УМНАЯ КОМПОНОВКА РЯДОВ (Г+Г, В+В+В, Г+В / В+Г, В+В по центру)
       // =========================================================
       let floatItems = [];
+      let renderedRows = [];
+
+      function getAspectRatio(file) {
+        const meta = file.imageMediaMetadata || {};
+        const w = Number(meta.width);
+        const h = Number(meta.height);
+        if (w > 0 && h > 0) return w / h;
+        return 1.5;
+      }
+
+      function packIntoRows(files) {
+        const landscapes = [];
+        const portraits = [];
+
+        files.forEach(file => {
+          const ratio = getAspectRatio(file);
+          const item = { file, ratio, isLandscape: ratio >= 1 };
+          if (item.isLandscape) {
+            landscapes.push(item);
+          } else {
+            portraits.push(item);
+          }
+        });
+
+        const rows = [];
+
+        while (landscapes.length > 0 || portraits.length > 0) {
+          const canLL = landscapes.length >= 2;
+          const canPPP = portraits.length >= 3;
+          const canLP = landscapes.length >= 1 && portraits.length >= 1;
+
+          const choices = [];
+          if (canLL) choices.push('LL');
+          if (canPPP) choices.push('PPP');
+          if (canLP) choices.push('LP', 'LP'); // чуть выше приоритет смешанным парам для ритма
+
+          if (choices.length > 0) {
+            const pick = choices[Math.floor(Math.random() * choices.length)];
+            if (pick === 'LL') {
+              rows.push({ items: [landscapes.shift(), landscapes.shift()], centeredPair: false });
+            } else if (pick === 'PPP') {
+              rows.push({ items: [portraits.shift(), portraits.shift(), portraits.shift()], centeredPair: false });
+            } else {
+              const l = landscapes.shift();
+              const p = portraits.shift();
+              const pair = Math.random() < 0.5 ? [l, p] : [p, l];
+              rows.push({ items: pair, centeredPair: false });
+            }
+          } else {
+            // Завершение хвоста списка без «дырок»
+            if (portraits.length === 2 && landscapes.length === 0) {
+              // Две оставшиеся вертикальные — по центру
+              rows.push({ items: [portraits.shift(), portraits.shift()], centeredPair: true });
+            } else if (portraits.length === 1 && landscapes.length === 0) {
+              rows.push({ items: [portraits.shift()], centeredPair: true });
+            } else if (landscapes.length === 1 && portraits.length === 0) {
+              rows.push({ items: [landscapes.shift()], centeredPair: true });
+            }
+          }
+        }
+
+        return rows;
+      }
 
       function buildCaption(file) {
         const parts = [];
@@ -282,72 +360,138 @@
         return parts.join('  —  ');
       }
 
-      function renderGallery(files) {
-        grid.innerHTML = '';
+      function buildSmartFeed(files) {
+        feedEl.innerHTML = '';
         floatItems = [];
+        renderedRows = packIntoRows(files);
 
-        files.forEach((file, idx) => {
-          const meta = file.imageMediaMetadata || {};
-          const w = Number(meta.width) || 4;
-          const h = Number(meta.height) || 3;
-          const isLandscape = w >= h;
+        let globalIdx = 0;
 
-          const card = document.createElement('article');
-          card.className = 'photo-card' + (isLandscape ? ' is-landscape' : '');
-          card.tabIndex = 0;
+        renderedRows.forEach(rowObj => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'photo-row' + (rowObj.centeredPair ? ' is-centered-pair' : '');
+          rowObj.el = rowEl;
 
-          const floatEl = document.createElement('div');
-          floatEl.className = 'photo-float';
+          rowObj.items.forEach(entry => {
+            const idx = globalIdx++;
+            const file = entry.file;
 
-          const frameEl = document.createElement('div');
-          frameEl.className = 'photo-frame';
+            const card = document.createElement('article');
+            card.className = 'photo-card';
+            card.tabIndex = 0;
+            entry.cardEl = card;
 
-          const img = document.createElement('img');
-          img.className = 'photo-img';
-          img.loading = idx < 6 ? 'eager' : 'lazy';
-          img.alt = file.description || file.name.replace(/\.[^.]+$/, '');
+            const floatEl = document.createElement('div');
+            floatEl.className = 'photo-float';
 
-          // 800px для ленты, экранное разрешение для лайтбокса
-          const thumbUrl = `https://lh3.googleusercontent.com/d/${file.id}=w800`;
-          const fullUrl = `https://lh3.googleusercontent.com/d/${file.id}=w2000`;
+            const frameEl = document.createElement('div');
+            frameEl.className = 'photo-frame';
 
-          img.src = thumbUrl;
-          img.addEventListener('load', () => {
-            img.classList.add('is-loaded');
-            // Уточняем ориентацию по реальным пропорциям загруженного кадра
-            if (img.naturalWidth && img.naturalHeight) {
-              card.classList.toggle('is-landscape', img.naturalWidth >= img.naturalHeight);
-            }
+            const img = document.createElement('img');
+            img.className = 'photo-img';
+            img.loading = idx < 6 ? 'eager' : 'lazy';
+            img.alt = file.description || file.name.replace(/\.[^.]+$/, '');
+
+            const thumbUrl = `https://lh3.googleusercontent.com/d/${file.id}=w800`;
+            const fullUrl = `https://lh3.googleusercontent.com/d/${file.id}=w2000`;
+
+            img.src = thumbUrl;
+            img.addEventListener('load', () => {
+              img.classList.add('is-loaded');
+              if (img.naturalWidth && img.naturalHeight) {
+                const realRatio = img.naturalWidth / img.naturalHeight;
+                if (Math.abs(realRatio - entry.ratio) > 0.02) {
+                  entry.ratio = realRatio;
+                  layoutRows();
+                }
+              }
+            });
+
+            const caption = buildCaption(file);
+
+            card.addEventListener('click', () => openLightbox(card, img, fullUrl, caption));
+            card.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openLightbox(card, img, fullUrl, caption);
+              }
+            });
+
+            frameEl.appendChild(img);
+            floatEl.appendChild(frameEl);
+            card.appendChild(floatEl);
+            rowEl.appendChild(card);
+
+            floatItems.push({
+              el: floatEl,
+              phaseX: idx * 1.61 + 0.3,
+              phaseY: idx * 2.27 + 0.9,
+              phaseR: idx * 1.43 + 0.5,
+              freqX: 0.62 + (idx % 3) * 0.11,
+              freqY: 0.56 + ((idx + 1) % 3) * 0.12,
+              freqR: 0.45 + (idx % 2) * 0.14
+            });
           });
 
-          const caption = buildCaption(file);
+          feedEl.appendChild(rowEl);
+        });
 
-          card.addEventListener('click', () => openLightbox(card, img, fullUrl, caption));
-          card.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              openLightbox(card, img, fullUrl, caption);
-            }
-          });
+        layoutRows();
+      }
 
-          frameEl.appendChild(img);
-          floatEl.appendChild(frameEl);
-          card.appendChild(floatEl);
-          grid.appendChild(card);
+      // Точный расчёт одинаковой высоты и пропорциональной ширины внутри каждого ряда
+      function layoutRows() {
+        const containerW = feedEl.clientWidth;
+        if (!containerW || !renderedRows.length) return;
 
-          floatItems.push({
-            el: floatEl,
-            phaseX: idx * 1.61 + 0.3,
-            phaseY: idx * 2.27 + 0.9,
-            phaseR: idx * 1.43 + 0.5,
-            freqX: 0.62 + (idx % 3) * 0.11,
-            freqY: 0.56 + ((idx + 1) % 3) * 0.12,
-            freqR: 0.45 + (idx % 2) * 0.14
+        const isMobile = window.innerWidth <= 720;
+        const gap = window.innerWidth <= 1024 ? 32 : 48;
+
+        renderedRows.forEach(rowObj => {
+          const items = rowObj.items;
+          if (!items.length) return;
+
+          if (isMobile) {
+            items.forEach(entry => {
+              entry.cardEl.style.width = '100%';
+              entry.cardEl.style.height = `${Math.round(containerW / entry.ratio)}px`;
+            });
+            return;
+          }
+
+          if (rowObj.centeredPair) {
+            // 1 или 2 оставшихся кадра по центру: задаём естественную высоту как в обычном ряду
+            const sumRatio = items.reduce((acc, it) => acc + it.ratio, 0);
+            const targetCols = items.length === 2 ? 3 : 2;
+            const referenceSumRatio = items.length === 2 ? sumRatio * 1.5 : sumRatio * 2;
+            const totalGaps = gap * (targetCols - 1);
+            const rowH = Math.min(window.innerHeight * 0.72, (containerW - totalGaps) / referenceSumRatio);
+
+            items.forEach(entry => {
+              entry.cardEl.style.width = `${Math.round(rowH * entry.ratio)}px`;
+              entry.cardEl.style.height = `${Math.round(rowH)}px`;
+            });
+            return;
+          }
+
+          // Стандартный полный ряд (Г+Г, В+В+В, Г+В, В+Г):
+          // Все снимки ряда имеют одинаковую высоту H и суммарно занимают ровно 100% ширины
+          const totalGap = gap * (items.length - 1);
+          const sumRatio = items.reduce((acc, it) => acc + it.ratio, 0);
+          const rowH = (containerW - totalGap) / sumRatio;
+
+          items.forEach(entry => {
+            entry.cardEl.style.width = `${Math.round(rowH * entry.ratio)}px`;
+            entry.cardEl.style.height = `${Math.round(rowH)}px`;
           });
         });
       }
 
-      // Плавный дрейф карточек (без размытия, не останавливается при hover)
+      window.addEventListener('resize', layoutRows);
+
+      // =========================================================
+      // 3. ЖИВОЙ ДРЕЙФ КАРТОЧЕК (БЕЗ РАЗМЫТИЯ)
+      // =========================================================
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
       const radius = isTouch ? 5 : 9;
@@ -369,7 +513,7 @@
       requestAnimationFrame(animatePhotos);
 
       // =========================================================
-      // 3. РАСКРЫТИЕ НА ВЕСЬ ЭКРАН (FLIP ANIMATION)
+      // 4. РАСКРЫТИЕ НА ВЕСЬ ЭКРАН (FLIP ANIMATION)
       // =========================================================
       let activeLightbox = null;
 
@@ -384,7 +528,6 @@
         clone.src = sourceImg.src;
         clone.alt = sourceImg.alt;
 
-        // Стартовая позиция ровно поверх карточки в текущей точке её плавания
         clone.style.left = `${rect.left}px`;
         clone.style.top = `${rect.top}px`;
         clone.style.width = `${rect.width}px`;
@@ -401,7 +544,6 @@
           lbCaption.classList.remove('is-visible');
         }
 
-        // Вычисляем целевой размер "от края до края" с деликатным отступом 20px
         const pad = window.innerWidth <= 680 ? 12 : 24;
         const maxW = window.innerWidth - pad * 2;
         const maxH = window.innerHeight - pad * 2 - (caption ? 36 : 0);
@@ -417,7 +559,6 @@
         const targetLeft = (window.innerWidth - targetW) / 2;
         const targetTop = (window.innerHeight - targetH) / 2 - (caption ? 14 : 0);
 
-        // Запускаем плавный полёт на следующий кадр
         requestAnimationFrame(() => {
           clone.style.left = `${targetLeft}px`;
           clone.style.top = `${targetTop}px`;
@@ -425,7 +566,6 @@
           clone.style.height = `${targetH}px`;
         });
 
-        // Подгружаем экранное разрешение (w2000) поверх превью
         const hiRes = new Image();
         hiRes.onload = () => {
           if (activeLightbox && activeLightbox.clone === clone) {
@@ -446,7 +586,6 @@
         lbBackdrop.classList.remove('is-open');
         lbCaption.classList.remove('is-visible');
 
-        // Возвращаем в актуальные координаты плавающей карточки
         const rect = sourceImg.getBoundingClientRect();
         clone.style.left = `${rect.left}px`;
         clone.style.top = `${rect.top}px`;
