@@ -1,1 +1,5 @@
-video_bg_a01_1080p
+# Формат: имя_файла | разделы (через запятую или all) | ru | en | et
+# Разделы (main, science, photography, events, add, subscription, cluboc, spadaefiore или all)
+# Строки, начинающиеся с #, игнорируются. Первый подходящий ролик для раздела считается дефолтным.
+
+video_bg_a01_1080p.mp4 | all | пепел | ash | tuhk
