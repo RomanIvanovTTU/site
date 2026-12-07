@@ -119,25 +119,38 @@ html, body {
   user-select: none;
 }
 
-/* Brand & Path Links */
+/* Brand & Breadcrumb Navigation */
 .sys-brand {
   display: inline-flex;
-  align-items: baseline;
-  text-decoration: none;
-  padding: 4px 0;
+  align-items: center;
+  gap: 8px;
 }
 
 .site-header .sys-brand { justify-self: start; }
 .site-footer .sys-brand { justify-self: end; }
 
-.sys-brand-main {
-  color: var(--text);
+.sys-crumb-root {
+  text-decoration: none;
+  color: var(--text-dim);
+  padding: 4px 2px;
   position: relative;
-  padding-bottom: 3px;
   transition: color var(--transition), text-shadow var(--transition);
 }
 
-.sys-brand-main::after {
+.sys-crumb-root:hover {
+  color: var(--text);
+  text-shadow: 0 0 14px rgba(var(--glow-rgb), 0.28);
+}
+
+.sys-crumb-root.is-active,
+.sys-crumb-current {
+  color: var(--text);
+  padding: 4px 2px;
+  position: relative;
+}
+
+.sys-crumb-root.is-active::after,
+.sys-crumb-current::after {
   content: "";
   position: absolute;
   left: 0;
@@ -145,21 +158,11 @@ html, body {
   bottom: 0;
   height: 1.5px;
   background-color: var(--text);
-  transition: background-color var(--transition);
 }
 
-.sys-brand-sub {
+.sys-crumb-sep {
   color: var(--text-dim);
-  padding-bottom: 3px;
-  transition: color var(--transition);
-}
-
-.sys-brand:hover .sys-brand-sub {
-  color: var(--text);
-}
-
-.sys-brand:hover .sys-brand-main {
-  text-shadow: 0 0 14px rgba(var(--glow-rgb), 0.28);
+  pointer-events: none;
 }
 
 /* Theme & Language Switchers */
