@@ -1,1 +1,473 @@
-ooo
+<!DOCTYPE html>
+<html lang="en" data-theme="negative">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PHOTOGRAPHY — romanivanov.ee</title>
+  <meta name="description" content="Roman Ivanov Channel — Photography Portfolio">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@200;400&family=Outfit:wght@200;300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shell.css">
+
+  <style>
+    .photo-main {
+      width: 100%;
+      padding: 44px 0 64px;
+      flex: 1;
+    }
+
+    /* 6-колоночная адаптивная сетка:
+       Горизонтальные кадры = 3 колонки (2 в ряд),
+       Вертикальные/квадратные = 2 колонки (3 в ряд или пара к горизонтальному) */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 56px 48px;
+      align-items: center;
+    }
+
+    .photo-card {
+      grid-column: span 2;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-in;
+      outline: none;
+    }
+
+    .photo-card.is-landscape {
+      grid-column: span 3;
+    }
+
+    .photo-float {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .photo-frame {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      line-height: 0;
+      transition: box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .photo-card:hover .photo-frame,
+    .photo-card:focus-visible .photo-frame {
+      box-shadow: 0 0 36px rgba(var(--glow-rgb), var(--glow-alpha));
+    }
+
+    .photo-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 72vh;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .photo-img.is-loaded {
+      opacity: 1;
+    }
+
+    .photo-card.is-hidden-source .photo-frame {
+      opacity: 0;
+    }
+
+    /* Статус загрузки / пустой папки */
+    .photo-status {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 20px;
+      font-family: var(--sys-font);
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+
+    /* =========================================================
+       FULLSCREEN LIGHTBOX (FLIP Animation)
+       ========================================================= */
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background-color: var(--bg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: zoom-out;
+    }
+
+    .lightbox-backdrop.is-open {
+      opacity: 0.94;
+      pointer-events: auto;
+    }
+
+    .lightbox-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-clone {
+      position: fixed;
+      margin: 0;
+      object-fit: contain;
+      cursor: zoom-out;
+      pointer-events: auto;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+      will-change: top, left, width, height, transform;
+      transition:
+        top 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        left 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lightbox-caption {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 105;
+      font-family: var(--sys-font);
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: var(--surface-menu);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      max-width: 90vw;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lightbox-caption.is-visible {
+      opacity: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .photo-grid {
+        gap: 40px 32px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .photo-main {
+        padding: 28px 0 44px;
+      }
+      .photo-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+      }
+      .photo-card,
+      .photo-card.is-landscape {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body data-page="photography" data-root="../">
+  <div class="page">
+    <main class="photo-main">
+      <section class="photo-grid" id="photoGrid" aria-label="Photography gallery">
+        <div class="photo-status" id="photoStatus">LOADING...</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Lightbox Overlay -->
+  <div class="lightbox-backdrop" id="lbBackdrop"></div>
+  <div class="lightbox-stage" id="lbStage"></div>
+  <div class="lightbox-caption" id="lbCaption"></div>
+
+  <script src="../translation.js"></script>
+  <script src="../shell.js"></script>
+  <script>
+    (function () {
+      const DRIVE_API_KEY = 'AIzaSyCigpbDIAB_sw-5fQfds5hXgzNpIKG4aXI';
+      const FOLDER_ID = '191kdu-TpaFLSMT-5c5-OsyngABoOlnFD';
+
+      const grid = document.getElementById('photoGrid');
+      const statusEl = document.getElementById('photoStatus');
+      const lbBackdrop = document.getElementById('lbBackdrop');
+      const lbStage = document.getElementById('lbStage');
+      const lbCaption = document.getElementById('lbCaption');
+
+      const STATUS_TEXT = {
+        ru: { loading: 'ЗАГРУЗКА КАДРОВ...', empty: 'В ПАПКЕ ПОКА НЕТ ФОТОГРАФИЙ', error: 'НЕ УДАЛОСЬ ЗАГРУЗИТЬ ГАЛЕРЕЮ' },
+        en: { loading: 'LOADING FRAMES...', empty: 'NO PHOTOGRAPHS IN FOLDER YET', error: 'FAILED TO LOAD GALLERY' },
+        et: { loading: 'KAADRITE LAADIMINE...', empty: 'KAUSTAS POLE VEEL FOTOSID', error: 'GALERII LAADIMINE EBAÕNNESTUS' }
+      };
+
+      function getLang() {
+        return document.documentElement.lang || 'en';
+      }
+
+      // =========================================================
+      // 1. ЗАГРУЗКА СПИСКА ФАЙЛОВ ИЗ GOOGLE DRIVE API
+      // =========================================================
+      async function fetchPhotos() {
+        const lang = getLang();
+        if (statusEl) statusEl.textContent = (STATUS_TEXT[lang] || STATUS_TEXT.en).loading;
+
+        const query = encodeURIComponent(`'${FOLDER_ID}' in parents and mimeType contains 'image/' and trashed = false`);
+        const fields = encodeURIComponent('files(id,name,description,createdTime,imageMediaMetadata(width,height,cameraModel,focalLength,aperture,exposureTime,isoSpeed))');
+        const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=${fields}&orderBy=name&pageSize=100&key=${DRIVE_API_KEY}`;
+
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          const files = data.files || [];
+
+          if (!files.length) {
+            statusEl.textContent = (STATUS_TEXT[getLang()] || STATUS_TEXT.en).empty;
+            return;
+          }
+
+          renderGallery(files);
+        } catch (err) {
+          console.error('Drive API error:', err);
+          if (statusEl) {
+            statusEl.textContent = (STATUS_TEXT[getLang()] || STATUS_TEXT.en).error;
+          }
+        }
+      }
+
+      // =========================================================
+      // 2. РЕНДЕР СЕТКИ И ЗАПУСК ЖИВОГО ПЛАВАНИЯ (БЕЗ BLUR)
+      // =========================================================
+      let floatItems = [];
+
+      function buildCaption(file) {
+        const parts = [];
+        if (file.description && file.description.trim()) {
+          parts.push(file.description.trim());
+        }
+        const meta = file.imageMediaMetadata;
+        if (meta) {
+          const exif = [];
+          if (meta.cameraModel) exif.push(meta.cameraModel);
+          if (meta.focalLength) exif.push(`${Math.round(meta.focalLength)}mm`);
+          if (meta.aperture) exif.push(`f/${meta.aperture}`);
+          if (meta.exposureTime) {
+            const exp = meta.exposureTime < 1
+              ? `1/${Math.round(1 / meta.exposureTime)}s`
+              : `${meta.exposureTime}s`;
+            exif.push(exp);
+          }
+          if (meta.isoSpeed) exif.push(`ISO ${meta.isoSpeed}`);
+          if (exif.length) parts.push(exif.join(' · '));
+        }
+        return parts.join('  —  ');
+      }
+
+      function renderGallery(files) {
+        grid.innerHTML = '';
+        floatItems = [];
+
+        files.forEach((file, idx) => {
+          const meta = file.imageMediaMetadata || {};
+          const w = Number(meta.width) || 4;
+          const h = Number(meta.height) || 3;
+          const isLandscape = w >= h;
+
+          const card = document.createElement('article');
+          card.className = 'photo-card' + (isLandscape ? ' is-landscape' : '');
+          card.tabIndex = 0;
+
+          const floatEl = document.createElement('div');
+          floatEl.className = 'photo-float';
+
+          const frameEl = document.createElement('div');
+          frameEl.className = 'photo-frame';
+
+          const img = document.createElement('img');
+          img.className = 'photo-img';
+          img.loading = idx < 6 ? 'eager' : 'lazy';
+          img.alt = file.description || file.name.replace(/\.[^.]+$/, '');
+
+          // 800px для ленты, экранное разрешение для лайтбокса
+          const thumbUrl = `https://lh3.googleusercontent.com/d/${file.id}=w800`;
+          const fullUrl = `https://lh3.googleusercontent.com/d/${file.id}=w2000`;
+
+          img.src = thumbUrl;
+          img.addEventListener('load', () => {
+            img.classList.add('is-loaded');
+            // Уточняем ориентацию по реальным пропорциям загруженного кадра
+            if (img.naturalWidth && img.naturalHeight) {
+              card.classList.toggle('is-landscape', img.naturalWidth >= img.naturalHeight);
+            }
+          });
+
+          const caption = buildCaption(file);
+
+          card.addEventListener('click', () => openLightbox(card, img, fullUrl, caption));
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openLightbox(card, img, fullUrl, caption);
+            }
+          });
+
+          frameEl.appendChild(img);
+          floatEl.appendChild(frameEl);
+          card.appendChild(floatEl);
+          grid.appendChild(card);
+
+          floatItems.push({
+            el: floatEl,
+            phaseX: idx * 1.61 + 0.3,
+            phaseY: idx * 2.27 + 0.9,
+            phaseR: idx * 1.43 + 0.5,
+            freqX: 0.62 + (idx % 3) * 0.11,
+            freqY: 0.56 + ((idx + 1) % 3) * 0.12,
+            freqR: 0.45 + (idx % 2) * 0.14
+          });
+        });
+      }
+
+      // Плавный дрейф карточек (без размытия, не останавливается при hover)
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+      const radius = isTouch ? 5 : 9;
+      const rotAmp = isTouch ? 0.5 : 0.95;
+
+      function animatePhotos(now) {
+        if (!prefersReducedMotion && floatItems.length) {
+          const t = now / 1000;
+          for (let i = 0; i < floatItems.length; i++) {
+            const item = floatItems[i];
+            const x = Math.sin(t * item.freqX + item.phaseX) * radius;
+            const y = Math.cos(t * item.freqY + item.phaseY) * radius;
+            const r = Math.sin(t * item.freqR + item.phaseR) * rotAmp;
+            item.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${r.toFixed(2)}deg)`;
+          }
+        }
+        requestAnimationFrame(animatePhotos);
+      }
+      requestAnimationFrame(animatePhotos);
+
+      // =========================================================
+      // 3. РАСКРЫТИЕ НА ВЕСЬ ЭКРАН (FLIP ANIMATION)
+      // =========================================================
+      let activeLightbox = null;
+
+      function openLightbox(card, sourceImg, fullUrl, caption) {
+        if (activeLightbox) return;
+
+        const rect = sourceImg.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const clone = document.createElement('img');
+        clone.className = 'lightbox-clone';
+        clone.src = sourceImg.src;
+        clone.alt = sourceImg.alt;
+
+        // Стартовая позиция ровно поверх карточки в текущей точке её плавания
+        clone.style.left = `${rect.left}px`;
+        clone.style.top = `${rect.top}px`;
+        clone.style.width = `${rect.width}px`;
+        clone.style.height = `${rect.height}px`;
+
+        card.classList.add('is-hidden-source');
+        lbStage.appendChild(clone);
+        lbBackdrop.classList.add('is-open');
+
+        if (caption) {
+          lbCaption.textContent = caption;
+          lbCaption.classList.add('is-visible');
+        } else {
+          lbCaption.classList.remove('is-visible');
+        }
+
+        // Вычисляем целевой размер "от края до края" с деликатным отступом 20px
+        const pad = window.innerWidth <= 680 ? 12 : 24;
+        const maxW = window.innerWidth - pad * 2;
+        const maxH = window.innerHeight - pad * 2 - (caption ? 36 : 0);
+        const ratio = rect.width / rect.height;
+
+        let targetW = maxW;
+        let targetH = targetW / ratio;
+        if (targetH > maxH) {
+          targetH = maxH;
+          targetW = targetH * ratio;
+        }
+
+        const targetLeft = (window.innerWidth - targetW) / 2;
+        const targetTop = (window.innerHeight - targetH) / 2 - (caption ? 14 : 0);
+
+        // Запускаем плавный полёт на следующий кадр
+        requestAnimationFrame(() => {
+          clone.style.left = `${targetLeft}px`;
+          clone.style.top = `${targetTop}px`;
+          clone.style.width = `${targetW}px`;
+          clone.style.height = `${targetH}px`;
+        });
+
+        // Подгружаем экранное разрешение (w2000) поверх превью
+        const hiRes = new Image();
+        hiRes.onload = () => {
+          if (activeLightbox && activeLightbox.clone === clone) {
+            clone.src = fullUrl;
+          }
+        };
+        hiRes.src = fullUrl;
+
+        activeLightbox = { card, sourceImg, clone };
+        clone.addEventListener('click', closeLightbox);
+      }
+
+      function closeLightbox() {
+        if (!activeLightbox) return;
+        const { card, sourceImg, clone } = activeLightbox;
+        activeLightbox = null;
+
+        lbBackdrop.classList.remove('is-open');
+        lbCaption.classList.remove('is-visible');
+
+        // Возвращаем в актуальные координаты плавающей карточки
+        const rect = sourceImg.getBoundingClientRect();
+        clone.style.left = `${rect.left}px`;
+        clone.style.top = `${rect.top}px`;
+        clone.style.width = `${rect.width}px`;
+        clone.style.height = `${rect.height}px`;
+
+        setTimeout(() => {
+          card.classList.remove('is-hidden-source');
+          clone.remove();
+        }, 440);
+      }
+
+      lbBackdrop.addEventListener('click', closeLightbox);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && activeLightbox) {
+          closeLightbox();
+        }
+      });
+
+      fetchPhotos();
+    })();
+  </script>
+</body>
+</html>
