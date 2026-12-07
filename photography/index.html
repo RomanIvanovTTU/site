@@ -14,14 +14,14 @@
   <style>
     .photo-main {
       width: 100%;
-      padding: 44px 0 64px;
+      padding: 40px 0 60px;
       flex: 1;
     }
 
     .photo-feed {
       display: flex;
       flex-direction: column;
-      gap: 56px;
+      gap: 44px;
       width: 100%;
     }
 
@@ -29,12 +29,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 48px;
+      gap: 36px;
       width: 100%;
     }
 
-    /* Остаток из 2 вертикальных кадров в самом конце — по центру */
-    .photo-row.is-centered-pair {
+    .photo-row.is-centered-row {
       justify-content: center;
     }
 
@@ -67,7 +66,7 @@
 
     .photo-card:hover .photo-frame,
     .photo-card:focus-visible .photo-frame {
-      box-shadow: 0 0 36px rgba(var(--glow-rgb), var(--glow-alpha));
+      box-shadow: 0 0 32px rgba(var(--glow-rgb), var(--glow-alpha));
     }
 
     .photo-img {
@@ -171,21 +170,19 @@
     }
 
     @media (max-width: 1024px) {
-      .photo-feed { gap: 40px; }
-      .photo-row { gap: 32px; }
+      .photo-feed { gap: 32px; }
+      .photo-row { gap: 26px; }
     }
 
     @media (max-width: 720px) {
       .photo-main {
-        padding: 28px 0 44px;
+        padding: 24px 0 40px;
       }
       .photo-feed {
-        gap: 36px;
+        gap: 18px;
       }
-      .photo-row,
-      .photo-row.is-centered-pair {
-        flex-direction: column;
-        gap: 36px;
+      .photo-row {
+        gap: 14px;
       }
     }
   </style>
@@ -227,7 +224,6 @@
         return document.documentElement.lang || 'en';
       }
 
-      // Алгоритм Фишера — Йетса для честного перемешивания при каждом обновлении
       function shuffleArray(arr) {
         const a = arr.slice();
         for (let i = a.length - 1; i > 0; i--) {
@@ -240,6 +236,8 @@
       // =========================================================
       // 1. ЗАГРУЗКА СПИСКА ФАЙЛОВ ИЗ GOOGLE DRIVE API
       // =========================================================
+      let cachedFiles = [];
+
       async function fetchPhotos() {
         const lang = getLang();
         if (statusEl) statusEl.textContent = (STATUS_TEXT[lang] || STATUS_TEXT.en).loading;
@@ -259,8 +257,8 @@
             return;
           }
 
-          const randomized = shuffleArray(files);
-          buildSmartFeed(randomized);
+          cachedFiles = shuffleArray(files);
+          buildSmartFeed(cachedFiles);
         } catch (err) {
           console.error('Drive API error:', err);
           if (statusEl) {
@@ -270,10 +268,11 @@
       }
 
       // =========================================================
-      // 2. УМНАЯ КОМПОНОВКА РЯДОВ (Г+Г, В+В+В, Г+В / В+Г, В+В по центру)
+      // 2. УМНАЯ КОМПОНОВКА РЯДОВ (DESKTOP & MOBILE)
       // =========================================================
       let floatItems = [];
       let renderedRows = [];
+      let lastLayoutMode = '';
 
       function getAspectRatio(file) {
         const meta = file.imageMediaMetadata || {};
@@ -283,53 +282,94 @@
         return 1.5;
       }
 
-      function packIntoRows(files) {
-        const landscapes = [];
-        const portraits = [];
+      // Упаковка для компьютера (эталон масштаба: Г + Г + В)
+      function packDesktopRows(files) {
+        const L = [];
+        const P = [];
 
         files.forEach(file => {
           const ratio = getAspectRatio(file);
           const item = { file, ratio, isLandscape: ratio >= 1 };
-          if (item.isLandscape) {
-            landscapes.push(item);
-          } else {
-            portraits.push(item);
-          }
+          (item.isLandscape ? L : P).push(item);
         });
 
         const rows = [];
 
-        while (landscapes.length > 0 || portraits.length > 0) {
-          const canLL = landscapes.length >= 2;
-          const canPPP = portraits.length >= 3;
-          const canLP = landscapes.length >= 1 && portraits.length >= 1;
+        while (L.length > 0 || P.length > 0) {
+          const canLLP = L.length >= 2 && P.length >= 1;
+          const canLPP = L.length >= 1 && P.length >= 2;
+          const canPPPP = P.length >= 4;
+          const canLLL = L.length >= 3;
 
           const choices = [];
-          if (canLL) choices.push('LL');
-          if (canPPP) choices.push('PPP');
-          if (canLP) choices.push('LP', 'LP'); // чуть выше приоритет смешанным парам для ритма
+          if (canLLP) choices.push('LLP', 'LLP', 'LLP'); // главный стандарт
+          if (canLPP) choices.push('LPP', 'LPP');
+          if (canPPPP) choices.push('PPPP');
+          if (canLLL && !canLLP) choices.push('LLL'); // 3 горизонтальных, если нет пары к вертикальной
 
           if (choices.length > 0) {
             const pick = choices[Math.floor(Math.random() * choices.length)];
-            if (pick === 'LL') {
-              rows.push({ items: [landscapes.shift(), landscapes.shift()], centeredPair: false });
-            } else if (pick === 'PPP') {
-              rows.push({ items: [portraits.shift(), portraits.shift(), portraits.shift()], centeredPair: false });
-            } else {
-              const l = landscapes.shift();
-              const p = portraits.shift();
-              const pair = Math.random() < 0.5 ? [l, p] : [p, l];
-              rows.push({ items: pair, centeredPair: false });
-            }
+            let items = [];
+            if (pick === 'LLP') items = [L.shift(), L.shift(), P.shift()];
+            else if (pick === 'LPP') items = [L.shift(), P.shift(), P.shift()];
+            else if (pick === 'PPPP') items = [P.shift(), P.shift(), P.shift(), P.shift()];
+            else if (pick === 'LLL') items = [L.shift(), L.shift(), L.shift()];
+
+            rows.push({ items: shuffleArray(items), isTail: false });
           } else {
-            // Завершение хвоста списка без «дырок»
-            if (portraits.length === 2 && landscapes.length === 0) {
-              // Две оставшиеся вертикальные — по центру
-              rows.push({ items: [portraits.shift(), portraits.shift()], centeredPair: true });
-            } else if (portraits.length === 1 && landscapes.length === 0) {
-              rows.push({ items: [portraits.shift()], centeredPair: true });
-            } else if (landscapes.length === 1 && portraits.length === 0) {
-              rows.push({ items: [landscapes.shift()], centeredPair: true });
+            // Завершение остатка (от 1 до 3 кадров) по эталонной высоте и по центру
+            const tail = [];
+            while (L.length > 0) tail.push(L.shift());
+            while (P.length > 0) tail.push(P.shift());
+
+            if (tail.length > 0) {
+              // Если остаток ровно из 3 кадров (например, Г + Г + Г) — заполняем ширину полностью
+              const isFullThree = tail.length === 3;
+              rows.push({ items: shuffleArray(tail), isTail: !isFullThree });
+            }
+          }
+        }
+
+        return rows;
+      }
+
+      // Упаковка для телефона (2–3 кадра в ряд без мелкой крошки)
+      function packMobileRows(files) {
+        const L = [];
+        const P = [];
+
+        files.forEach(file => {
+          const ratio = getAspectRatio(file);
+          const item = { file, ratio, isLandscape: ratio >= 1 };
+          (item.isLandscape ? L : P).push(item);
+        });
+
+        const rows = [];
+
+        while (L.length > 0 || P.length > 0) {
+          const canLP = L.length >= 1 && P.length >= 1;
+          const canPPP = P.length >= 3;
+          const canLL = L.length >= 2;
+
+          const choices = [];
+          if (canLP) choices.push('LP', 'LP');
+          if (canPPP) choices.push('PPP');
+          if (canLL) choices.push('LL');
+
+          if (choices.length > 0) {
+            const pick = choices[Math.floor(Math.random() * choices.length)];
+            let items = [];
+            if (pick === 'LP') items = [L.shift(), P.shift()];
+            else if (pick === 'PPP') items = [P.shift(), P.shift(), P.shift()];
+            else if (pick === 'LL') items = [L.shift(), L.shift()];
+
+            rows.push({ items: shuffleArray(items), isTail: false });
+          } else {
+            const tail = [];
+            while (L.length > 0) tail.push(L.shift());
+            while (P.length > 0) tail.push(P.shift());
+            if (tail.length > 0) {
+              rows.push({ items: tail, isTail: true });
             }
           }
         }
@@ -361,15 +401,19 @@
       }
 
       function buildSmartFeed(files) {
+        if (!files || !files.length) return;
+        const isMobile = window.innerWidth <= 720;
+        lastLayoutMode = isMobile ? 'mobile' : 'desktop';
+
         feedEl.innerHTML = '';
         floatItems = [];
-        renderedRows = packIntoRows(files);
+        renderedRows = isMobile ? packMobileRows(files) : packDesktopRows(files);
 
         let globalIdx = 0;
 
         renderedRows.forEach(rowObj => {
           const rowEl = document.createElement('div');
-          rowEl.className = 'photo-row' + (rowObj.centeredPair ? ' is-centered-pair' : '');
+          rowEl.className = 'photo-row' + (rowObj.isTail ? ' is-centered-row' : '');
           rowObj.el = rowEl;
 
           rowObj.items.forEach(entry => {
@@ -389,7 +433,7 @@
 
             const img = document.createElement('img');
             img.className = 'photo-img';
-            img.loading = idx < 6 ? 'eager' : 'lazy';
+            img.loading = idx < 9 ? 'eager' : 'lazy';
             img.alt = file.description || file.name.replace(/\.[^.]+$/, '');
 
             const thumbUrl = `https://lh3.googleusercontent.com/d/${file.id}=w800`;
@@ -439,43 +483,35 @@
         layoutRows();
       }
 
-      // Точный расчёт одинаковой высоты и пропорциональной ширины внутри каждого ряда
+      // Точный расчёт размеров карточек с сохранением единого масштаба
       function layoutRows() {
         const containerW = feedEl.clientWidth;
         if (!containerW || !renderedRows.length) return;
 
         const isMobile = window.innerWidth <= 720;
-        const gap = window.innerWidth <= 1024 ? 32 : 48;
+        const gap = isMobile ? 14 : (window.innerWidth <= 1024 ? 26 : 36);
+
+        // Эталонная сумма пропорций:
+        // На ПК: 2 горизонтальных + 1 вертикальная (1.5 + 1.5 + 0.67 = 3.67)
+        // На телефоне: 1 горизонтальная + 1 вертикальная (1.5 + 0.67 = 2.17)
+        const stdSumRatio = isMobile ? 2.17 : 3.67;
+        const stdGaps = isMobile ? gap : gap * 2;
+        const stdHeight = (containerW - stdGaps) / stdSumRatio;
 
         renderedRows.forEach(rowObj => {
           const items = rowObj.items;
           if (!items.length) return;
 
-          if (isMobile) {
+          if (rowObj.isTail) {
+            // Неполный последний ряд (1–2 кадра) строим строго по эталонной высоте и центрируем
             items.forEach(entry => {
-              entry.cardEl.style.width = '100%';
-              entry.cardEl.style.height = `${Math.round(containerW / entry.ratio)}px`;
+              entry.cardEl.style.width = `${Math.round(stdHeight * entry.ratio)}px`;
+              entry.cardEl.style.height = `${Math.round(stdHeight)}px`;
             });
             return;
           }
 
-          if (rowObj.centeredPair) {
-            // 1 или 2 оставшихся кадра по центру: задаём естественную высоту как в обычном ряду
-            const sumRatio = items.reduce((acc, it) => acc + it.ratio, 0);
-            const targetCols = items.length === 2 ? 3 : 2;
-            const referenceSumRatio = items.length === 2 ? sumRatio * 1.5 : sumRatio * 2;
-            const totalGaps = gap * (targetCols - 1);
-            const rowH = Math.min(window.innerHeight * 0.72, (containerW - totalGaps) / referenceSumRatio);
-
-            items.forEach(entry => {
-              entry.cardEl.style.width = `${Math.round(rowH * entry.ratio)}px`;
-              entry.cardEl.style.height = `${Math.round(rowH)}px`;
-            });
-            return;
-          }
-
-          // Стандартный полный ряд (Г+Г, В+В+В, Г+В, В+Г):
-          // Все снимки ряда имеют одинаковую высоту H и суммарно занимают ровно 100% ширины
+          // Полный ряд: все кадры имеют единую высоту H и занимают 100% ширины строки
           const totalGap = gap * (items.length - 1);
           const sumRatio = items.reduce((acc, it) => acc + it.ratio, 0);
           const rowH = (containerW - totalGap) / sumRatio;
@@ -487,15 +523,22 @@
         });
       }
 
-      window.addEventListener('resize', layoutRows);
+      window.addEventListener('resize', () => {
+        const currentMode = window.innerWidth <= 720 ? 'mobile' : 'desktop';
+        if (currentMode !== lastLayoutMode && cachedFiles.length) {
+          buildSmartFeed(cachedFiles);
+        } else {
+          layoutRows();
+        }
+      });
 
       // =========================================================
       // 3. ЖИВОЙ ДРЕЙФ КАРТОЧЕК (БЕЗ РАЗМЫТИЯ)
       // =========================================================
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
-      const radius = isTouch ? 5 : 9;
-      const rotAmp = isTouch ? 0.5 : 0.95;
+      const radius = isTouch ? 4 : 7;
+      const rotAmp = isTouch ? 0.45 : 0.85;
 
       function animatePhotos(now) {
         if (!prefersReducedMotion && floatItems.length) {
