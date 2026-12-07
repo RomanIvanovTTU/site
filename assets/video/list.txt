@@ -3,4 +3,4 @@
 # Строки, начинающиеся с #, игнорируются. Первый подходящий ролик для раздела считается дефолтным.
 
 video_bg_a01_1080p.mp4 | all | пепел | ash | tuhk
-video_bg_a02_720p | all | старая плёнка | old film | vana film
+video_bg_a02_720p.mp4 | all | старая плёнка | old film | vana film
