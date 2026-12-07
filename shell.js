@@ -74,11 +74,19 @@
   const pageEl = document.querySelector('.page');
   if (!pageEl) return;
 
+  const brandBreadcrumbHTML = PAGE_ID === 'main'
+    ? `<nav class="sys-brand" aria-label="Location">
+         <a href="${ROOT_PATH}" class="sys-crumb-root is-active">romanivanov.ee</a>
+       </nav>`
+    : `<nav class="sys-brand" aria-label="Breadcrumb">
+         <a href="${ROOT_PATH}" class="sys-crumb-root">romanivanov.ee</a>
+         <span class="sys-crumb-sep" aria-hidden="true">/</span>
+         <span class="sys-crumb-current">${PAGE_ID}</span>
+       </nav>`;
+
   const headerHTML = `
     <header class="site-header">
-      <a href="${ROOT_PATH}" class="sys-brand" aria-label="romanivanov.ee">
-        <span class="sys-brand-main">romanivanov</span><span class="sys-brand-sub">.ee</span>
-      </a>
+      ${brandBreadcrumbHTML}
 
       <nav class="sys-switcher theme-switcher" aria-label="Theme switcher">
         <button type="button" class="sys-btn" data-theme-btn="negative"></button>
@@ -96,9 +104,6 @@
     </header>
   `;
 
-  const footerSubPath = PAGE_ID === 'main' ? '.ee' : `.ee/${PAGE_ID}`;
-  const footerHref = PAGE_ID === 'main' ? ROOT_PATH : './';
-
   const footerHTML = `
     <footer class="site-footer">
       <div class="mood-wrap" id="moodWrap">
@@ -113,9 +118,7 @@
         <button type="button" class="sys-btn" data-theme-btn="positive"></button>
       </nav>
 
-      <a href="${footerHref}" class="sys-brand" aria-label="romanivanov${footerSubPath}">
-        <span class="sys-brand-main">romanivanov</span><span class="sys-brand-sub">${footerSubPath}</span>
-      </a>
+      ${brandBreadcrumbHTML}
     </footer>
   `;
 
