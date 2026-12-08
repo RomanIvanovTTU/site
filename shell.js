@@ -1,5 +1,5 @@
 /**
- * ROMAN IVANOV — Unified Shell Controller (test)
+ * ROMAN IVANOV — Unified Shell Controller
  * Renders Header, Footer, Video Background & Mood Switcher across all pages
  */
 (function () {
@@ -155,6 +155,7 @@
 
   // =========================================================
   // 3. ВИДЕОФОНЫ И НАСТРОЕНИЯ (assets/video/list.txt)
+  // Формат: filename | default_sections | available_sections | ru | en | et
   // =========================================================
   const videoEl = document.getElementById('shellBgVideo');
   const moodWrap = document.getElementById('moodWrap');
@@ -162,12 +163,20 @@
   const moodMenu = document.getElementById('moodMenu');
   const moodPrefix = document.getElementById('moodPrefix');
 
+  const STORAGE_VIDEO_KEY = `ri_video_${PAGE_ID}`;
   let availableVideos = [];
-  let selectedVideoFile = localStorage.getItem(`ri_video_${PAGE_ID}`) || '';
+  let selectedVideoFile = '';
+
+  function parseSectionTokens(str) {
+    return String(str || '')
+      .split(',')
+      .map(s => s.trim().toLowerCase())
+      .filter(Boolean);
+  }
 
   async function loadVideoManifest() {
     const fallback = [
-      { file: 'video_bg_a01_1080p.mp4', sections: ['all'], ru: 'пепел', en: 'ash', et: 'tuhk' }
+      { file: 'video_bg_a01_1080p.mp4', defaults: ['main'], sections: ['all'], ru: 'пепел', en: 'ash', et: 'tuhk' }
     ];
 
     try {
@@ -175,17 +184,28 @@
       if (!res.ok) throw new Error('list.txt not found');
       const text = await res.text();
       const parsed = [];
+      const currentPageLower = PAGE_ID.toLowerCase();
 
       text.split(/\r?\n/).forEach(rawLine => {
         const line = rawLine.trim();
         if (!line || line.startsWith('#')) return;
         const parts = line.split('|').map(s => s.trim());
-        if (parts.length < 5) return;
 
-        const [file, secStr, ru, en, et] = parts;
-        const sections = secStr.split(',').map(s => s.trim().toLowerCase());
-        if (sections.includes('all') || sections.includes(PAGE_ID.toLowerCase())) {
-          parsed.push({ file, sections, ru, en, et });
+        // Новый 6-колоночный формат: file | default_sections | available_sections | ru | en | et
+        if (parts.length >= 6) {
+          const [file, defStr, secStr, ru, en, et] = parts;
+          const defaults = parseSectionTokens(defStr);
+          const sections = parseSectionTokens(secStr);
+          if (sections.includes('all') || sections.includes(currentPageLower) || defaults.includes(currentPageLower)) {
+            parsed.push({ file, defaults, sections, ru, en, et });
+          }
+        } else if (parts.length === 5) {
+          // Обратная совместимость со старым 5-колоночным форматом
+          const [file, secStr, ru, en, et] = parts;
+          const sections = parseSectionTokens(secStr);
+          if (sections.includes('all') || sections.includes(currentPageLower)) {
+            parsed.push({ file, defaults: [], sections, ru, en, et });
+          }
         }
       });
 
@@ -194,23 +214,37 @@
       availableVideos = fallback;
     }
 
-    if (!availableVideos.some(v => v.file === selectedVideoFile)) {
-      selectedVideoFile = availableVideos[0].file;
+    const currentPageLower = PAGE_ID.toLowerCase();
+    const userSavedFile = localStorage.getItem(STORAGE_VIDEO_KEY);
+
+    if (userSavedFile && availableVideos.some(v => v.file === userSavedFile)) {
+      // 1. Приоритет: выбор пользователя для этого раздела
+      selectedVideoFile = userSavedFile;
+    } else {
+      // 2. Фон по умолчанию, назначенный для текущего раздела в list.txt
+      const sectionDefault = availableVideos.find(
+        v => v.defaults.includes(currentPageLower) || v.defaults.includes('all')
+      );
+      selectedVideoFile = sectionDefault ? sectionDefault.file : availableVideos[0].file;
     }
 
-    setVideoSource(selectedVideoFile);
+    applyVideoElementSrc(selectedVideoFile);
     renderMoodUI();
   }
 
-  function setVideoSource(fileName) {
+  function applyVideoElementSrc(fileName) {
     selectedVideoFile = fileName;
-    localStorage.setItem(`ri_video_${PAGE_ID}`, fileName);
     const fullSrc = `${ROOT_PATH}assets/video/${fileName}`;
     if (videoEl && videoEl.getAttribute('src') !== fullSrc) {
       videoEl.setAttribute('src', fullSrc);
       videoEl.load();
       videoEl.play().catch(() => {});
     }
+  }
+
+  function setUserVideoChoice(fileName) {
+    localStorage.setItem(STORAGE_VIDEO_KEY, fileName);
+    applyVideoElementSrc(fileName);
   }
 
   function renderMoodUI() {
@@ -227,7 +261,7 @@
       opt.className = 'mood-option' + (item.file === selectedVideoFile ? ' active' : '');
       opt.textContent = item[currentLang] || item.en;
       opt.addEventListener('click', () => {
-        setVideoSource(item.file);
+        setUserVideoChoice(item.file);
         renderMoodUI();
         moodMenu.classList.remove('is-open');
         moodTrigger.setAttribute('aria-expanded', 'false');
@@ -261,7 +295,6 @@
       btn.classList.toggle('active', btn.dataset.lang === currentLang);
     });
 
-    // Обновляем подписи тем для текущей страницы
     const pairSet = THEME_LABELS[PAGE_ID] || THEME_LABELS.main;
     const [negLabel, posLabel] = pairSet[currentLang] || pairSet.en;
 
@@ -272,7 +305,6 @@
       btn.textContent = posLabel;
     });
 
-    // Перевод контента страницы через TRANSLATIONS (если подключён)
     if (typeof TRANSLATIONS !== 'undefined') {
       const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
       document.querySelectorAll('[data-i18n]').forEach(el => {
