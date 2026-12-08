@@ -2,6 +2,6 @@
 # Разделы (main, science, photography, events, add, subscription, cluboc, spadaefiore или all)
 # Строки, начинающиеся с #, игнорируются. Первый подходящий ролик для раздела считается дефолтным.
 
-video_bg_a01_1080p.mp4 | all | пепел | ash | tuhk
-video_bg_a02_720p.mp4 | all | старая плёнка | old film | vana film
-video_bg_a03_720p.mp4 | all | вычисления | calculations | arvutused
+video_bg_a01_1080p.mp4 | main | all | пепел | ash | tuhk
+video_bg_a02_720p.mp4 | photography | all | старая плёнка | old film | vana film
+video_bg_a03_720p.mp4 | science | all | вычисления | calculations | arvutused
