@@ -4,3 +4,4 @@
 
 video_bg_a01_1080p.mp4 | all | пепел | ash | tuhk
 video_bg_a02_720p.mp4 | all | старая плёнка | old film | vana film
+video_bg_a03_720p.mp4 | all | вычисления | calculations | arvutused
