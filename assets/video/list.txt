@@ -1,6 +1,7 @@
-# Формат: имя_файла | разделы (через запятую или all) | ru | en | et
+# Формат: имя_файла | default раздел | разделы где доступен для выбора (через запятую или all) | ru | en | et
 # Разделы (main, science, photography, events, add, subscription, cluboc, spadaefiore или all)
 # Строки, начинающиеся с #, игнорируются. Первый подходящий ролик для раздела считается дефолтным.
+# (Если для какого-то видео не нужно назначать раздел по умолчанию, во 2-й колонке можно поставить - или none, например: video_bg_a04_720p.mp4 | none | all | дождь | rain | vihm).
 
 video_bg_a01_1080p.mp4 | main | all | пепел | ash | tuhk
 video_bg_a02_720p.mp4 | photography | all | старая плёнка | old film | vana film
