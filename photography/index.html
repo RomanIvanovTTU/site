@@ -88,7 +88,6 @@
       opacity: 0;
     }
 
-    /* Статус загрузки / пустой папки */
     .photo-status {
       text-align: center;
       padding: 80px 20px;
@@ -96,6 +95,12 @@
       font-size: 18px;
       letter-spacing: 0.08em;
       color: var(--text-dim);
+    }
+
+    .feed-sentinel {
+      width: 100%;
+      height: 1px;
+      pointer-events: none;
     }
 
     /* =========================================================
@@ -193,6 +198,7 @@
       <section class="photo-feed" id="photoFeed" aria-label="Photography gallery">
         <div class="photo-status" id="photoStatus">LOADING...</div>
       </section>
+      <div class="feed-sentinel" id="feedSentinel" aria-hidden="true"></div>
     </main>
   </div>
 
@@ -207,9 +213,11 @@
     (function () {
       const DRIVE_API_KEY = 'AIzaSyCigpbDIAB_sw-5fQfds5hXgzNpIKG4aXI';
       const FOLDER_ID = '191kdu-TpaFLSMT-5c5-OsyngABoOlnFD';
+      const ROWS_PER_BATCH = 18; // ~45–60 кадров за одну порцию подгрузки
 
       const feedEl = document.getElementById('photoFeed');
       const statusEl = document.getElementById('photoStatus');
+      const sentinelEl = document.getElementById('feedSentinel');
       const lbBackdrop = document.getElementById('lbBackdrop');
       const lbStage = document.getElementById('lbStage');
       const lbCaption = document.getElementById('lbCaption');
@@ -234,31 +242,46 @@
       }
 
       // =========================================================
-      // 1. ЗАГРУЗКА СПИСКА ФАЙЛОВ ИЗ GOOGLE DRIVE API
+      // 1. ПОЛНАЯ ВЫГРУЗКА КАТАЛОГА (pageSize=1000 + nextPageToken)
       // =========================================================
-      let cachedFiles = [];
+      let allShuffledFiles = [];
+      let allPlannedRows = [];
+      let renderedRowCount = 0;
+      let renderedCardCount = 0;
+      let lastLayoutMode = '';
 
-      async function fetchPhotos() {
+      async function fetchAllPhotos() {
         const lang = getLang();
         if (statusEl) statusEl.textContent = (STATUS_TEXT[lang] || STATUS_TEXT.en).loading;
 
         const query = encodeURIComponent(`'${FOLDER_ID}' in parents and mimeType contains 'image/' and trashed = false`);
-        const fields = encodeURIComponent('files(id,name,description,createdTime,imageMediaMetadata(width,height,cameraModel,focalLength,aperture,exposureTime,isoSpeed))');
-        const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=${fields}&pageSize=100&key=${DRIVE_API_KEY}`;
+        const fields = encodeURIComponent('nextPageToken,files(id,name,description,imageMediaMetadata(width,height))');
+
+        let collected = [];
+        let pageToken = '';
 
         try {
-          const res = await fetch(url, { cache: 'no-store' });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          const files = data.files || [];
+          do {
+            const tokenParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+            const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=${fields}&pageSize=1000${tokenParam}&key=${DRIVE_API_KEY}`;
 
-          if (!files.length) {
-            statusEl.textContent = (STATUS_TEXT[getLang()] || STATUS_TEXT.en).empty;
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
+            if (Array.isArray(data.files) && data.files.length) {
+              collected = collected.concat(data.files);
+            }
+            pageToken = data.nextPageToken || '';
+          } while (pageToken);
+
+          if (!collected.length) {
+            if (statusEl) statusEl.textContent = (STATUS_TEXT[getLang()] || STATUS_TEXT.en).empty;
             return;
           }
 
-          cachedFiles = shuffleArray(files);
-          buildSmartFeed(cachedFiles);
+          allShuffledFiles = shuffleArray(collected);
+          initFeed(allShuffledFiles);
         } catch (err) {
           console.error('Drive API error:', err);
           if (statusEl) {
@@ -268,11 +291,28 @@
       }
 
       // =========================================================
-      // 2. УМНАЯ КОМПОНОВКА РЯДОВ (DESKTOP & MOBILE)
+      // 2. УМНАЯ КОМПОНОВКА РЯДОВ И БЕСШОВНАЯ ПОДГРУЗКА
       // =========================================================
-      let floatItems = [];
-      let renderedRows = [];
-      let lastLayoutMode = '';
+      const floatItemsMap = new Map();
+      const visibleFloatItems = new Set();
+
+      const visibilityObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const item = floatItemsMap.get(entry.target);
+          if (!item) return;
+          if (entry.isIntersecting) {
+            visibleFloatItems.add(item);
+          } else {
+            visibleFloatItems.delete(item);
+          }
+        });
+      }, { rootMargin: '200px 0px' });
+
+      const scrollObserver = new IntersectionObserver((entries) => {
+        if (entries.some(e => e.isIntersecting)) {
+          appendNextBatch();
+        }
+      }, { rootMargin: '900px 0px' });
 
       function getAspectRatio(file) {
         const meta = file.imageMediaMetadata || {};
@@ -282,7 +322,6 @@
         return 1.5;
       }
 
-      // Упаковка для компьютера (эталон масштаба: Г + Г + В)
       function packDesktopRows(files) {
         const L = [];
         const P = [];
@@ -302,10 +341,10 @@
           const canLLL = L.length >= 3;
 
           const choices = [];
-          if (canLLP) choices.push('LLP', 'LLP', 'LLP'); // главный стандарт
+          if (canLLP) choices.push('LLP', 'LLP', 'LLP');
           if (canLPP) choices.push('LPP', 'LPP');
           if (canPPPP) choices.push('PPPP');
-          if (canLLL && !canLLP) choices.push('LLL'); // 3 горизонтальных, если нет пары к вертикальной
+          if (canLLL && !canLLP) choices.push('LLL');
 
           if (choices.length > 0) {
             const pick = choices[Math.floor(Math.random() * choices.length)];
@@ -315,17 +354,15 @@
             else if (pick === 'PPPP') items = [P.shift(), P.shift(), P.shift(), P.shift()];
             else if (pick === 'LLL') items = [L.shift(), L.shift(), L.shift()];
 
-            rows.push({ items: shuffleArray(items), isTail: false });
+            rows.push({ items: shuffleArray(items), isTail: false, rendered: false });
           } else {
-            // Завершение остатка (от 1 до 3 кадров) по эталонной высоте и по центру
             const tail = [];
             while (L.length > 0) tail.push(L.shift());
             while (P.length > 0) tail.push(P.shift());
 
             if (tail.length > 0) {
-              // Если остаток ровно из 3 кадров (например, Г + Г + Г) — заполняем ширину полностью
               const isFullThree = tail.length === 3;
-              rows.push({ items: shuffleArray(tail), isTail: !isFullThree });
+              rows.push({ items: shuffleArray(tail), isTail: !isFullThree, rendered: false });
             }
           }
         }
@@ -333,7 +370,6 @@
         return rows;
       }
 
-      // Упаковка для телефона (2–3 кадра в ряд без мелкой крошки)
       function packMobileRows(files) {
         const L = [];
         const P = [];
@@ -363,13 +399,13 @@
             else if (pick === 'PPP') items = [P.shift(), P.shift(), P.shift()];
             else if (pick === 'LL') items = [L.shift(), L.shift()];
 
-            rows.push({ items: shuffleArray(items), isTail: false });
+            rows.push({ items: shuffleArray(items), isTail: false, rendered: false });
           } else {
             const tail = [];
             while (L.length > 0) tail.push(L.shift());
             while (P.length > 0) tail.push(P.shift());
             if (tail.length > 0) {
-              rows.push({ items: tail, isTail: true });
+              rows.push({ items: tail, isTail: true, rendered: false });
             }
           }
         }
@@ -377,48 +413,42 @@
         return rows;
       }
 
-      function buildCaption(file) {
-        const parts = [];
-        if (file.description && file.description.trim()) {
-          parts.push(file.description.trim());
-        }
-        const meta = file.imageMediaMetadata;
-        if (meta) {
-          const exif = [];
-          if (meta.cameraModel) exif.push(meta.cameraModel);
-          if (meta.focalLength) exif.push(`${Math.round(meta.focalLength)}mm`);
-          if (meta.aperture) exif.push(`f/${meta.aperture}`);
-          if (meta.exposureTime) {
-            const exp = meta.exposureTime < 1
-              ? `1/${Math.round(1 / meta.exposureTime)}s`
-              : `${meta.exposureTime}s`;
-            exif.push(exp);
-          }
-          if (meta.isoSpeed) exif.push(`ISO ${meta.isoSpeed}`);
-          if (exif.length) parts.push(exif.join(' · '));
-        }
-        return parts.join('  —  ');
-      }
-
-      function buildSmartFeed(files) {
+      function initFeed(files) {
         if (!files || !files.length) return;
         const isMobile = window.innerWidth <= 720;
         lastLayoutMode = isMobile ? 'mobile' : 'desktop';
 
+        scrollObserver.disconnect();
+        visibilityObserver.disconnect();
+        floatItemsMap.clear();
+        visibleFloatItems.clear();
+
         feedEl.innerHTML = '';
-        floatItems = [];
-        renderedRows = isMobile ? packMobileRows(files) : packDesktopRows(files);
+        renderedRowCount = 0;
+        renderedCardCount = 0;
+        allPlannedRows = isMobile ? packMobileRows(files) : packDesktopRows(files);
 
-        let globalIdx = 0;
+        appendNextBatch();
+        scrollObserver.observe(sentinelEl);
+      }
 
-        renderedRows.forEach(rowObj => {
+      function appendNextBatch() {
+        if (renderedRowCount >= allPlannedRows.length) return;
+
+        const targetRowLimit = Math.min(allPlannedRows.length, renderedRowCount + ROWS_PER_BATCH);
+        const fragment = document.createDocumentFragment();
+
+        for (let r = renderedRowCount; r < targetRowLimit; r++) {
+          const rowObj = allPlannedRows[r];
           const rowEl = document.createElement('div');
           rowEl.className = 'photo-row' + (rowObj.isTail ? ' is-centered-row' : '');
           rowObj.el = rowEl;
+          rowObj.rendered = true;
 
           rowObj.items.forEach(entry => {
-            const idx = globalIdx++;
+            const idx = renderedCardCount++;
             const file = entry.file;
+            const caption = (file.description && file.description.trim()) ? file.description.trim() : '';
 
             const card = document.createElement('article');
             card.className = 'photo-card';
@@ -433,8 +463,8 @@
 
             const img = document.createElement('img');
             img.className = 'photo-img';
-            img.loading = idx < 9 ? 'eager' : 'lazy';
-            img.alt = file.description || file.name.replace(/\.[^.]+$/, '');
+            img.loading = idx < 12 ? 'eager' : 'lazy';
+            img.alt = caption || file.name.replace(/\.[^.]+$/, '');
 
             const thumbUrl = `https://lh3.googleusercontent.com/d/${file.id}=w800`;
             const fullUrl = `https://lh3.googleusercontent.com/d/${file.id}=w2000`;
@@ -446,12 +476,10 @@
                 const realRatio = img.naturalWidth / img.naturalHeight;
                 if (Math.abs(realRatio - entry.ratio) > 0.02) {
                   entry.ratio = realRatio;
-                  layoutRows();
+                  layoutSingleRow(rowObj);
                 }
               }
             });
-
-            const caption = buildCaption(file);
 
             card.addEventListener('click', () => openLightbox(card, img, fullUrl, caption));
             card.addEventListener('keydown', (e) => {
@@ -466,7 +494,7 @@
             card.appendChild(floatEl);
             rowEl.appendChild(card);
 
-            floatItems.push({
+            const animData = {
               el: floatEl,
               phaseX: idx * 1.61 + 0.3,
               phaseY: idx * 2.27 + 0.9,
@@ -474,66 +502,67 @@
               freqX: 0.62 + (idx % 3) * 0.11,
               freqY: 0.56 + ((idx + 1) % 3) * 0.12,
               freqR: 0.45 + (idx % 2) * 0.14
-            });
+            };
+            floatItemsMap.set(card, animData);
+            visibilityObserver.observe(card);
           });
 
-          feedEl.appendChild(rowEl);
-        });
+          layoutSingleRow(rowObj);
+          fragment.appendChild(rowEl);
+        }
 
-        layoutRows();
+        feedEl.appendChild(fragment);
+        renderedRowCount = targetRowLimit;
       }
 
-      // Точный расчёт размеров карточек с сохранением единого масштаба
-      function layoutRows() {
+      function layoutSingleRow(rowObj) {
         const containerW = feedEl.clientWidth;
-        if (!containerW || !renderedRows.length) return;
+        if (!containerW || !rowObj || !rowObj.rendered) return;
+
+        const items = rowObj.items;
+        if (!items.length) return;
 
         const isMobile = window.innerWidth <= 720;
         const gap = isMobile ? 14 : (window.innerWidth <= 1024 ? 26 : 36);
-
-        // Эталонная сумма пропорций:
-        // На ПК: 2 горизонтальных + 1 вертикальная (1.5 + 1.5 + 0.67 = 3.67)
-        // На телефоне: 1 горизонтальная + 1 вертикальная (1.5 + 0.67 = 2.17)
         const stdSumRatio = isMobile ? 2.17 : 3.67;
         const stdGaps = isMobile ? gap : gap * 2;
         const stdHeight = (containerW - stdGaps) / stdSumRatio;
 
-        renderedRows.forEach(rowObj => {
-          const items = rowObj.items;
-          if (!items.length) return;
-
-          if (rowObj.isTail) {
-            // Неполный последний ряд (1–2 кадра) строим строго по эталонной высоте и центрируем
-            items.forEach(entry => {
-              entry.cardEl.style.width = `${Math.round(stdHeight * entry.ratio)}px`;
-              entry.cardEl.style.height = `${Math.round(stdHeight)}px`;
-            });
-            return;
-          }
-
-          // Полный ряд: все кадры имеют единую высоту H и занимают 100% ширины строки
-          const totalGap = gap * (items.length - 1);
-          const sumRatio = items.reduce((acc, it) => acc + it.ratio, 0);
-          const rowH = (containerW - totalGap) / sumRatio;
-
+        if (rowObj.isTail) {
           items.forEach(entry => {
-            entry.cardEl.style.width = `${Math.round(rowH * entry.ratio)}px`;
-            entry.cardEl.style.height = `${Math.round(rowH)}px`;
+            entry.cardEl.style.width = `${Math.round(stdHeight * entry.ratio)}px`;
+            entry.cardEl.style.height = `${Math.round(stdHeight)}px`;
           });
+          return;
+        }
+
+        const totalGap = gap * (items.length - 1);
+        const sumRatio = items.reduce((acc, it) => acc + it.ratio, 0);
+        const rowH = (containerW - totalGap) / sumRatio;
+
+        items.forEach(entry => {
+          entry.cardEl.style.width = `${Math.round(rowH * entry.ratio)}px`;
+          entry.cardEl.style.height = `${Math.round(rowH)}px`;
         });
+      }
+
+      function layoutAllRenderedRows() {
+        for (let i = 0; i < renderedRowCount; i++) {
+          layoutSingleRow(allPlannedRows[i]);
+        }
       }
 
       window.addEventListener('resize', () => {
         const currentMode = window.innerWidth <= 720 ? 'mobile' : 'desktop';
-        if (currentMode !== lastLayoutMode && cachedFiles.length) {
-          buildSmartFeed(cachedFiles);
+        if (currentMode !== lastLayoutMode && allShuffledFiles.length) {
+          initFeed(allShuffledFiles);
         } else {
-          layoutRows();
+          layoutAllRenderedRows();
         }
       });
 
       // =========================================================
-      // 3. ЖИВОЙ ДРЕЙФ КАРТОЧЕК (БЕЗ РАЗМЫТИЯ)
+      // 3. ЖИВОЙ ДРЕЙФ КАРТОЧЕК (ТОЛЬКО ДЛЯ ВИДИМЫХ НА ЭКРАНЕ)
       // =========================================================
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
@@ -541,15 +570,14 @@
       const rotAmp = isTouch ? 0.45 : 0.85;
 
       function animatePhotos(now) {
-        if (!prefersReducedMotion && floatItems.length) {
+        if (!prefersReducedMotion && visibleFloatItems.size > 0) {
           const t = now / 1000;
-          for (let i = 0; i < floatItems.length; i++) {
-            const item = floatItems[i];
+          visibleFloatItems.forEach(item => {
             const x = Math.sin(t * item.freqX + item.phaseX) * radius;
             const y = Math.cos(t * item.freqY + item.phaseY) * radius;
             const r = Math.sin(t * item.freqR + item.phaseR) * rotAmp;
             item.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${r.toFixed(2)}deg)`;
-          }
+          });
         }
         requestAnimationFrame(animatePhotos);
       }
@@ -648,7 +676,7 @@
         }
       });
 
-      fetchPhotos();
+      fetchAllPhotos();
     })();
   </script>
 </body>
