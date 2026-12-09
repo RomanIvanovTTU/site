@@ -71,13 +71,6 @@
   document.body.prepend(vignette);
   document.body.prepend(videoWrap);
 
-  if (PAGE_ID !== 'main') {
-    const topFold = document.createElement('div');
-    topFold.className = 'top-film-fold';
-    topFold.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(topFold);
-  }
-
   const pageEl = document.querySelector('.page');
   if (!pageEl) return;
 
@@ -129,8 +122,25 @@
     </footer>
   `;
 
-  pageEl.insertAdjacentHTML('afterbegin', headerHTML);
-  pageEl.insertAdjacentHTML('beforeend', footerHTML);
+  if (PAGE_ID === 'main') {
+    pageEl.insertAdjacentHTML('afterbegin', headerHTML);
+    pageEl.insertAdjacentHTML('beforeend', footerHTML);
+  } else {
+    // На внутренних разделах оборачиваем прокручиваемую часть в неподвижный вьюпорт с экранной маской
+    const scrollViewport = document.createElement('div');
+    scrollViewport.className = 'film-scroll-viewport';
+    pageEl.parentNode.insertBefore(scrollViewport, pageEl);
+    scrollViewport.appendChild(pageEl);
+
+    pageEl.insertAdjacentHTML('beforeend', footerHTML);
+
+    const topFold = document.createElement('div');
+    topFold.className = 'top-film-fold';
+    topFold.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(topFold);
+
+    document.body.insertAdjacentHTML('beforeend', headerHTML);
+  }
 
   // =========================================================
   // 2. УПРАВЛЕНИЕ ТЕМОЙ (NEGATIVE / POSITIVE)
