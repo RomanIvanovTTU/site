@@ -57,7 +57,7 @@
   };
 
   // =========================================================
-  // 1. ВНЕДРЕНИЕ ФОНОВОГО ВИДЕО, ШАПКИ И ПОДВАЛА
+  // 1. ВНЕДРЕНИЕ ФОНОВОГО ВИДЕО, ОПТИЧЕСКОГО ЗАВОРОТА, ШАПКИ И ПОДВАЛА
   // =========================================================
   const videoWrap = document.createElement('div');
   videoWrap.className = 'bg-video-wrap';
@@ -70,6 +70,13 @@
 
   document.body.prepend(vignette);
   document.body.prepend(videoWrap);
+
+  if (PAGE_ID !== 'main') {
+    const topFold = document.createElement('div');
+    topFold.className = 'top-film-fold';
+    topFold.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(topFold);
+  }
 
   const pageEl = document.querySelector('.page');
   if (!pageEl) return;
@@ -191,7 +198,6 @@
         if (!line || line.startsWith('#')) return;
         const parts = line.split('|').map(s => s.trim());
 
-        // Новый 6-колоночный формат: file | default_sections | available_sections | ru | en | et
         if (parts.length >= 6) {
           const [file, defStr, secStr, ru, en, et] = parts;
           const defaults = parseSectionTokens(defStr);
@@ -200,7 +206,6 @@
             parsed.push({ file, defaults, sections, ru, en, et });
           }
         } else if (parts.length === 5) {
-          // Обратная совместимость со старым 5-колоночным форматом
           const [file, secStr, ru, en, et] = parts;
           const sections = parseSectionTokens(secStr);
           if (sections.includes('all') || sections.includes(currentPageLower)) {
@@ -218,10 +223,8 @@
     const userSavedFile = localStorage.getItem(STORAGE_VIDEO_KEY);
 
     if (userSavedFile && availableVideos.some(v => v.file === userSavedFile)) {
-      // 1. Приоритет: выбор пользователя для этого раздела
       selectedVideoFile = userSavedFile;
     } else {
-      // 2. Фон по умолчанию, назначенный для текущего раздела в list.txt
       const sectionDefault = availableVideos.find(
         v => v.defaults.includes(currentPageLower) || v.defaults.includes('all')
       );
