@@ -213,7 +213,11 @@
     (function () {
       const DRIVE_API_KEY = 'AIzaSyCigpbDIAB_sw-5fQfds5hXgzNpIKG4aXI';
       const FOLDER_ID = '191kdu-TpaFLSMT-5c5-OsyngABoOlnFD';
-      const ROWS_PER_BATCH = 18; // ~45–60 кадров за одну порцию подгрузки
+      const ROWS_PER_BATCH = 18;
+      const SESSION_CACHE_KEY = 'ri_photo_index_v2';
+      const SESSION_CACHE_TTL = 30 * 60 * 1000; // 30 мин в рамках текущей вкладки
+      const SERIES_GAP_MS = 6 * 3600 * 1000;    // разрыв > 6 часов = новая серия/событие
+      const MIN_NEIGHBOR_GAP_MS = 7 * 86400 * 1000; // желаемый мин. разрыв между соседями: 7 дней
 
       const feedEl = document.getElementById('photoFeed');
       const statusEl = document.getElementById('photoStatus');
@@ -241,21 +245,74 @@
         return a;
       }
 
+      // Парсинг времени съёмки из EXIF ("YYYY:MM:DD HH:MM:SS") или createdTime ISO
+      function parsePhotoTimestamp(rawTime, createdTime) {
+        if (typeof rawTime === 'string' && rawTime.length >= 10) {
+          const normalized = rawTime.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3').replace(' ', 'T');
+          const parsed = Date.parse(normalized);
+          if (!Number.isNaN(parsed)) return parsed;
+        }
+        if (createdTime) {
+          const parsedCreated = Date.parse(createdTime);
+          if (!Number.isNaN(parsedCreated)) return parsedCreated;
+        }
+        return 0;
+      }
+
       // =========================================================
-      // 1. ПОЛНАЯ ВЫГРУЗКА КАТАЛОГА (pageSize=1000 + nextPageToken)
+      // 1. ВЫГРУЗКА КАТАЛОГА (с sessionStorage кэшем индекса)
       // =========================================================
-      let allShuffledFiles = [];
+      let allCuratedFiles = [];
       let allPlannedRows = [];
       let renderedRowCount = 0;
       let renderedCardCount = 0;
       let lastLayoutMode = '';
 
+      function readSessionIndex() {
+        try {
+          const raw = sessionStorage.getItem(SESSION_CACHE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.items)) return null;
+          if (Date.now() - parsed.ts > SESSION_CACHE_TTL) {
+            sessionStorage.removeItem(SESSION_CACHE_KEY);
+            return null;
+          }
+          // Восстанавливаем компактные записи в объекты файлов
+          return parsed.items.map(it => ({
+            id: it[0],
+            ratio: it[1],
+            ts: it[2],
+            description: it[3] || '',
+            name: it[4] || ''
+          }));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeSessionIndex(compactItems) {
+        try {
+          const payload = JSON.stringify({ ts: Date.now(), items: compactItems });
+          sessionStorage.setItem(SESSION_CACHE_KEY, payload);
+        } catch (e) {
+          // Если архив превысит квоту sessionStorage (~5-10 МБ), просто работаем из памяти
+        }
+      }
+
       async function fetchAllPhotos() {
         const lang = getLang();
         if (statusEl) statusEl.textContent = (STATUS_TEXT[lang] || STATUS_TEXT.en).loading;
 
+        const cached = readSessionIndex();
+        if (cached && cached.length) {
+          allCuratedFiles = buildAntiClusterSequence(cached);
+          initFeed(allCuratedFiles);
+          return;
+        }
+
         const query = encodeURIComponent(`'${FOLDER_ID}' in parents and mimeType contains 'image/' and trashed = false`);
-        const fields = encodeURIComponent('nextPageToken,files(id,name,description,imageMediaMetadata(width,height))');
+        const fields = encodeURIComponent('nextPageToken,files(id,name,description,createdTime,imageMediaMetadata(width,height,time))');
 
         let collected = [];
         let pageToken = '';
@@ -270,7 +327,22 @@
             const data = await res.json();
 
             if (Array.isArray(data.files) && data.files.length) {
-              collected = collected.concat(data.files);
+              for (let i = 0; i < data.files.length; i++) {
+                const f = data.files[i];
+                const meta = f.imageMediaMetadata || {};
+                const w = Number(meta.width);
+                const h = Number(meta.height);
+                const ratio = (w > 0 && h > 0) ? Number((w / h).toFixed(4)) : 1.5;
+                const ts = parsePhotoTimestamp(meta.time, f.createdTime);
+                const desc = (f.description && f.description.trim()) ? f.description.trim() : '';
+                collected.push({
+                  id: f.id,
+                  ratio,
+                  ts,
+                  description: desc,
+                  name: f.name || ''
+                });
+              }
             }
             pageToken = data.nextPageToken || '';
           } while (pageToken);
@@ -280,8 +352,17 @@
             return;
           }
 
-          allShuffledFiles = shuffleArray(collected);
-          initFeed(allShuffledFiles);
+          // Сохраняем компактный индекс в sessionStorage
+          writeSessionIndex(collected.map(item => [
+            item.id,
+            item.ratio,
+            item.ts,
+            item.description,
+            item.description ? '' : item.name
+          ]));
+
+          allCuratedFiles = buildAntiClusterSequence(collected);
+          initFeed(allCuratedFiles);
         } catch (err) {
           console.error('Drive API error:', err);
           if (statusEl) {
@@ -291,7 +372,127 @@
       }
 
       // =========================================================
-      // 2. УМНАЯ КОМПОНОВКА РЯДОВ И БЕСШОВНАЯ ПОДГРУЗКА
+      // 2. АНТИ-КЛАСТЕРНЫЙ РАНДОМ (СЕРИИ + МАКСИМАЛЬНЫЙ РАЗРЫВ ВРЕМЕНИ)
+      // =========================================================
+      function buildAntiClusterSequence(items) {
+        if (!items || items.length <= 2) return shuffleArray(items || []);
+
+        // 1. Сортируем весь архив по времени съёмки (и имени как тай-брейкер)
+        const sorted = items.slice().sort((a, b) => {
+          if (a.ts !== b.ts) return a.ts - b.ts;
+          return a.name.localeCompare(b.name);
+        });
+
+        // 2. Нарезаем на серии (события) по разрыву > 6 часов
+        const clusters = [];
+        let currentCluster = [sorted[0]];
+
+        for (let i = 1; i < sorted.length; i++) {
+          const prev = sorted[i - 1];
+          const curr = sorted[i];
+          const gap = (curr.ts && prev.ts) ? Math.abs(curr.ts - prev.ts) : 0;
+
+          if (gap > SERIES_GAP_MS) {
+            clusters.push(currentCluster);
+            currentCluster = [curr];
+          } else {
+            currentCluster.push(curr);
+          }
+        }
+        if (currentCluster.length) clusters.push(currentCluster);
+
+        // 3. Внутри каждой серии упорядочиваем кадры по сетке золотого сечения (phi),
+        // чтобы 1-й, 2-й и 3-й выбранные кадры из одной серии были максимально далеки друг от друга во времени
+        const PHI = 0.618033988749895;
+        const preparedClusters = clusters.map((cluster, cIdx) => {
+          const len = cluster.length;
+          if (len === 1) {
+            return { id: cIdx, queue: [cluster[0]] };
+          }
+          const startOffset = Math.random();
+          const used = new Uint8Array(len);
+          const ordered = [];
+
+          for (let step = 0; step < len; step++) {
+            let pos = Math.floor(((startOffset + step * PHI) % 1) * len);
+            while (used[pos]) {
+              pos = (pos + 1) % len;
+            }
+            used[pos] = 1;
+            ordered.push(cluster[pos]);
+          }
+          return { id: cIdx, queue: ordered };
+        });
+
+        // 4. Стратифицированный Round-Robin с временным отталкиванием соседей
+        // В каждом раунде берём по 1 кадру из каждой непустой серии, выбирая кандидата,
+        // максимально удалённого во времени от последних 4 поставленных в ленту кадров
+        const result = [];
+        const recentTimestamps = [];
+        const recentSeriesIds = [];
+        let activeClusters = shuffleArray(preparedClusters);
+
+        while (activeClusters.length > 0) {
+          const roundPool = shuffleArray(activeClusters);
+          const nextRoundClusters = [];
+
+          while (roundPool.length > 0) {
+            // Ищем среди небольшого окна кандидатов (до 12 серий) тот, который дальше всего по дате съёмки
+            const lookahead = Math.min(roundPool.length, 12);
+            let bestIdx = 0;
+            let bestScore = -1;
+
+            for (let k = 0; k < lookahead; k++) {
+              const candCluster = roundPool[k];
+              const candPhoto = candCluster.queue[0];
+
+              // Штрафуем, если эта серия только что была (актуально в самом хвосте, когда осталось <5 серий)
+              const seriesPenalty = recentSeriesIds.includes(candCluster.id) ? 0.05 : 1;
+
+              let minTimeDist = Infinity;
+              if (candPhoto.ts > 0 && recentTimestamps.length > 0) {
+                for (let r = 0; r < recentTimestamps.length; r++) {
+                  const d = Math.abs(candPhoto.ts - recentTimestamps[r]);
+                  if (d < minTimeDist) minTimeDist = d;
+                }
+              } else {
+                minTimeDist = MIN_NEIGHBOR_GAP_MS * 2;
+              }
+
+              // Нормализуем дистанцию (всё что больше 30 дней — уже отлично) + лёгкий случайный шум
+              const cappedDist = Math.min(minTimeDist, 30 * 86400 * 1000);
+              const score = cappedDist * seriesPenalty * (0.85 + Math.random() * 0.3);
+
+              if (score > bestScore) {
+                bestScore = score;
+                bestIdx = k;
+              }
+            }
+
+            const chosenCluster = roundPool.splice(bestIdx, 1)[0];
+            const chosenPhoto = chosenCluster.queue.shift();
+            result.push(chosenPhoto);
+
+            if (chosenPhoto.ts > 0) {
+              recentTimestamps.push(chosenPhoto.ts);
+              if (recentTimestamps.length > 5) recentTimestamps.shift();
+            }
+            recentSeriesIds.push(chosenCluster.id);
+            if (recentSeriesIds.length > 5) recentSeriesIds.shift();
+
+            if (chosenCluster.queue.length > 0) {
+              nextRoundClusters.push(chosenCluster);
+            }
+          }
+
+          activeClusters = nextRoundClusters;
+        }
+
+        return result;
+      }
+
+      // =========================================================
+      // 3. УМНАЯ КОМПОНОВКА РЯДОВ И БЕСШОВНАЯ ПОДГРУЗКА
       // =========================================================
       const floatItemsMap = new Map();
       const visibleFloatItems = new Set();
@@ -314,20 +515,12 @@
         }
       }, { rootMargin: '900px 0px' });
 
-      function getAspectRatio(file) {
-        const meta = file.imageMediaMetadata || {};
-        const w = Number(meta.width);
-        const h = Number(meta.height);
-        if (w > 0 && h > 0) return w / h;
-        return 1.5;
-      }
-
       function packDesktopRows(files) {
         const L = [];
         const P = [];
 
         files.forEach(file => {
-          const ratio = getAspectRatio(file);
+          const ratio = file.ratio || 1.5;
           const item = { file, ratio, isLandscape: ratio >= 1 };
           (item.isLandscape ? L : P).push(item);
         });
@@ -375,7 +568,7 @@
         const P = [];
 
         files.forEach(file => {
-          const ratio = getAspectRatio(file);
+          const ratio = file.ratio || 1.5;
           const item = { file, ratio, isLandscape: ratio >= 1 };
           (item.isLandscape ? L : P).push(item);
         });
@@ -448,7 +641,7 @@
           rowObj.items.forEach(entry => {
             const idx = renderedCardCount++;
             const file = entry.file;
-            const caption = (file.description && file.description.trim()) ? file.description.trim() : '';
+            const caption = file.description || '';
 
             const card = document.createElement('article');
             card.className = 'photo-card';
@@ -464,7 +657,7 @@
             const img = document.createElement('img');
             img.className = 'photo-img';
             img.loading = idx < 12 ? 'eager' : 'lazy';
-            img.alt = caption || file.name.replace(/\.[^.]+$/, '');
+            img.alt = caption || (file.name ? file.name.replace(/\.[^.]+$/, '') : 'Photograph');
 
             const thumbUrl = `https://lh3.googleusercontent.com/d/${file.id}=w800`;
             const fullUrl = `https://lh3.googleusercontent.com/d/${file.id}=w2000`;
@@ -554,15 +747,15 @@
 
       window.addEventListener('resize', () => {
         const currentMode = window.innerWidth <= 720 ? 'mobile' : 'desktop';
-        if (currentMode !== lastLayoutMode && allShuffledFiles.length) {
-          initFeed(allShuffledFiles);
+        if (currentMode !== lastLayoutMode && allCuratedFiles.length) {
+          initFeed(allCuratedFiles);
         } else {
           layoutAllRenderedRows();
         }
       });
 
       // =========================================================
-      // 3. ЖИВОЙ ДРЕЙФ КАРТОЧЕК (ТОЛЬКО ДЛЯ ВИДИМЫХ НА ЭКРАНЕ)
+      // 4. ЖИВОЙ ДРЕЙФ КАРТОЧЕК (ТОЛЬКО ДЛЯ ВИДИМЫХ НА ЭКРАНЕ)
       // =========================================================
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const isTouch = window.matchMedia('(hover: none), (pointer: coarse)').matches;
@@ -584,7 +777,7 @@
       requestAnimationFrame(animatePhotos);
 
       // =========================================================
-      // 4. РАСКРЫТИЕ НА ВЕСЬ ЭКРАН (FLIP ANIMATION)
+      // 5. РАСКРЫТИЕ НА ВЕСЬ ЭКРАН (FLIP ANIMATION)
       // =========================================================
       let activeLightbox = null;
 
