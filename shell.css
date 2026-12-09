@@ -1,5 +1,5 @@
 /* =========================================================
-   ROMAN IVANOV — Unified Shell Styles (Header, Footer, Themes, Video) 1
+   ROMAN IVANOV — Unified Shell Styles (Header, Footer, Themes, Video)
    ========================================================= */
 @import url('https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+SC&display=swap');
 
@@ -20,18 +20,18 @@
 }
 
 :root[data-theme="positive"] {
-  --bg: #f6f6f7;
+  --bg: #f4f3ef;
   --text: #111114;
   --text-muted: rgba(17, 17, 20, 0.72);
   --text-dim: rgba(17, 17, 20, 0.45);
   --border-subtle: rgba(17, 17, 20, 0.14);
-  --surface-menu: rgba(248, 248, 250, 0.94);
+  --surface-menu: rgba(244, 243, 239, 0.94);
   --glow-rgb: 17, 17, 20;
   --glow-alpha: 0.18;
   --video-opacity: 0.34;
   --video-blend: multiply;
   --video-filter: invert(1) contrast(1.06);
-  --vignette-edge: rgba(246, 246, 247, 0.65);
+  --vignette-edge: rgba(244, 243, 239, 0.65);
 }
 
 * {
@@ -115,10 +115,40 @@ html, body {
 /* =========================================================
    FIXED GLASS HEADER & FILM FOLD DEFOCUS (INNER PAGES ONLY)
    ========================================================= */
-body:not([data-page="main"]) .page {
-  padding-top: 84px;
+body:not([data-page="main"]) {
+  overflow: hidden;
+  height: 100vh;
 }
 
+/* Неподвижное окно прокрутки с экранной маской растворения у верхней кромки */
+.film-scroll-viewport {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 52px,
+    rgba(0, 0, 0, 0.38) 70px,
+    rgba(0, 0, 0, 1) 100px
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 52px,
+    rgba(0, 0, 0, 0.38) 70px,
+    rgba(0, 0, 0, 1) 100px
+  );
+}
+
+.film-scroll-viewport .page {
+  padding-top: 88px;
+}
+
+/* Прозрачная верхняя шапка поверх всего */
 body:not([data-page="main"]) .site-header {
   position: fixed;
   top: 0;
@@ -136,8 +166,7 @@ body:not([data-page="main"]) .site-header > * {
   pointer-events: auto;
 }
 
-/* Оптический слой «заворота плёнки в расфокус» строго под шапкой (z-index: 40)
-   Размывает только уходящий вверх контент (<main>, z-index: 2), не затрагивая видеофон (z-index: 0) */
+/* Оптический расфокус последних ~15px растворяющегося контента (без резкой верхней границы) */
 .top-film-fold {
   display: none;
 }
@@ -145,10 +174,10 @@ body:not([data-page="main"]) .site-header > * {
 body:not([data-page="main"]) .top-film-fold {
   display: block;
   position: fixed;
-  top: 46px;
+  top: 0;
   left: 0;
   right: 0;
-  height: 44px;
+  height: 94px;
   z-index: 40;
   pointer-events: none;
   backdrop-filter: blur(7px);
@@ -156,34 +185,16 @@ body:not([data-page="main"]) .top-film-fold {
   -webkit-mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 1) 0px,
-    rgba(0, 0, 0, 0.92) 14px,
-    rgba(0, 0, 0, 0.25) 28px,
-    rgba(0, 0, 0, 0) 44px
+    rgba(0, 0, 0, 1) 58px,
+    rgba(0, 0, 0, 0.35) 74px,
+    rgba(0, 0, 0, 0) 94px
   );
   mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 1) 0px,
-    rgba(0, 0, 0, 0.92) 14px,
-    rgba(0, 0, 0, 0.25) 28px,
-    rgba(0, 0, 0, 0) 44px
-  );
-}
-
-/* Растворение самой «плёнки» контента до подхода к буквам шапки */
-body:not([data-page="main"]) main {
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 50px,
-    rgba(0, 0, 0, 0.35) 66px,
-    rgba(0, 0, 0, 1) 96px
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 50px,
-    rgba(0, 0, 0, 0.35) 66px,
-    rgba(0, 0, 0, 1) 96px
+    rgba(0, 0, 0, 1) 58px,
+    rgba(0, 0, 0, 0.35) 74px,
+    rgba(0, 0, 0, 0) 94px
   );
 }
 
@@ -351,8 +362,8 @@ body:not([data-page="main"]) main {
     padding: 24px 36px;
   }
 
-  body:not([data-page="main"]) .page {
-    padding-top: 76px;
+  .film-scroll-viewport .page {
+    padding-top: 80px;
   }
 
   body:not([data-page="main"]) .site-header {
@@ -360,8 +371,7 @@ body:not([data-page="main"]) main {
   }
 
   body:not([data-page="main"]) .top-film-fold {
-    top: 40px;
-    height: 40px;
+    height: 86px;
   }
 }
 
@@ -370,8 +380,25 @@ body:not([data-page="main"]) main {
     padding: 20px 20px 24px;
   }
 
-  body:not([data-page="main"]) .page {
-    padding-top: 96px;
+  .film-scroll-viewport {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 68px,
+      rgba(0, 0, 0, 0.38) 84px,
+      rgba(0, 0, 0, 1) 110px
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 68px,
+      rgba(0, 0, 0, 0.38) 84px,
+      rgba(0, 0, 0, 1) 110px
+    );
+  }
+
+  .film-scroll-viewport .page {
+    padding-top: 102px;
   }
 
   body:not([data-page="main"]) .site-header {
@@ -379,24 +406,20 @@ body:not([data-page="main"]) main {
   }
 
   body:not([data-page="main"]) .top-film-fold {
-    top: 62px;
-    height: 38px;
-  }
-
-  body:not([data-page="main"]) main {
+    height: 104px;
     -webkit-mask-image: linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0) 64px,
-      rgba(0, 0, 0, 0.35) 80px,
-      rgba(0, 0, 0, 1) 106px
+      rgba(0, 0, 0, 1) 0px,
+      rgba(0, 0, 0, 1) 72px,
+      rgba(0, 0, 0, 0.35) 88px,
+      rgba(0, 0, 0, 0) 104px
     );
     mask-image: linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0) 64px,
-      rgba(0, 0, 0, 0.35) 80px,
-      rgba(0, 0, 0, 1) 106px
+      rgba(0, 0, 0, 1) 0px,
+      rgba(0, 0, 0, 1) 72px,
+      rgba(0, 0, 0, 0.35) 88px,
+      rgba(0, 0, 0, 0) 104px
     );
   }
 
