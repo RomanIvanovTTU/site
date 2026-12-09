@@ -120,7 +120,7 @@ body:not([data-page="main"]) {
   height: 100vh;
 }
 
-/* Неподвижное окно прокрутки с экранной маской растворения у верхней кромки */
+/* Неподвижное окно прокрутки с экранной маской растворения (зазор +8px под шапкой, переход 24px) */
 .film-scroll-viewport {
   position: fixed;
   inset: 0;
@@ -131,16 +131,16 @@ body:not([data-page="main"]) {
   -webkit-mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 52px,
-    rgba(0, 0, 0, 0.38) 70px,
-    rgba(0, 0, 0, 1) 100px
+    rgba(0, 0, 0, 0) 60px,
+    rgba(0, 0, 0, 0.42) 72px,
+    rgba(0, 0, 0, 1) 84px
   );
   mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 52px,
-    rgba(0, 0, 0, 0.38) 70px,
-    rgba(0, 0, 0, 1) 100px
+    rgba(0, 0, 0, 0) 60px,
+    rgba(0, 0, 0, 0.42) 72px,
+    rgba(0, 0, 0, 1) 84px
   );
 }
 
@@ -166,7 +166,7 @@ body:not([data-page="main"]) .site-header > * {
   pointer-events: auto;
 }
 
-/* Оптический расфокус последних ~15px растворяющегося контента (без резкой верхней границы) */
+/* Оптический расфокус последних ~24px растворяющегося контента */
 .top-film-fold {
   display: none;
 }
@@ -177,24 +177,24 @@ body:not([data-page="main"]) .top-film-fold {
   top: 0;
   left: 0;
   right: 0;
-  height: 94px;
+  height: 82px;
   z-index: 40;
   pointer-events: none;
-  backdrop-filter: blur(7px);
-  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   -webkit-mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 1) 0px,
-    rgba(0, 0, 0, 1) 58px,
-    rgba(0, 0, 0, 0.35) 74px,
-    rgba(0, 0, 0, 0) 94px
+    rgba(0, 0, 0, 1) 60px,
+    rgba(0, 0, 0, 0.35) 71px,
+    rgba(0, 0, 0, 0) 82px
   );
   mask-image: linear-gradient(
     to bottom,
     rgba(0, 0, 0, 1) 0px,
-    rgba(0, 0, 0, 1) 58px,
-    rgba(0, 0, 0, 0.35) 74px,
-    rgba(0, 0, 0, 0) 94px
+    rgba(0, 0, 0, 1) 60px,
+    rgba(0, 0, 0, 0.35) 71px,
+    rgba(0, 0, 0, 0) 82px
   );
 }
 
@@ -362,6 +362,23 @@ body:not([data-page="main"]) .top-film-fold {
     padding: 24px 36px;
   }
 
+  .film-scroll-viewport {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 54px,
+      rgba(0, 0, 0, 0.42) 65px,
+      rgba(0, 0, 0, 1) 76px
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 54px,
+      rgba(0, 0, 0, 0.42) 65px,
+      rgba(0, 0, 0, 1) 76px
+    );
+  }
+
   .film-scroll-viewport .page {
     padding-top: 80px;
   }
@@ -371,7 +388,21 @@ body:not([data-page="main"]) .top-film-fold {
   }
 
   body:not([data-page="main"]) .top-film-fold {
-    height: 86px;
+    height: 75px;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1) 0px,
+      rgba(0, 0, 0, 1) 54px,
+      rgba(0, 0, 0, 0.35) 64px,
+      rgba(0, 0, 0, 0) 75px
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 1) 0px,
+      rgba(0, 0, 0, 1) 54px,
+      rgba(0, 0, 0, 0.35) 64px,
+      rgba(0, 0, 0, 0) 75px
+    );
   }
 }
 
@@ -384,16 +415,16 @@ body:not([data-page="main"]) .top-film-fold {
     -webkit-mask-image: linear-gradient(
       to bottom,
       rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0) 68px,
-      rgba(0, 0, 0, 0.38) 84px,
-      rgba(0, 0, 0, 1) 110px
+      rgba(0, 0, 0, 0) 74px,
+      rgba(0, 0, 0, 0.42) 85px,
+      rgba(0, 0, 0, 1) 96px
     );
     mask-image: linear-gradient(
       to bottom,
       rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0) 68px,
-      rgba(0, 0, 0, 0.38) 84px,
-      rgba(0, 0, 0, 1) 110px
+      rgba(0, 0, 0, 0) 74px,
+      rgba(0, 0, 0, 0.42) 85px,
+      rgba(0, 0, 0, 1) 96px
     );
   }
 
@@ -406,20 +437,20 @@ body:not([data-page="main"]) .top-film-fold {
   }
 
   body:not([data-page="main"]) .top-film-fold {
-    height: 104px;
+    height: 94px;
     -webkit-mask-image: linear-gradient(
       to bottom,
       rgba(0, 0, 0, 1) 0px,
-      rgba(0, 0, 0, 1) 72px,
-      rgba(0, 0, 0, 0.35) 88px,
-      rgba(0, 0, 0, 0) 104px
+      rgba(0, 0, 0, 1) 74px,
+      rgba(0, 0, 0, 0.35) 84px,
+      rgba(0, 0, 0, 0) 94px
     );
     mask-image: linear-gradient(
       to bottom,
       rgba(0, 0, 0, 1) 0px,
-      rgba(0, 0, 0, 1) 72px,
-      rgba(0, 0, 0, 0.35) 88px,
-      rgba(0, 0, 0, 0) 104px
+      rgba(0, 0, 0, 1) 74px,
+      rgba(0, 0, 0, 0.35) 84px,
+      rgba(0, 0, 0, 0) 94px
     );
   }
 
