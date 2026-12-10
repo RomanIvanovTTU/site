@@ -12,6 +12,9 @@
   --surface-menu: rgba(10, 10, 14, 0.92);
   --glow-rgb: 255, 255, 255;
   --glow-alpha: 0.42;
+  --bloom-strength: 18px;
+  --logo-invert: 0;
+  --transition: 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   --video-opacity: 0.85;
   --video-blend: screen;
   --video-filter: none;
@@ -28,6 +31,7 @@
   --surface-menu: rgba(244, 243, 239, 0.94);
   --glow-rgb: 17, 17, 20;
   --glow-alpha: 0.18;
+  --logo-invert: 1;
   --video-opacity: 0.34;
   --video-blend: multiply;
   --video-filter: invert(1) contrast(1.06);
