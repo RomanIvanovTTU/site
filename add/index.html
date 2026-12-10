@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Добавить мероприятие — Roman Ivanov Events</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&family=Outfit:wght@300;400;500;600;700&family=WDXL+Lubrifont+SC&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shell.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="./translation.js"></script>
+  <style>
+    /* =========================================================
+       ADD EVENT SECTION — ADAPTIVE THEME TOKENS (NIGHT / DAY)
+       ========================================================= */
+    :root {
+      --add-surface: rgba(14, 14, 18, 0.72);
+      --add-surface-elevated: rgba(24, 24, 30, 0.88);
+      --add-input-bg: rgba(8, 8, 11, 0.68);
+      --add-border: rgba(255, 255, 255, 0.14);
+      --add-border-strong: rgba(255, 255, 255, 0.28);
+      --add-text: #f3f3f5;
+      --add-muted: rgba(243, 243, 245, 0.64);
+      --add-accent: #ffffff;
+      --add-accent-fg: #0c0c0f;
+      --add-google-tint: #8ab4f8;
+      --add-danger: #ff6b6b;
+      --add-success: #51cf66;
+      --add-preview-bg: rgba(18, 24, 33, 0.85);
+      --add-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    html[data-theme="positive"] {
+      --add-surface: rgba(255, 255, 255, 0.78);
+      --add-surface-elevated: rgba(248, 249, 251, 0.94);
+      --add-input-bg: rgba(255, 255, 255, 0.88);
+      --add-border: rgba(15, 18, 24, 0.14);
+      --add-border-strong: rgba(15, 18, 24, 0.28);
+      --add-text: #12141a;
+      --add-muted: rgba(18, 20, 26, 0.62);
+      --add-accent: #12141a;
+      --add-accent-fg: #ffffff;
+      --add-google-tint: #1a73e8;
+      --add-danger: #d93025;
+      --add-success: #188038;
+      --add-preview-bg: rgba(241, 245, 249, 0.92);
+      --add-shadow: 0 14px 36px rgba(15, 18, 24, 0.08);
+    }
+
+    .add-shell {
+      width: 100%;
+      max-width: 780px;
+      margin: 12px auto 48px;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--add-text);
+    }
+
+    /* Hero Header */
+    .add-hero {
+      margin-bottom: 24px;
+    }
+
+    .add-hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .add-title {
+      font-size: clamp(24px, 4vw, 34px);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      line-height: 1.15;
+    }
+
+    .add-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--add-border);
+      background: var(--add-surface);
+      color: var(--add-text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .add-back-link:hover {
+      border-color: var(--add-border-strong);
+      transform: translateY(-1px);
+    }
+
+    .add-subtitle {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--add-muted);
+    }
+
+    .add-subtitle a {
+      color: var(--add-google-tint);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s ease;
+    }
+
+    .add-subtitle a:hover {
+      border-bottom-color: currentColor;
+    }
+
+    /* Main Glass Card */
+    .add-card {
+      background: var(--add-surface);
+      border: 1px solid var(--add-border);
+      border-radius: 18px;
+      padding: 28px 30px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: var(--add-shadow);
+    }
+
+    /* Identity Bar (TG badge OR Web guest name) */
+    .identity-bar {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--add-border);
+      background: var(--add-input-bg);
+      margin-bottom: 24px;
+    }
+
+    .tg-user-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--add-google-tint);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--add-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--add-border);
+      margin: 28px 0 16px;
+    }
+
+    .section-title:first-of-type {
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group > label,
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--add-text);
+    }
+
+    .required {
+      color: var(--add-danger);
+    }
+
+    .hint {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--add-muted);
+      margin-top: 5px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    select {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--add-border);
+      background: var(--add-input-bg);
+      color: var(--add-text);
+      font-family: inherit;
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    input[type="time"]:focus,
+    select:focus {
+      border-color: var(--add-google-tint);
+      box-shadow: 0 0 0 3px rgba(138, 180, 248, 0.16);
+    }
+
+    input:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    html:not([data-theme="positive"]) input[type="date"],
+    html:not([data-theme="positive"]) input[type="time"] {
+      color-scheme: dark;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Radio & Checkbox rows */
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      user-select: none;
+    }
+
+    .checkbox-row input[type="radio"],
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--add-google-tint);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Dynamic Sessions & Ticket Links */
+    .session-card {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--add-border);
+      background: var(--add-input-bg);
+      margin-bottom: 10px;
+    }
+
+    .session-card .sub-label {
+      display: block;
+      font-size: 12px;
+      color: var(--add-muted);
+      margin-bottom: 4px;
+    }
+
+    .ticket-link-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .icon-remove-btn {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--add-border);
+      background: transparent;
+      color: var(--add-muted);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .icon-remove-btn:hover {
+      color: var(--add-danger);
+      border-color: var(--add-danger);
+    }
+
+    .add-session-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px dashed var(--add-border-strong);
+      background: transparent;
+      color: var(--add-text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .add-session-btn:hover {
+      background: rgba(138, 180, 248, 0.08);
+      border-color: var(--add-google-tint);
+    }
+
+    .map-status {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--add-success);
+      margin-top: 6px;
+    }
+
+    /* Rich Text Editor */
+    .rich-editor-wrapper {
+      position: relative;
+      border-radius: 12px;
+      border: 1px solid var(--add-border);
+      background: var(--add-input-bg);
+      overflow: hidden;
+    }
+
+    .rich-editor-wrapper:focus-within {
+      border-color: var(--add-google-tint);
+      box-shadow: 0 0 0 3px rgba(138, 180, 248, 0.16);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--add-border);
+      background: rgba(128, 128, 128, 0.06);
+    }
+
+    .toolbar-btn {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--add-text);
+      font-size: 13.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .toolbar-btn:hover {
+      background: rgba(128, 128, 128, 0.16);
+      border-color: var(--add-border);
+    }
+
+    .toolbar-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--add-border);
+      margin: 0 3px;
+    }
+
+    .link-popover,
+    .emoji-popover {
+      display: none;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--add-border);
+      background: var(--add-surface-elevated);
+      gap: 6px;
+      align-items: center;
+    }
+
+    .link-popover.is-open,
+    .emoji-popover.is-open {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .link-popover input {
+      flex: 1;
+      min-width: 180px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .link-popover-btn {
+      padding: 6px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--add-border);
+      background: var(--add-accent);
+      color: var(--add-accent-fg);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .link-remove-btn {
+      background: var(--add-danger);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .link-cancel-btn {
+      background: transparent;
+      color: var(--add-muted);
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      width: 100%;
+    }
+
+    .emoji-item {
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      padding: 4px;
+      border-radius: 6px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .emoji-item:hover {
+      background: rgba(128, 128, 128, 0.2);
+    }
+
+    .rich-editor {
+      min-height: 140px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      outline: none;
+      word-break: break-word;
+    }
+
+    .rich-editor:empty::before {
+      content: attr(data-placeholder);
+      color: var(--add-muted);
+      pointer-events: none;
+    }
+
+    .rich-editor a {
+      color: var(--add-google-tint);
+      text-decoration: underline;
+    }
+
+    .rich-editor blockquote {
+      margin: 6px 0;
+      padding: 6px 10px;
+      border-left: 3px solid var(--add-google-tint);
+      background: rgba(138, 180, 248, 0.08);
+      border-radius: 0 6px 6px 0;
+    }
+
+    /* File Upload */
+    .file-upload {
+      position: relative;
+      border: 1px dashed var(--add-border-strong);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      background: var(--add-input-bg);
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .file-upload:hover {
+      border-color: var(--add-google-tint);
+      background: rgba(138, 180, 248, 0.05);
+    }
+
+    .file-upload input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .file-upload-text strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+
+    .file-upload-text span {
+      font-size: 12.5px;
+      color: var(--add-muted);
+    }
+
+    .preview-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .thumb-item {
+      position: relative;
+      width: 82px;
+      height: 82px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--add-border);
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Telegram Post Preview */
+    .post-preview-box {
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--add-border);
+      background: var(--add-preview-bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .post-preview-box a {
+      color: var(--add-google-tint);
+      text-decoration: none;
+    }
+
+    .post-preview-box a:hover {
+      text-decoration: underline;
+    }
+
+    .post-preview-box blockquote {
+      margin: 4px 0;
+      padding: 4px 9px;
+      border-left: 3px solid var(--add-google-tint);
+      background: rgba(138, 180, 248, 0.1);
+      border-radius: 4px;
+    }
+
+    .char-counter {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--add-muted);
+      margin-top: 7px;
+    }
+
+    .char-counter.is-over {
+      color: var(--add-danger);
+      font-weight: 600;
+    }
+
+    .limit-alert,
+    .form-error-box {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 107, 107, 0.45);
+      background: rgba(255, 107, 107, 0.12);
+      color: var(--add-danger);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .limit-alert.is-visible,
+    .form-error-box.is-visible {
+      display: block;
+    }
+
+    /* Submit Button */
+    .submit-btn {
+      width: 100%;
+      margin-top: 18px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--add-accent);
+      background: var(--add-accent);
+      color: var(--add-accent-fg);
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Success Screen */
+    .success-panel {
+      display: none;
+      text-align: center;
+      padding: 24px 12px;
+    }
+
+    .success-panel.is-visible {
+      display: block;
+    }
+
+    .success-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: rgba(81, 207, 102, 0.16);
+      color: var(--add-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .success-panel h2 {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .success-panel p {
+      font-size: 14.5px;
+      color: var(--add-muted);
+      max-width: 480px;
+      margin: 0 auto 14px;
+      line-height: 1.55;
+    }
+
+    .success-id-pill {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--add-border);
+      background: var(--add-input-bg);
+      font-family: monospace;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .success-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--add-border-strong);
+      background: transparent;
+      color: var(--add-text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--add-google-tint);
+    }
+
+    /* Google Places Autocomplete Dark/Light adaptation */
+    .pac-container {
+      background-color: var(--add-surface-elevated);
+      border: 1px solid var(--add-border-strong);
+      border-radius: 10px;
+      margin-top: 4px;
+      font-family: 'Outfit', sans-serif;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      z-index: 9999;
+    }
+
+    .pac-item {
+      border-top: 1px solid var(--add-border);
+      color: var(--add-muted);
+      padding: 7px 12px;
+      cursor: pointer;
+    }
+
+    .pac-item:hover,
+    .pac-item-selected {
+      background-color: rgba(138, 180, 248, 0.14);
+    }
+
+    .pac-item-query {
+      color: var(--add-text);
+      font-weight: 500;
+    }
+
+    @media (max-width: 680px) {
+      .add-card {
+        padding: 20px 16px;
+        border-radius: 14px;
+      }
+
+      .session-card {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .session-card > div:first-child {
+        grid-column: 1 / -1;
+      }
+
+      .session-card > button {
+        grid-column: 1 / -1;
+      }
+
+      .emoji-grid {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+  </style>
+</head>
+<body data-page="add" data-root="../">
+
+<main class="page">
+  <div class="add-shell">
+
+    <header class="add-hero">
+      <div class="add-hero-top">
+        <h1 class="add-title" data-add-i18n="headerTitle">+ ДОБАВИТЬ МЕРОПРИЯТИЕ</h1>
+        <a href="../events/" class="add-back-link" data-add-i18n="backToEventsBtn">Перейти к расписанию →</a>
+      </div>
+      <p class="add-subtitle" data-add-i18n-html="headerSubtitle"></p>
+    </header>
+
+    <div class="add-card">
+      <!-- ФОРМА -->
+      <form id="eventForm" novalidate>
+
+        <!-- ИДЕНТИФИКАЦИЯ: АВТО-ТЕЛЕГРАМ ИЛИ ПОЛЕ ИМЕНИ НА САЙТЕ -->
+        <div class="identity-bar" id="identityBar">
+          <div id="tgIdentityBlock" style="display: none;">
+            <div class="tg-user-badge" id="tgUserBadge"></div>
+          </div>
+
+          <div id="webIdentityBlock" style="display: none;">
+            <label for="webGuestName" class="field-label" data-add-i18n="webGuestLabel"></label>
+            <input type="text" id="webGuestName" data-add-placeholder="webGuestPlaceholder" autocomplete="name">
+            <div class="hint" data-add-i18n="webGuestHint"></div>
+          </div>
+        </div>
+
+        <!-- БЛОК 1: ОСНОВНОЕ, ДАТЫ И БИЛЕТЫ -->
+        <div class="section-title" data-add-i18n="sec1Title"></div>
+
+        <div class="form-group">
+          <label for="title"><span data-add-i18n="titleLabel"></span> <span class="required">*</span></label>
+          <input type="text" id="title" data-add-placeholder="titlePlaceholder" required>
+        </div>
+
+        <div class="form-group">
+          <label><span data-add-i18n="sessionsLabel"></span> <span class="required">*</span></label>
+          <div id="sessionsContainer"></div>
+          <button type="button" class="add-session-btn" id="addSessionBtn" data-add-i18n="addSessionBtn"></button>
+        </div>
+
+        <div class="form-group">
+          <label><span data-add-i18n="entryLabel"></span> <span class="required">*</span></label>
+          <div class="radio-group">
+            <label class="checkbox-row">
+              <input type="radio" name="entryType" value="ticket" checked>
+              <span data-add-i18n="entryTicket"></span>
+            </label>
+            <label class="checkbox-row">
+              <input type="radio" name="entryType" value="free">
+              <span data-add-i18n="entryFree"></span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="hasDonation">
+              <span data-add-i18n="entryDonation"></span>
+            </label>
+          </div>
+          <div id="priceInputWrap">
+            <input type="text" id="price" data-add-placeholder="pricePlaceholderTicket" inputmode="text">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label data-add-i18n="ticketsSectionLabel"></label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="atDoor">
+            <span data-add-i18n="atDoorLabel"></span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label data-add-i18n="ticketUrlLabel"></label>
+          <div id="ticketLinksContainer"></div>
+          <button type="button" class="add-session-btn" id="addTicketLinkBtn" style="margin-bottom: 0;" data-add-i18n="addTicketLinkBtn"></button>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row" style="font-weight: 500; margin-bottom: 6px;">
+            <input type="checkbox" id="hasRegistration">
+            <span data-add-i18n="regCheckboxLabel"></span>
+          </label>
+          <input type="text" inputmode="url" id="registrationUrl" data-add-placeholder="regUrlPlaceholder" disabled>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row" style="font-weight: 500; margin-bottom: 6px;">
+            <input type="checkbox" id="hasTicketInfo">
+            <span data-add-i18n="ticketInfoLabel"></span>
+          </label>
+          <input type="text" id="ticketInfo" data-add-placeholder="ticketInfoPlaceholder" disabled>
+        </div>
+
+        <!-- БЛОК 2: МЕСТО ПРОВЕДЕНИЯ -->
+        <div class="section-title" data-add-i18n="sec2Title"></div>
+
+        <div class="form-group">
+          <label for="venueName"><span data-add-i18n="venueNameLabel"></span> <span class="required">*</span></label>
+          <input type="text" id="venueName" data-add-placeholder="venueNamePlaceholder" required>
+        </div>
+
+        <div class="form-group">
+          <label for="venueUrl" data-add-i18n="venueUrlLabel"></label>
+          <input type="text" inputmode="url" id="venueUrl" placeholder="https://merekeskus.ee/">
+        </div>
+
+        <div class="form-group">
+          <label for="address" data-add-i18n="addressLabel"></label>
+          <input type="text" id="address" data-add-placeholder="addressPlaceholder" autocomplete="off">
+          <div class="map-status" id="mapStatus" data-add-i18n="mapStatusSelected" style="display: none;"></div>
+          <div class="hint" data-add-i18n="addressHint"></div>
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 6px;">
+            <label for="mapUrl" data-add-i18n="mapUrlLabel" style="margin-bottom: 0;"></label>
+            <label class="checkbox-row" style="margin-bottom: 0; font-size: 13px;">
+              <input type="checkbox" id="customMapUrlCheck">
+              <span data-add-i18n="customMapUrlLabel"></span>
+            </label>
+          </div>
+          <input type="text" inputmode="url" id="mapUrl" data-add-placeholder="mapUrlPlaceholder" disabled>
+        </div>
+
+        <!-- БЛОК 3: ОПИСАНИЕ И ССЫЛКИ -->
+        <div class="section-title" data-add-i18n="sec3Title"></div>
+
+        <div class="row">
+          <div class="form-group" style="flex: 1; min-width: 190px;">
+            <label for="eventLinkType" data-add-i18n="linkTypeLabel"></label>
+            <select id="eventLinkType">
+              <option value="✦ Facebook event">✦ Facebook event</option>
+              <option value="✦ Instagram post">✦ Instagram post</option>
+              <option value="✦ Сайт мероприятия" data-add-i18n="linkTypeSite"></option>
+              <option value="✦ Регистрация" data-add-i18n="linkTypeReg"></option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1.6; min-width: 240px;">
+            <label for="eventUrl" data-add-i18n="eventUrlLabel"></label>
+            <input type="text" inputmode="url" id="eventUrl" placeholder="https://www.facebook.com/events/...">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label><span data-add-i18n="descLabel"></span> <span class="required">*</span></label>
+          <div class="rich-editor-wrapper">
+            <div class="editor-toolbar" id="editorToolbar">
+              <button type="button" class="toolbar-btn" data-cmd="bold" data-add-title="edBold"><b>B</b></button>
+              <button type="button" class="toolbar-btn" data-cmd="italic" data-add-title="edItalic"><i>I</i></button>
+              <button type="button" class="toolbar-btn" data-cmd="underline" data-add-title="edUnderline"><u>U</u></button>
+              <button type="button" class="toolbar-btn" data-cmd="strikeThrough" data-add-title="edStrike"><s>S</s></button>
+              <span class="toolbar-divider"></span>
+              <button type="button" class="toolbar-btn" id="btnLink" data-add-title="edLink">🔗</button>
+              <button type="button" class="toolbar-btn" id="btnEmoji" title="Emoji">😊</button>
+              <span class="toolbar-divider"></span>
+              <button type="button" class="toolbar-btn" id="btnQuote" data-add-title="edQuote">❝</button>
+              <button type="button" class="toolbar-btn" id="btnQuoteExp" data-add-title="edQuoteExp">❝▾</button>
+              <span class="toolbar-divider"></span>
+              <button type="button" class="toolbar-btn" id="btnClearFormat" data-add-title="edClear">✕</button>
+            </div>
+            <div class="link-popover" id="linkPopover">
+              <input type="text" inputmode="url" id="linkUrlInput" placeholder="https://...">
+              <button type="button" class="link-popover-btn" id="linkApplyBtn" data-add-i18n="edLinkApply"></button>
+              <button type="button" class="link-popover-btn link-remove-btn" id="linkRemoveBtn" data-add-i18n="edLinkRemove" style="display:none;"></button>
+              <button type="button" class="link-popover-btn link-cancel-btn" id="linkCancelBtn">✕</button>
+            </div>
+            <div class="emoji-popover" id="emojiPopover">
+              <div class="emoji-grid" id="emojiGrid"></div>
+            </div>
+            <div id="descriptionEditor" class="rich-editor" contenteditable="true" data-add-placeholder="descPlaceholder"></div>
+          </div>
+          <div class="hint" data-add-i18n="descHint"></div>
+        </div>
+
+        <!-- БЛОК 4: АФИША И КОММЕНТАРИЙ -->
+        <div class="section-title" data-add-i18n="sec4Title"></div>
+
+        <div class="form-group">
+          <label data-add-i18n="posterLabel"></label>
+          <div class="file-upload">
+            <input type="file" id="mediaInput" accept="image/*" multiple>
+            <div class="file-upload-text">
+              <strong data-add-i18n="uploadStrong"></strong>
+              <span data-add-i18n="uploadHint"></span>
+            </div>
+          </div>
+          <div class="preview-list" id="previewList"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="moderatorNote" data-add-i18n="noteLabel"></label>
+          <input type="text" id="moderatorNote" data-add-placeholder="notePlaceholder">
+        </div>
+
+        <!-- ПРЕДПРОСМОТР ПОСТА -->
+        <div class="section-title" data-add-i18n="previewSectionTitle"></div>
+        <div class="post-preview-box" id="livePreview"></div>
+        <div class="char-counter" id="charCounter">
+          <span id="charCountText"></span>
+          <span id="charMaxHint"></span>
+        </div>
+        <div class="limit-alert" id="limitAlert"></div>
+
+        <!-- Чекбокс уведомления (только для Telegram Mini App) -->
+        <div id="tgNotifyWrap" style="display: none; margin-top: 16px;">
+          <label class="checkbox-row" style="align-items: flex-start;">
+            <input type="checkbox" id="notifyConsent" checked style="margin-top: 2px; flex-shrink: 0;">
+            <span data-add-i18n="notifyCheckboxLabel" style="font-size: 13.5px; line-height: 1.4;"></span>
+          </label>
+        </div>
+
+        <div class="form-error-box" id="formErrorBox"></div>
+
+        <button type="submit" class="submit-btn" id="submitBtn" data-add-i18n="submitBtn"></button>
+      </form>
+
+      <!-- ЭКРАН УСПЕШНОЙ ОТПРАВКИ -->
+      <div class="success-panel" id="successPanel">
+        <div class="success-icon">✓</div>
+        <h2 data-add-i18n="successTitle"></h2>
+        <p data-add-i18n="successText"></p>
+        <div class="success-id-pill"><span data-add-i18n="successIdLabel"></span> <strong id="submittedIdVal">—</strong></div>
+        <div class="success-actions">
+          <button type="button" class="btn-outline" id="addAnotherBtn" data-add-i18n="addAnotherBtn"></button>
+          <a href="../events/" class="btn-outline" data-add-i18n="backToEventsBtn"></a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="../shell.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // =========================================================
+  // КОНФИГУРАЦИЯ API И КЛЮЧИ
+  // =========================================================
+  const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbySqviSBOlMPSlzF8N6Pra9Q1cQeI1TzFoRALCbNMHACICjjnRAVQoDNRJIIfPe8gWE/exec';
+  const GOOGLE_MAPS_API_KEY = 'AIzaSyArIrLC_kWYtfscg-_PI-pjsAWe2Uf2RhI';
+
+  const QUICK_EMOJIS = [
+    '🎭', '🎶', '🎵', '🎸', '🎹', '🎤', '💃', '🕺', '🎨', '🖼️',
+    '🎬', '📚', '🕯️', '✨', '🔥', '🥂', '🍷', '☕', '🌿', '🌙',
+    '⚔️', '🛡️', '🏛️', '📍', '🎟️', '💳', '🎁', '🤝', '💡', '📣'
+  ];
+
+  // =========================================================
+  // СОСТОЯНИЕ И ОПРЕДЕЛЕНИЕ TELEGRAM / WEB
+  // =========================================================
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) {
+    try { tg.ready(); tg.expand(); } catch (e) {}
+  }
+
+  const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+  const isTelegramMiniApp = Boolean(tgUser && tgUser.id);
+
+  let currentLang = localStorage.getItem('ri_site_lang') || (tgUser && tgUser.language_code) || 'ru';
+  if (!['ru', 'en', 'et'].includes(currentLang)) currentLang = 'ru';
+
+  let formRequestId = generateRequestId();
+  let sessions = [{ date: '', startTime: '19:00', endTime: '' }];
+  let ticketLinks = [];
+  let attachedFiles = []; // { name, type, base64, previewUrl }
+  let autoGeneratedMapUrl = '';
+  let savedSelectionRange = null;
+
+  // =========================================================
+  // DOM ЭЛЕМЕНТЫ
+  // =========================================================
+  const eventForm = document.getElementById('eventForm');
+  const successPanel = document.getElementById('successPanel');
+  const titleInput = document.getElementById('title');
+  const sessionsContainer = document.getElementById('sessionsContainer');
+  const addSessionBtn = document.getElementById('addSessionBtn');
+  const priceInput = document.getElementById('price');
+  const hasDonationCheckbox = document.getElementById('hasDonation');
+  const atDoorCheckbox = document.getElementById('atDoor');
+  const ticketLinksContainer = document.getElementById('ticketLinksContainer');
+  const addTicketLinkBtn = document.getElementById('addTicketLinkBtn');
+  const hasRegistrationCheckbox = document.getElementById('hasRegistration');
+  const registrationUrlInput = document.getElementById('registrationUrl');
+  const hasTicketInfoCheckbox = document.getElementById('hasTicketInfo');
+  const ticketInfoInput = document.getElementById('ticketInfo');
+  const venueNameInput = document.getElementById('venueName');
+  const venueUrlInput = document.getElementById('venueUrl');
+  const addressInput = document.getElementById('address');
+  const mapStatus = document.getElementById('mapStatus');
+  const customMapUrlCheck = document.getElementById('customMapUrlCheck');
+  const mapUrlInput = document.getElementById('mapUrl');
+  const eventLinkTypeSelect = document.getElementById('eventLinkType');
+  const eventUrlInput = document.getElementById('eventUrl');
+  const descriptionEditor = document.getElementById('descriptionEditor');
+  const mediaInput = document.getElementById('mediaInput');
+  const previewList = document.getElementById('previewList');
+  const moderatorNoteInput = document.getElementById('moderatorNote');
+  const livePreview = document.getElementById('livePreview');
+  const charCounter = document.getElementById('charCounter');
+  const charCountText = document.getElementById('charCountText');
+  const charMaxHint = document.getElementById('charMaxHint');
+  const limitAlert = document.getElementById('limitAlert');
+  const formErrorBox = document.getElementById('formErrorBox');
+  const submitBtn = document.getElementById('submitBtn');
+
+  // =========================================================
+  // ПЕРЕВОДЫ
+  // =========================================================
+  function t(key, vars) {
+    const dict = (typeof ADD_TRANSLATIONS !== 'undefined' && ADD_TRANSLATIONS[currentLang])
+      ? ADD_TRANSLATIONS[currentLang]
+      : (ADD_TRANSLATIONS ? ADD_TRANSLATIONS.ru : {});
+    let text = dict[key] !== undefined ? dict[key] : key;
+    if (vars) {
+      Object.keys(vars).forEach(k => {
+        text = text.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
+      });
+    }
+    return text;
+  }
+
+  function applyPageTranslations() {
+    document.title = t('pageTitle');
+
+    document.querySelectorAll('[data-add-i18n]').forEach(el => {
+      const key = el.getAttribute('data-add-i18n');
+      el.textContent = t(key);
+    });
+
+    document.querySelectorAll('[data-add-i18n-html]').forEach(el => {
+      const key = el.getAttribute('data-add-i18n-html');
+      el.innerHTML = t(key);
+    });
+
+    document.querySelectorAll('[data-add-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-add-placeholder');
+      el.setAttribute('placeholder', t(key));
+    });
+
+    document.querySelectorAll('[data-add-title]').forEach(el => {
+      const key = el.getAttribute('data-add-title');
+      el.setAttribute('title', t(key));
+    });
+
+    descriptionEditor.setAttribute('data-placeholder', t('descPlaceholder'));
+
+    updateIdentityUI();
+    renderSessions();
+    renderTicketLinks();
+    updatePreview();
+  }
+
+  window.addEventListener('ri:langchange', (e) => {
+    if (e.detail && e.detail.lang) {
+      currentLang = e.detail.lang;
+      applyPageTranslations();
+    }
+  });
+
+  // =========================================================
+  // ИДЕНТИФИКАЦИЯ ПОЛЬЗОВАТЕЛЯ (TELEGRAM VS WEB)
+  // =========================================================
+  function updateIdentityUI() {
+    const tgBlock = document.getElementById('tgIdentityBlock');
+    const webBlock = document.getElementById('webIdentityBlock');
+    const tgBadge = document.getElementById('tgUserBadge');
+    const tgNotifyWrap = document.getElementById('tgNotifyWrap');
+
+    if (isTelegramMiniApp) {
+      tgBlock.style.display = 'block';
+      webBlock.style.display = 'none';
+      tgNotifyWrap.style.display = 'block';
+      const label = tgUser.username
+        ? `@${tgUser.username}`
+        : `${tgUser.first_name || 'User'} (ID: ${tgUser.id})`;
+      tgBadge.textContent = `👤 ${t('userLoggedAs')} ${label}`;
+    } else {
+      tgBlock.style.display = 'none';
+      webBlock.style.display = 'block';
+      tgNotifyWrap.style.display = 'none';
+    }
+  }
+
+  function buildOrganizerPayload() {
+    if (isTelegramMiniApp) {
+      return {
+        id: tgUser.id,
+        username: tgUser.username || '',
+        firstName: tgUser.first_name || '',
+        lastName: tgUser.last_name || ''
+      };
+    }
+
+    const rawName = (document.getElementById('webGuestName').value || '').trim();
+    const userNamePart = rawName ? `Name: ${rawName}` : 'Name: Unknown user';
+    return {
+      id: 'web',
+      username: '',
+      firstName: `Web: romanivanov.ee | ${userNamePart}`,
+      lastName: ''
+    };
+  }
+
+  // =========================================================
+  // УТИЛИТЫ
+  // =========================================================
+  function generateRequestId() {
+    return 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function normalizeUrl(raw) {
+    const clean = String(raw || '').trim();
+    if (!clean) return '';
+    const withProto = /^https?:\/\//i.test(clean) ? clean : 'https://' + clean;
+    return /^https?:\/\/[^\s"<>]+$/i.test(withProto) ? withProto : '';
+  }
+
+  function extractDomain(rawUrl) {
+    const url = normalizeUrl(rawUrl);
+    if (!url) return '';
+    try {
+      const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+      const parts = hostname.split('.');
+      if (parts.length <= 2) return hostname;
+      const sld = parts[parts.length - 2];
+      if (['co', 'com', 'org', 'net', 'edu', 'gov'].includes(sld) && parts.length >= 3) {
+        return parts.slice(-3).join('.');
+      }
+      return parts.slice(-2).join('.');
+    } catch (e) {
+      return '';
+    }
+  }
+
+  // =========================================================
+  // ДАТЫ И СЕАНСЫ
+  // =========================================================
+  function getTodayIsoDate() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function renderSessions() {
+    const todayStr = getTodayIsoDate();
+    sessionsContainer.innerHTML = '';
+
+    sessions.forEach((sess, idx) => {
+      const card = document.createElement('div');
+      card.className = 'session-card';
+      card.innerHTML = `
+        <div>
+          <span class="sub-label">${escHtml(t('dateLabel'))}</span>
+          <input type="date" min="${todayStr}" value="${escHtml(sess.date)}" data-sess-idx="${idx}" data-sess-field="date">
+        </div>
+        <div>
+          <span class="sub-label">${escHtml(t('startTimeLabel'))}</span>
+          <input type="time" value="${escHtml(sess.startTime)}" data-sess-idx="${idx}" data-sess-field="startTime">
+        </div>
+        <div>
+          <span class="sub-label">${escHtml(t('endTimeLabel'))}</span>
+          <input type="time" value="${escHtml(sess.endTime)}" data-sess-idx="${idx}" data-sess-field="endTime">
+        </div>
+        <div>
+          ${sessions.length > 1
+            ? `<button type="button" class="icon-remove-btn" data-remove-sess="${idx}">${escHtml(t('removeBtn'))}</button>`
+            : ''}
+        </div>
+      `;
+      sessionsContainer.appendChild(card);
+    });
+  }
+
+  sessionsContainer.addEventListener('input', (e) => {
+    const idx = e.target.getAttribute('data-sess-idx');
+    const field = e.target.getAttribute('data-sess-field');
+    if (idx !== null && field) {
+      sessions[Number(idx)][field] = e.target.value;
+      updatePreview();
+    }
+  });
+
+  sessionsContainer.addEventListener('click', (e) => {
+    const removeIdx = e.target.getAttribute('data-remove-sess');
+    if (removeIdx !== null && sessions.length > 1) {
+      sessions.splice(Number(removeIdx), 1);
+      renderSessions();
+      updatePreview();
+    }
+  });
+
+  addSessionBtn.addEventListener('click', () => {
+    const last = sessions[sessions.length - 1] || { date: '', startTime: '19:00', endTime: '' };
+    sessions.push({ date: last.date, startTime: last.startTime, endTime: last.endTime });
+    renderSessions();
+    updatePreview();
+  });
+
+  function formatSessionsForPreview() {
+    const valid = sessions.filter(s => s.date);
+    if (!valid.length) {
+      return `<b>◷<i> ${escHtml(t('previewDateFallback'))}</i></b>`;
+    }
+
+    const localeMap = { ru: 'ru-RU', en: 'en-GB', et: 'et-EE' };
+    const loc = localeMap[currentLang] || 'ru-RU';
+
+    // Группировка по дате
+    const grouped = new Map();
+    valid.forEach(s => {
+      const timeStr = s.startTime
+        ? (s.endTime ? `${s.startTime}–${s.endTime}` : s.startTime)
+        : '';
+      if (!grouped.has(s.date)) grouped.set(s.date, []);
+      if (timeStr) grouped.get(s.date).push(timeStr);
+    });
+
+    const lines = [];
+    grouped.forEach((times, dateStr) => {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const formattedDate = dt.toLocaleDateString(loc, {
+        day: 'numeric',
+        month: 'long',
+        weekday: 'short'
+      });
+      const timesPart = times.length ? `, ${times.join(', ')}` : '';
+      lines.push(`<b>◷<i> ${escHtml(formattedDate + timesPart)}</i></b>`);
+    });
+
+    return lines.join('\n');
+  }
+
+  // =========================================================
+  // БИЛЕТЫ И СТОИМОСТЬ
+  // =========================================================
+  function getSelectedEntryType() {
+    const checked = document.querySelector('input[name="entryType"]:checked');
+    return checked ? checked.value : 'ticket';
+  }
+
+  function applyEntryTypeState() {
+    const isFree = getSelectedEntryType() === 'free';
+    priceInput.disabled = isFree;
+    updatePreview();
+  }
+
+  document.querySelectorAll('input[name="entryType"]').forEach(radio => {
+    radio.addEventListener('change', applyEntryTypeState);
+  });
+
+  hasDonationCheckbox.addEventListener('change', updatePreview);
+  atDoorCheckbox.addEventListener('change', updatePreview);
+  priceInput.addEventListener('input', updatePreview);
+
+  hasRegistrationCheckbox.addEventListener('change', () => {
+    registrationUrlInput.disabled = !hasRegistrationCheckbox.checked;
+    if (hasRegistrationCheckbox.checked) registrationUrlInput.focus();
+    updatePreview();
+  });
+  registrationUrlInput.addEventListener('input', updatePreview);
+
+  hasTicketInfoCheckbox.addEventListener('change', () => {
+    ticketInfoInput.disabled = !hasTicketInfoCheckbox.checked;
+    if (hasTicketInfoCheckbox.checked) ticketInfoInput.focus();
+    updatePreview();
+  });
+  ticketInfoInput.addEventListener('input', updatePreview);
+
+  function renderTicketLinks() {
+    ticketLinksContainer.innerHTML = '';
+    ticketLinks.forEach((urlVal, idx) => {
+      const row = document.createElement('div');
+      row.className = 'ticket-link-row';
+      row.innerHTML = `
+        <input type="text" inputmode="url" value="${escHtml(urlVal)}" placeholder="${escHtml(t('ticketLinkPlaceholder'))}" data-tlink-idx="${idx}">
+        <button type="button" class="icon-remove-btn" data-remove-tlink="${idx}">✕</button>
+      `;
+      ticketLinksContainer.appendChild(row);
+    });
+  }
+
+  ticketLinksContainer.addEventListener('input', (e) => {
+    const idx = e.target.getAttribute('data-tlink-idx');
+    if (idx !== null) {
+      ticketLinks[Number(idx)] = e.target.value;
+      updatePreview();
+    }
+  });
+
+  ticketLinksContainer.addEventListener('click', (e) => {
+    const idx = e.target.getAttribute('data-remove-tlink');
+    if (idx !== null) {
+      ticketLinks.splice(Number(idx), 1);
+      renderTicketLinks();
+      updatePreview();
+    }
+  });
+
+  addTicketLinkBtn.addEventListener('click', () => {
+    ticketLinks.push('');
+    renderTicketLinks();
+    const inputs = ticketLinksContainer.querySelectorAll('input');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+
+  function getTicketLinksData() {
+    return ticketLinks
+      .map(raw => {
+        const url = normalizeUrl(raw);
+        if (!url) return null;
+        const domain = extractDomain(url);
+        return domain ? { url, domain } : null;
+      })
+      .filter(Boolean);
+  }
+
+  function buildPriceLineHtml() {
+    const labelsMap = {
+      ru: { free: 'Бесплатно', donation: 'Добровольные пожертвования', donationSuffix: 'добровольные пожертвования', atDoor: 'на входе', registration: 'регистрация' },
+      et: { free: 'Tasuta', donation: 'Vabatahtlik annetus', donationSuffix: 'vabatahtlik annetus', atDoor: 'kohapeal', registration: 'registreerimine' },
+      en: { free: 'Free', donation: 'Voluntary donation', donationSuffix: 'voluntary donation', atDoor: 'at the door', registration: 'registration' }
+    };
+    const labels = labelsMap[currentLang] || labelsMap.ru;
+    const isFree = getSelectedEntryType() === 'free';
+    const hasDonation = hasDonationCheckbox.checked;
+    const atDoor = atDoorCheckbox.checked;
+    const links = getTicketLinksData();
+    const regUrl = hasRegistrationCheckbox.checked ? normalizeUrl(registrationUrlInput.value) : '';
+    const extraInfo = hasTicketInfoCheckbox.checked ? ticketInfoInput.value.trim() : '';
+
+    let baseText = '';
+    if (!isFree) {
+      baseText = escHtml(priceInput.value.trim() || '—');
+    } else {
+      baseText = escHtml(hasDonation ? labels.donation : labels.free);
+    }
+
+    const additions = [];
+    links.forEach(item => {
+      additions.push(`(<a href="${escHtml(item.url)}">${escHtml(item.domain)}</a>)`);
+    });
+    if (regUrl) {
+      additions.push(`(<a href="${escHtml(regUrl)}">${escHtml(labels.registration)}</a>)`);
+    }
+    if (atDoor) {
+      additions.push(escHtml(labels.atDoor));
+    }
+    if (extraInfo) {
+      additions.push(escHtml(extraInfo));
+    }
+
+    let result = baseText;
+    if (additions.length > 0) {
+      const startsWithLink = links.length > 0 || Boolean(regUrl);
+      const separator = (isFree && !startsWithLink) ? ', ' : ' ';
+      result += separator + additions.join(', ');
+    }
+    if (!isFree && hasDonation) {
+      result += ' + ' + escHtml(labels.donationSuffix);
+    }
+    return result;
+  }
+
+  // =========================================================
+  // МЕСТО ПРОВЕДЕНИЯ И GOOGLE MAPS AUTOCOMPLETE
+  // =========================================================
+  venueNameInput.addEventListener('input', updatePreview);
+  venueUrlInput.addEventListener('input', updatePreview);
+
+  addressInput.addEventListener('input', () => {
+    mapStatus.style.display = 'none';
+    const val = addressInput.value.trim();
+    autoGeneratedMapUrl = val
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((venueNameInput.value.trim() + ' ' + val).trim())}`
+      : '';
+    if (!customMapUrlCheck.checked) {
+      mapUrlInput.value = autoGeneratedMapUrl;
+    }
+    updatePreview();
+  });
+
+  customMapUrlCheck.addEventListener('change', () => {
+    if (customMapUrlCheck.checked) {
+      mapUrlInput.disabled = false;
+      mapUrlInput.focus();
+    } else {
+      mapUrlInput.disabled = true;
+      mapUrlInput.value = autoGeneratedMapUrl;
+    }
+    updatePreview();
+  });
+
+  mapUrlInput.addEventListener('input', updatePreview);
+
+  function loadGoogleMapsScript() {
+    if (!GOOGLE_MAPS_API_KEY) return;
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places&callback=initPlacesAutocomplete`;
+    script.async = true;
+    script.defer = true;
+    document.head.appendChild(script);
+  }
+
+  window.initPlacesAutocomplete = function () {
+    if (!window.google || !google.maps || !google.maps.places) return;
+    const autocomplete = new google.maps.places.Autocomplete(addressInput, {
+      fields: ['formatted_address', 'name', 'url', 'geometry']
+    });
+
+    autocomplete.addListener('place_changed', () => {
+      const place = autocomplete.getPlace();
+      if (!place) return;
+      if (place.formatted_address) {
+        addressInput.value = place.formatted_address;
+      }
+      if (!venueNameInput.value.trim() && place.name) {
+        venueNameInput.value = place.name;
+      }
+      autoGeneratedMapUrl = place.url ||
+        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressInput.value)}`;
+      if (!customMapUrlCheck.checked) {
+        mapUrlInput.value = autoGeneratedMapUrl;
+      }
+      mapStatus.style.display = 'block';
+      updatePreview();
+    });
+  };
+
+  // =========================================================
+  // RICH-TEXT РЕДАКТОР ОПИСАНИЯ И ЭМОДЗИ
+  // =========================================================
+  const emojiGrid = document.getElementById('emojiGrid');
+  QUICK_EMOJIS.forEach(em => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'emoji-item';
+    btn.textContent = em;
+    btn.addEventListener('click', () => {
+      descriptionEditor.focus();
+      document.execCommand('insertText', false, em);
+      updatePreview();
+    });
+    emojiGrid.appendChild(btn);
+  });
+
+  document.getElementById('btnEmoji').addEventListener('click', () => {
+    document.getElementById('emojiPopover').classList.toggle('is-open');
+    document.getElementById('linkPopover').classList.remove('is-open');
+  });
+
+  document.querySelectorAll('.toolbar-btn[data-cmd]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      descriptionEditor.focus();
+      document.execCommand(btn.getAttribute('data-cmd'), false, null);
+      updatePreview();
+    });
+  });
+
+  document.getElementById('btnQuote').addEventListener('click', () => {
+    descriptionEditor.focus();
+    document.execCommand('formatBlock', false, 'blockquote');
+    updatePreview();
+  });
+
+  document.getElementById('btnQuoteExp').addEventListener('click', () => {
+    descriptionEditor.focus();
+    document.execCommand('formatBlock', false, 'blockquote');
+    const sel = window.getSelection();
+    if (sel && sel.anchorNode) {
+      const bq = sel.anchorNode.nodeType === 1
+        ? sel.anchorNode.closest('blockquote')
+        : sel.anchorNode.parentElement.closest('blockquote');
+      if (bq) bq.setAttribute('expandable', '');
+    }
+    updatePreview();
+  });
+
+  document.getElementById('btnClearFormat').addEventListener('click', () => {
+    descriptionEditor.focus();
+    document.execCommand('removeFormat', false, null);
+    document.execCommand('formatBlock', false, 'div');
+    updatePreview();
+  });
+
+  // Ссылки в редакторе
+  const linkPopover = document.getElementById('linkPopover');
+  const linkUrlInput = document.getElementById('linkUrlInput');
+  const linkRemoveBtn = document.getElementById('linkRemoveBtn');
+
+  document.getElementById('btnLink').addEventListener('click', () => {
+    document.getElementById('emojiPopover').classList.remove('is-open');
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount > 0) {
+      savedSelectionRange = sel.getRangeAt(0).cloneRange();
+      const parentA = sel.anchorNode && (sel.anchorNode.nodeType === 1
+        ? sel.anchorNode.closest('a')
+        : sel.anchorNode.parentElement.closest('a'));
+      if (parentA) {
+        linkUrlInput.value = parentA.getAttribute('href') || '';
+        linkRemoveBtn.style.display = 'inline-block';
+      } else {
+        linkUrlInput.value = '';
+        linkRemoveBtn.style.display = 'none';
+      }
+    }
+    linkPopover.classList.toggle('is-open');
+    if (linkPopover.classList.contains('is-open')) linkUrlInput.focus();
+  });
+
+  document.getElementById('linkApplyBtn').addEventListener('click', () => {
+    const url = normalizeUrl(linkUrlInput.value);
+    if (!url) return;
+    descriptionEditor.focus();
+    if (savedSelectionRange) {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedSelectionRange);
+    }
+    if (window.getSelection().isCollapsed) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.textContent = url;
+      savedSelectionRange.insertNode(a);
+    } else {
+      document.execCommand('createLink', false, url);
+    }
+    linkPopover.classList.remove('is-open');
+    updatePreview();
+  });
+
+  linkRemoveBtn.addEventListener('click', () => {
+    descriptionEditor.focus();
+    if (savedSelectionRange) {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedSelectionRange);
+    }
+    document.execCommand('unlink', false, null);
+    linkPopover.classList.remove('is-open');
+    updatePreview();
+  });
+
+  document.getElementById('linkCancelBtn').addEventListener('click', () => {
+    linkPopover.classList.remove('is-open');
+  });
+
+  // Санитизация HTML под строгий формат Telegram HTML
+  function sanitizeNodeToTelegramHtml(node) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      return escHtml(node.textContent);
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return '';
+
+    const tag = node.tagName.toLowerCase();
+    if (tag === 'br') return '\n';
+    if (tag === 'img') return escHtml(node.getAttribute('alt') || '');
+
+    let inner = '';
+    node.childNodes.forEach(child => {
+      inner += sanitizeNodeToTelegramHtml(child);
+    });
+
+    if (tag === 'b' || tag === 'strong') return inner ? `<b>${inner}</b>` : '';
+    if (tag === 'i' || tag === 'em') return inner ? `<i>${inner}</i>` : '';
+    if (tag === 'u' || tag === 'ins') return inner ? `<u>${inner}</u>` : '';
+    if (tag === 's' || tag === 'strike' || tag === 'del') return inner ? `<s>${inner}</s>` : '';
+    if (tag === 'a') {
+      const href = normalizeUrl(node.getAttribute('href'));
+      return (href && inner) ? `<a href="${escHtml(href)}">${inner}</a>` : inner;
+    }
+    if (tag === 'blockquote') {
+      const exp = node.hasAttribute('expandable') ? ' expandable' : '';
+      return inner ? `<blockquote${exp}>${inner.trim()}</blockquote>\n` : '';
+    }
+    if (tag === 'div' || tag === 'p' || tag === 'li') {
+      return inner ? `${inner}\n` : '\n';
+    }
+    return inner;
+  }
+
+  function getCleanDescriptionHtml() {
+    let raw = '';
+    descriptionEditor.childNodes.forEach(node => {
+      raw += sanitizeNodeToTelegramHtml(node);
+    });
+    return raw.replace(/\n{3,}/g, '\n\n').trim();
+  }
+
+  descriptionEditor.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const htmlData = e.clipboardData.getData('text/html');
+    const textData = e.clipboardData.getData('text/plain');
+    if (htmlData) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = htmlData;
+      const cleaned = sanitizeNodeToTelegramHtml(tmp).replace(/\n/g, '<br>');
+      document.execCommand('insertHTML', false, cleaned);
+    } else if (textData) {
+      document.execCommand('insertText', false, textData);
+    }
+    updatePreview();
+  });
+
+  descriptionEditor.addEventListener('input', updatePreview);
+  titleInput.addEventListener('input', updatePreview);
+  eventLinkTypeSelect.addEventListener('change', updatePreview);
+  eventUrlInput.addEventListener('input', updatePreview);
+
+  // =========================================================
+  // ЗАГРУЗКА И СЖАТИЕ ИЗОБРАЖЕНИЙ
+  // =========================================================
+  function compressImageToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_SIDE = 1600;
+          let { width, height } = img;
+          if (width > MAX_SIDE || height > MAX_SIDE) {
+            if (width > height) {
+              height = Math.round((height * MAX_SIDE) / width);
+              width = MAX_SIDE;
+            } else {
+              width = Math.round((width * MAX_SIDE) / height);
+              height = MAX_SIDE;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const outMime = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+          const dataUrl = canvas.toDataURL(outMime, 0.86);
+          const base64 = dataUrl.split(',')[1];
+          resolve({
+            name: file.name,
+            type: outMime,
+            base64: base64,
+            previewUrl: dataUrl
+          });
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderFileList() {
+    previewList.innerHTML = '';
+    attachedFiles.forEach((f, idx) => {
+      const item = document.createElement('div');
+      item.className = 'thumb-item';
+      item.innerHTML = `
+        <img src="${f.previewUrl}" alt="">
+        <button type="button" class="thumb-remove" data-remove-file="${idx}" aria-label="Remove">✕</button>
+      `;
+      previewList.appendChild(item);
+    });
+  }
+
+  previewList.addEventListener('click', (e) => {
+    const idx = e.target.getAttribute('data-remove-file');
+    if (idx !== null) {
+      attachedFiles.splice(Number(idx), 1);
+      renderFileList();
+      updatePreview();
+    }
+  });
+
+  mediaInput.addEventListener('change', async () => {
+    const files = Array.from(mediaInput.files || []);
+    if (!files.length) return;
+    if (attachedFiles.length + files.length > 5) {
+      showError(t('errMaxFiles'));
+      mediaInput.value = '';
+      return;
+    }
+    hideError();
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue;
+      const compressed = await compressImageToBase64(file);
+      attachedFiles.push(compressed);
+    }
+    mediaInput.value = '';
+    renderFileList();
+    updatePreview();
+  });
+
+  // =========================================================
+  // ЖИВОЕ ПРЕДПРОСМОТР-ОКНО ПОСТА И ПОДСЧЁТ СИМВОЛОВ
+  // =========================================================
+  function buildFullPreviewHtml() {
+    const title = titleInput.value.trim() || t('previewTitleFallback');
+    const sessionsHtml = formatSessionsForPreview();
+
+    const venueName = venueNameInput.value.trim() || t('previewVenueFallback');
+    const venueUrl = normalizeUrl(venueUrlInput.value);
+    const venueHtml = venueUrl
+      ? `<a href="${escHtml(venueUrl)}">${escHtml(venueName)}</a>`
+      : escHtml(venueName);
+
+    const address = addressInput.value.trim();
+    const mapUrl = normalizeUrl(mapUrlInput.value) || autoGeneratedMapUrl;
+    let locationLine = `<b>⚲<i> ${venueHtml}</i></b>`;
+    if (address) {
+      const addrHtml = mapUrl
+        ? `<a href="${escHtml(mapUrl)}">${escHtml(address)}</a>`
+        : escHtml(address);
+      locationLine = `<b>⚲<i> ${venueHtml} (${addrHtml})</i></b>`;
+    }
+
+    const priceLine = buildPriceLineHtml();
+
+    const eventUrl = normalizeUrl(eventUrlInput.value);
+    const eventLinkType = eventLinkTypeSelect.value;
+    const eventLinkBlock = eventUrl
+      ? `\n<a href="${escHtml(eventUrl)}">${escHtml(eventLinkType)}</a>\n`
+      : '\n';
+
+    const descHtml = getCleanDescriptionHtml() || escHtml(t('previewDescFallback'));
+
+    return (
+`<b>${escHtml(title)}</b>
+
+${sessionsHtml}
+${locationLine}
+<b>€<i> ${priceLine}</i></b>
+${eventLinkBlock}
+${descHtml}
+____
+${t('footerAddPost')}
+${t('footerCalendar')}
+${t('footerChannel')}`
+    );
+  }
+
+  function updatePreview() {
+    const html = buildFullPreviewHtml();
+    livePreview.innerHTML = html;
+
+    // Подсчёт видимых символов (без HTML-тегов) для лимитов Telegram
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const plainLength = (tmp.textContent || '').length;
+
+    const hasMedia = attachedFiles.length > 0;
+    const limit = hasMedia ? 1024 : 4096;
+
+    charCountText.textContent = t('charCounterText', { count: plainLength, limit: limit });
+    charMaxHint.textContent = hasMedia ? t('charMaxHintWithMedia') : t('charMaxHintNoMedia');
+
+    if (plainLength > limit) {
+      charCounter.classList.add('is-over');
+      limitAlert.textContent = t('limitAlertText', { count: plainLength, limit: limit });
+      limitAlert.classList.add('is-visible');
+    } else {
+      charCounter.classList.remove('is-over');
+      limitAlert.classList.remove('is-visible');
+    }
+  }
+
+  // =========================================================
+  // ВАЛИДАЦИЯ И ОТПРАВКА В GOOGLE APPS SCRIPT
+  // =========================================================
+  function showError(msg) {
+    formErrorBox.textContent = msg;
+    formErrorBox.classList.add('is-visible');
+    formErrorBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function hideError() {
+    formErrorBox.classList.remove('is-visible');
+  }
+
+  eventForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideError();
+
+    const title = titleInput.value.trim();
+    if (!title) return showError(t('errNoTitle'));
+
+    const validSessions = sessions.filter(s => s.date);
+    if (!validSessions.length) return showError(t('errNoSessions'));
+
+    const todayStr = getTodayIsoDate();
+    if (validSessions.some(s => s.date < todayStr)) {
+      return showError(t('errPastDate'));
+    }
+
+    const mode = getSelectedEntryType();
+    const isFree = mode === 'free';
+    const hasDonation = hasDonationCheckbox.checked;
+    const rawPrice = !isFree
+      ? priceInput.value.trim()
+      : (hasDonation ? t('entryDonation').replace(/^\+\s*/, '') : t('entryFree'));
+
+    if (!isFree && !rawPrice) return showError(t('errNoPrice'));
+
+    const venueName = venueNameInput.value.trim();
+    if (!venueName) return showError(t('errNoVenue'));
+
+    const cleanDescHtml = getCleanDescriptionHtml();
+    const plainDesc = (descriptionEditor.textContent || '').trim();
+    if (!plainDesc) return showError(t('errNoDesc'));
+
+    // Проверка лимита символов
+    const tmp = document.createElement('div');
+    tmp.innerHTML = buildFullPreviewHtml();
+    const plainLen = (tmp.textContent || '').length;
+    const limit = attachedFiles.length > 0 ? 1024 : 4096;
+    if (plainLen > limit) return showError(t('errTooLong'));
+
+    const links = getTicketLinksData();
+    const regUrl = hasRegistrationCheckbox.checked ? normalizeUrl(registrationUrlInput.value) : '';
+    const extraTicketInfo = hasTicketInfoCheckbox.checked ? ticketInfoInput.value.trim() : '';
+    const canNotify = isTelegramMiniApp ? document.getElementById('notifyConsent').checked : false;
+
+    const payload = {
+      requestId: formRequestId,
+      canNotify: canNotify,
+      lang: currentLang,
+      organizer: buildOrganizerPayload(),
+      moderatorNote: moderatorNoteInput.value.trim(),
+      title: title,
+      sessions: validSessions,
+      priceType: isFree ? 'free' : 'paid',
+      entryType: mode,
+      price: rawPrice,
+      hasDonation: hasDonation,
+      atDoor: atDoorCheckbox.checked,
+      ticketLinks: links,
+      ticketInfo: extraTicketInfo,
+      ticketSeller: links.map(l => l.domain).join(', '),
+      ticketUrl: links.length > 0 ? links[0].url : '',
+      hasRegistration: Boolean(regUrl),
+      registrationUrl: regUrl,
+      venueName: venueName,
+      venueUrl: normalizeUrl(venueUrlInput.value),
+      address: addressInput.value.trim(),
+      mapUrl: normalizeUrl(mapUrlInput.value) || autoGeneratedMapUrl,
+      eventLinkType: eventLinkTypeSelect.value,
+      eventUrl: normalizeUrl(eventUrlInput.value),
+      description: plainDesc,
+      descriptionHtml: cleanDescHtml,
+      files: attachedFiles.map(f => ({
+        name: f.name,
+        type: f.type,
+        base64: f.base64
+      }))
+    };
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = t('submittingBtn');
+
+    try {
+      const res = await fetch(WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await res.json();
+      if (result && result.status === 'ok') {
+        document.getElementById('submittedIdVal').textContent = result.id || '—';
+        eventForm.style.display = 'none';
+        successPanel.classList.add('is-visible');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        throw new Error((result && result.message) || 'Server error');
+      }
+    } catch (err) {
+      showError(t('errSendFailed'));
+      submitBtn.disabled = false;
+      submitBtn.textContent = t('submitBtn');
+    }
+  });
+
+  document.getElementById('addAnotherBtn').addEventListener('click', () => {
+    formRequestId = generateRequestId();
+    eventForm.reset();
+    sessions = [{ date: '', startTime: '19:00', endTime: '' }];
+    ticketLinks = [];
+    attachedFiles = [];
+    autoGeneratedMapUrl = '';
+    descriptionEditor.innerHTML = '';
+    registrationUrlInput.disabled = true;
+    ticketInfoInput.disabled = true;
+    mapUrlInput.disabled = true;
+    mapStatus.style.display = 'none';
+    submitBtn.disabled = false;
+    submitBtn.textContent = t('submitBtn');
+    applyEntryTypeState();
+    renderSessions();
+    renderTicketLinks();
+    renderFileList();
+    updatePreview();
+    successPanel.classList.remove('is-visible');
+    eventForm.style.display = 'block';
+  });
+
+  // =========================================================
+  // ЗАПУСК
+  // =========================================================
+  applyEntryTypeState();
+  applyPageTranslations();
+  loadGoogleMapsScript();
+})();
+</script>
+</body>
+</html>
