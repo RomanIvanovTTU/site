@@ -126,7 +126,6 @@
       text-align: center;
     }
 
-    /* Индикатор активной даты, видимый когда сетка календаря свёрнута */
     .cal-active-pill {
       display: none;
       font-size: 12.5px;
@@ -206,7 +205,6 @@
       width: 205px;
     }
 
-    /* Плавное сворачивание сетки чисел */
     .cal-body-wrap {
       display: grid;
       grid-template-rows: 1fr;
@@ -311,9 +309,6 @@
 
     /* =========================================================
        CALENDAR BOTTOM ACTION BAR (ALWAYS VISIBLE, EVEN COLLAPSED)
-       Left: + Подписаться на Весь календарь
-       Center: (TG icon) Roman Ivanov Events
-       Right: + Добавить мероприятие
        ========================================================= */
     .cal-bottom-bar {
       display: grid;
@@ -348,7 +343,7 @@
     .ev-btn {
       font-family: var(--ev-font);
       font-size: 13px;
-      font-weight: 400;
+      font-weight: 300;
       letter-spacing: 0.02em;
       color: var(--text);
       background: transparent;
@@ -361,6 +356,10 @@
       gap: 7px;
       white-space: nowrap;
       transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ev-btn strong {
+      font-weight: 600;
     }
 
     .ev-btn:hover,
@@ -410,7 +409,7 @@
       color: var(--text);
       background: var(--ev-card-bg);
       border: 1px solid var(--ev-rule);
-      padding: 6px 13px;
+      padding: 6px 15px;
       text-decoration: none;
       cursor: pointer;
       display: inline-flex;
@@ -834,8 +833,8 @@
           <!-- BOTTOM ACTION BAR (REMAINS VISIBLE WHEN CALENDAR IS COLLAPSED) -->
           <div class="cal-bottom-bar">
             <div class="cal-bottom-left">
-              <button type="button" class="ev-btn ev-btn--google" id="subToggleBtn" aria-expanded="false" data-ev-i18n="btn_subscribe">
-                + Подписаться на Весь календарь
+              <button type="button" class="ev-btn ev-btn--google" id="subToggleBtn" aria-expanded="false" data-ev-i18n-html="btn_subscribe_html">
+                + Подписаться на <strong>весь</strong> календарь
               </button>
             </div>
 
@@ -857,20 +856,17 @@
           <div class="sub-drawer" id="subDrawer" aria-label="Subscribe options">
             <div class="sub-drawer-row">
               <a href="webcal://calendar.google.com/calendar/ical/d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc%40group.calendar.google.com/public/basic.ics" class="sub-chip">
-                Apple Calendar (iOS / macOS)
+                Apple
               </a>
               <a href="https://calendar.google.com/calendar/r?cid=d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc@group.calendar.google.com" target="_blank" rel="noopener" class="sub-chip">
-                Google Calendar &#8599;
+                Windows
               </a>
               <button type="button" class="sub-chip" id="androidHintBtn">
                 Android
               </button>
-              <button type="button" class="sub-chip" id="copyIcsBtn" data-ev-i18n="btn_copy_ics">
-                Скопировать ссылку (.ics)
-              </button>
             </div>
             <div class="sub-android-note" id="androidNote" data-ev-i18n="android_hint">
-              На Android подписка на сторонний календарь подключается один раз через веб-версию Google Календаря (нажмите «Google Calendar ↗» в браузере), после чего события автоматически появятся в приложении на телефоне.
+              На Android подписка на сторонний календарь подключается один раз через веб-версию Google Календаря (нажмите кнопку «Windows» в браузере), после чего события автоматически появятся в приложении на телефоне.
             </div>
           </div>
         </section>
@@ -891,7 +887,6 @@
     (function () {
       const CALENDAR_ID = 'd8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc@group.calendar.google.com';
       const API_KEY = 'AIzaSyCd5z19-bNOSS7PBq0iJpXQc0QPsTM5vuU';
-      const ICS_URL = 'https://calendar.google.com/calendar/ical/d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc%40group.calendar.google.com/public/basic.ics';
       const TIME_ZONE = 'Europe/Tallinn';
       const START_FROM_ISO = '2026-01-01T00:00:00Z';
 
@@ -911,7 +906,6 @@
       const subDrawer = document.getElementById('subDrawer');
       const androidHintBtn = document.getElementById('androidHintBtn');
       const androidNote = document.getElementById('androidNote');
-      const copyIcsBtn = document.getElementById('copyIcsBtn');
 
       function getLang() {
         return document.documentElement.lang || 'en';
@@ -1565,6 +1559,10 @@
           const key = el.getAttribute('data-ev-i18n');
           el.textContent = t(key);
         });
+        document.querySelectorAll('[data-ev-i18n-html]').forEach(el => {
+          const key = el.getAttribute('data-ev-i18n-html');
+          el.innerHTML = t(key);
+        });
         document.querySelectorAll('[data-ev-placeholder]').forEach(el => {
           const key = el.getAttribute('data-ev-placeholder');
           el.setAttribute('placeholder', t(key));
@@ -1623,18 +1621,6 @@
       androidHintBtn.addEventListener('click', () => {
         androidNote.classList.toggle('is-open');
         updateStickyMetrics();
-      });
-
-      copyIcsBtn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(ICS_URL);
-          copyIcsBtn.textContent = t('btn_copied');
-          setTimeout(() => {
-            copyIcsBtn.textContent = t('btn_copy_ics');
-          }, 2200);
-        } catch (err) {
-          prompt('ICS URL:', ICS_URL);
-        }
       });
 
       window.addEventListener('ri:langchange', () => {

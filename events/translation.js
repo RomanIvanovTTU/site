@@ -1,11 +1,9 @@
 const EVENTS_TRANSLATIONS = {
   ru: {
-    btn_subscribe: '+ Подписаться на Весь календарь',
+    btn_subscribe_html: '+ Подписаться на <strong>весь</strong> календарь',
     btn_telegram: 'Roman Ivanov Events',
     btn_add_event: '+ Добавить мероприятие',
-    btn_copy_ics: 'Скопировать ссылку (.ics)',
-    btn_copied: 'Ссылка скопирована ✓',
-    android_hint: 'На Android подписка на сторонний календарь подключается один раз через веб-версию Google Календаря (нажмите «Google Calendar ↗» в браузере), после чего события автоматически появятся в приложении на телефоне.',
+    android_hint: 'На Android подписка на сторонний календарь подключается один раз через веб-версию Google Календаря (нажмите кнопку «Windows» в браузере), после чего события автоматически появятся в приложении на телефоне.',
     btn_today: 'Сегодня',
     btn_hide_cal: 'Свернуть',
     btn_show_cal: 'Развернуть',
@@ -22,12 +20,10 @@ const EVENTS_TRANSLATIONS = {
     open_maps: 'Google Maps ↗'
   },
   en: {
-    btn_subscribe: '+ Subscribe to Full Calendar',
+    btn_subscribe_html: '+ Subscribe to <strong>full</strong> calendar',
     btn_telegram: 'Roman Ivanov Events',
     btn_add_event: '+ Add event',
-    btn_copy_ics: 'Copy link (.ics)',
-    btn_copied: 'Link copied ✓',
-    android_hint: 'On Android, subscribe once via the web version of Google Calendar (tap “Google Calendar ↗” in your browser), and events will automatically sync to your phone app.',
+    android_hint: 'On Android, subscribe once via the web version of Google Calendar (tap “Windows” in your browser), and events will automatically sync to your phone app.',
     btn_today: 'Today',
     btn_hide_cal: 'Hide',
     btn_show_cal: 'Expand',
@@ -44,12 +40,10 @@ const EVENTS_TRANSLATIONS = {
     open_maps: 'Google Maps ↗'
   },
   et: {
-    btn_subscribe: '+ Telli kogu kalender',
+    btn_subscribe_html: '+ Telli <strong>kogu</strong> kalender',
     btn_telegram: 'Roman Ivanov Events',
     btn_add_event: '+ Lisa sündmus',
-    btn_copy_ics: 'Kopeeri link (.ics)',
-    btn_copied: 'Link kopeeritud ✓',
-    android_hint: 'Androidis saab kalendri tellida ühe korra Google Kalendri veebiversioonis (vajuta brauseris „Google Calendar ↗“), misjärel ilmuvad sündmused automaatselt telefoni äppi.',
+    android_hint: 'Androidis saab kalendri tellida ühe korra Google Kalendri veebiversioonis (vajuta brauseris „Windows“), misjärel ilmuvad sündmused automaatselt telefoni äppi.',
     btn_today: 'Täna',
     btn_hide_cal: 'Peida',
     btn_show_cal: 'Ava',
