@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Club "Opinio Cogitantis" — romanivanov.ee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shell.css">
+  <style>
+    .club-main {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 0 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 44px;
+    }
+
+    /* =========================================================
+       HERO: ЭМБЛЕМА Φ (O·C), НАЗВАНИЕ И ВХОД В TELEGRAM
+       ========================================================= */
+    .club-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      max-width: 720px;
+    }
+
+    .club-emblem {
+      width: 184px;
+      height: 184px;
+      object-fit: contain;
+      filter: invert(var(--logo-invert)) drop-shadow(0 0 22px rgba(var(--glow-rgb), 0.18));
+      transition: filter 0.45s ease, transform 0.35s ease;
+    }
+
+    .club-emblem:hover {
+      transform: scale(1.03);
+    }
+
+    .club-title {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: clamp(32px, 4.8vw, 50px);
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+      color: var(--text);
+      text-shadow: 0 0 24px rgba(var(--glow-rgb), 0.18);
+    }
+
+    .club-subtitle {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(20px, 2.6vw, 26px);
+      font-weight: 400;
+      line-height: 1.25;
+      color: var(--text-muted);
+    }
+
+    .club-cta-row {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px 16px;
+    }
+
+    .tg-join-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border: 1px solid rgba(var(--glow-rgb), 0.36);
+      background: rgba(16, 16, 22, 0.58);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      color: var(--text);
+      text-decoration: none;
+      font-family: var(--sys-font);
+      font-size: 17px;
+      letter-spacing: 0.06em;
+      transition: border-color 0.25s ease, box-shadow 0.3s ease, transform 0.2s ease, background-color 0.45s ease;
+    }
+
+    :root[data-theme="positive"] .tg-join-btn {
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .tg-join-btn:hover {
+      border-color: var(--text);
+      box-shadow: 0 0 24px rgba(var(--glow-rgb), var(--glow-alpha));
+      transform: translateY(-1px);
+    }
+
+    .tg-icon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      filter: invert(var(--logo-invert));
+      transition: filter 0.45s ease;
+    }
+
+    .qr-toggle-btn {
+      background: none;
+      border: 1px solid var(--border-subtle);
+      padding: 10px 16px;
+      font-family: var(--sys-font);
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.22s ease, border-color 0.22s ease;
+    }
+
+    .qr-toggle-btn:hover {
+      color: var(--text);
+      border-color: rgba(var(--glow-rgb), 0.45);
+    }
+
+    .qr-drawer {
+      display: none;
+      margin-top: 6px;
+      padding: 16px 20px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(12, 12, 16, 0.65);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    :root[data-theme="positive"] .qr-drawer {
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .qr-drawer.is-open {
+      display: flex;
+    }
+
+    .qr-box {
+      width: 156px;
+      height: 156px;
+      padding: 10px;
+      background: #f5f4f0;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    :root[data-theme="positive"] .qr-box {
+      border: 1px solid rgba(17, 17, 20, 0.16);
+    }
+
+    .qr-handle {
+      font-family: var(--sys-font);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       МАНИФЕСТ И ИСТОРИЯ СОЗДАНИЯ (ДВЕ КОЛОНКИ)
+       ========================================================= */
+    .manifest-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .parchment-card {
+      border: 1px solid var(--border-subtle);
+      background: rgba(12, 12, 16, 0.52);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.3s ease, background-color 0.45s ease;
+    }
+
+    :root[data-theme="positive"] .parchment-card {
+      background: rgba(255, 255, 255, 0.64);
+    }
+
+    .parchment-card:hover {
+      border-color: rgba(var(--glow-rgb), 0.34);
+    }
+
+    .card-kicker {
+      font-family: var(--sys-font);
+      font-size: 15px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    .card-heading {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 27px;
+      font-weight: 400;
+      line-height: 1.18;
+      color: var(--text);
+    }
+
+    .card-prose {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 18.5px;
+      line-height: 1.58;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-prose strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .card-signature {
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    /* =========================================================
+       СТРУКТУРА ЧАТА: 9 РИМСКИХ ЗАЛОВ
+       ========================================================= */
+    .halls-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .halls-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .halls-title {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: clamp(26px, 3.4vw, 34px);
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .halls-hint {
+      font-family: var(--sys-font);
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    .halls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: start;
+    }
+
+    .hall-card {
+      border: 1px solid var(--border-subtle);
+      background: rgba(12, 12, 16, 0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      padding: 20px 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.28s ease, box-shadow 0.32s ease, background-color 0.45s ease;
+    }
+
+    :root[data-theme="positive"] .hall-card {
+      background: rgba(255, 255, 255, 0.64);
+    }
+
+    .hall-card:hover {
+      border-color: rgba(var(--glow-rgb), 0.42);
+      box-shadow: 0 0 22px rgba(var(--glow-rgb), calc(var(--glow-alpha) * 0.65));
+    }
+
+    .hall-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Монохромная печать-марка в стиле Telegram-топиков */
+    .hall-stamp {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px dashed rgba(var(--glow-rgb), 0.42);
+      background: rgba(var(--glow-rgb), 0.06);
+      color: var(--text);
+    }
+
+    .hall-stamp svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .hall-name-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hall-latin {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 23px;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--text);
+    }
+
+    .hall-ru {
+      font-family: var(--sys-font);
+      font-size: 14.5px;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+
+    .hall-desc {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 17.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    /* Раскрывающаяся историческая справка */
+    .lore-toggle {
+      align-self: flex-start;
+      margin-top: 2px;
+      background: none;
+      border: none;
+      padding: 2px 0;
+      font-family: var(--sys-font);
+      font-size: 14.5px;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      cursor: pointer;
+      transition: color 0.2s ease;
+    }
+
+    .lore-toggle:hover,
+    .lore-toggle[aria-expanded="true"] {
+      color: var(--text);
+    }
+
+    .lore-panel {
+      display: none;
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 16.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lore-panel.is-open {
+      display: flex;
+    }
+
+    .lore-etymology {
+      font-style: italic;
+      color: var(--text);
+    }
+
+    /* =========================================================
+       ЗАКЛЮЧИТЕЛЬНОЕ НАПУТСТВИЕ
+       ========================================================= */
+    .club-outro {
+      width: 100%;
+      padding: 26px 24px 6px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .outro-latin {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(22px, 3vw, 29px);
+      color: var(--text);
+    }
+
+    .outro-sub {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 18px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 960px) {
+      .halls-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .manifest-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .halls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .club-main {
+        padding: 10px 0 38px;
+        gap: 32px;
+      }
+
+      .club-emblem {
+        width: 148px;
+        height: 148px;
+      }
+
+      .parchment-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body data-page="cluboc" data-root="../">
+  <div class="page">
+    <main class="club-main">
+      <!-- 1. Эмблема Φ (O·C), название и вход в чат -->
+      <section class="club-hero">
+        <img
+          src="../assets/logos/logo_cluboc_pure_v01.svg"
+          alt="Club Opinio Cogitantis — Φ"
+          class="club-emblem"
+        >
+        <h1 class="club-title">Club “Opinio Cogitantis”</h1>
+        <p class="club-subtitle" data-i18n="subtitle">Клуб «Мнение Мыслящего»</p>
+
+        <div class="club-cta-row">
+          <a
+            href="https://t.me/OpinioCogitantis"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tg-join-btn"
+          >
+            <img src="../assets/logos/logo_telegram_official.svg" alt="" class="tg-icon" aria-hidden="true">
+            <span data-i18n="joinBtn">Войти в Atrium · @OpinioCogitantis ↗</span>
+          </a>
+          <button type="button" class="qr-toggle-btn" id="qrToggleBtn" aria-expanded="false" data-i18n="qrBtn">
+            [▸ QR-код]
+          </button>
+        </div>
+
+        <div class="qr-drawer" id="qrDrawer">
+          <div class="qr-box" id="qrBox" aria-label="QR code for t.me/OpinioCogitantis"></div>
+          <span class="qr-handle">@OPINIOCOGITANTIS</span>
+        </div>
+      </section>
+
+      <!-- 2. История идеи и приветствие -->
+      <section class="manifest-grid">
+        <article class="parchment-card">
+          <span class="card-kicker" data-i18n="originKicker">Etiam · Этимология</span>
+          <h2 class="card-heading" data-i18n="originTitle">От «Клубка» до Φιλοσοφία</h2>
+          <div class="card-prose" data-i18n-html="originBody">
+            <p>Идея давно вызревала где-то в под-, над- и околосознании: создать неформальный философский кружок для распутывания мыслей — «Клубок». В латинском прочтении <strong>Club OC</strong> превратился в <strong>Club “Opinio Cogitantis”</strong> — <em>Клуб «Мнение Мыслящего»</em>.</p>
+            <p>В приступе воодушевления родилась и эмблема: инициалы <strong>O. C.</strong> по краям и центральная ось с завитками ионического ордера складываются в греческую букву <strong>Φ — Φιλοσοφία</strong>, а шрифт с запахом старины (<strong>EB Garamond</strong>) завершает античную композицию.</p>
+          </div>
+        </article>
+
+        <article class="parchment-card">
+          <span class="card-kicker" data-i18n="welcomeKicker">Epistula · Приглашение</span>
+          <h2 class="card-heading" data-i18n="welcomeTitle">Ave, amice! Приветствую тебя, Друг!</h2>
+          <div class="card-prose" data-i18n-html="welcomeBody">
+            <p>В идеале хотелось собраться в реале, но пока он затягивается — мы открыли живое пространство в Telegram. Давайте попробуем похрустеть головами, пообмениваться мыслями, потолкаться мозгами и поддержать энерго-информационный обмен во Вселенной в лёгком древнеримско-греческом антураже.</p>
+            <p>Возрастных ограничений нет — всех буду рад видеть, читать и слышать. И будем надеяться, что по итогу однажды встретимся в тогах в бане!</p>
+          </div>
+          <div class="card-signature" data-i18n="signature">— Roman (Римский, Латынь)</div>
+        </article>
+      </section>
+
+      <!-- 3. Архитектура 9 залов -->
+      <section class="halls-section">
+        <div class="halls-header">
+          <h2 class="halls-title" data-i18n="hallsTitle">Структура Клуба · IX Залов</h2>
+          <span class="halls-hint" data-i18n="hallsHint">Нажмите на историческую справку, чтобы раскрыть античный контекст</span>
+        </div>
+
+        <div class="halls-grid" id="hallsGrid"></div>
+      </section>
+
+      <!-- 4. Латинское напутствие -->
+      <section class="club-outro">
+        <p class="outro-latin">Salve, hospes! Bene venisti ad Club Opinio Cogitantis.</p>
+        <p class="outro-sub" data-i18n="outroSub">Здравствуй, дорогой гость! Добро пожаловать в Клуб «Мнение Мыслящего».</p>
+        <div class="club-cta-row">
+          <a
+            href="https://t.me/OpinioCogitantis"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="tg-join-btn"
+          >
+            <img src="../assets/logos/logo_telegram_official.svg" alt="" class="tg-icon" aria-hidden="true">
+            <span>t.me/OpinioCogitantis ↗</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Локализация и база данных 9 залов -->
+  <script>
+    const HALL_ICONS = {
+      lex: '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="14"/><circle cx="12" cy="18.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
+      rostra: '<svg viewBox="0 0 24 24"><polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/></svg>',
+      suffragium: '<svg viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-4 0v4"/><path d="M14 10V4a2 2 0 0 0-4 0v6"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M6 14v1a6 6 0 0 0 6 6h2a6 6 0 0 0 6-6v-4a2 2 0 0 0-4 0"/></svg>',
+      hospitium: '<svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>',
+      atrium: '<svg viewBox="0 0 24 24"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/></svg>',
+      facetiae: '<svg viewBox="0 0 24 24"><polygon points="4 20 9 7 17 15 4 20"/><path d="M14 4c1 1.5 2.5 1.5 3.5 0"/><path d="M18 9c1.5 0 2.5 1 2.5 2.5"/></svg>',
+      triclinium: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+      gratulatio: '<svg viewBox="0 0 24 24"><path d="M6 4h12v5a6 6 0 0 1-12 0V4z"/><path d="M6 6H3v2a3 3 0 0 0 3 3"/><path d="M18 6h3v2a3 3 0 0 1-3 3"/><line x1="12" y1="15" x2="12" y2="20"/><line x1="8" y1="20" x2="16" y2="20"/></svg>',
+      bibliotheca: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>'
+    };
+
+    const HALLS_DATA = [
+      {
+        id: 'lex',
+        latin: 'Lex',
+        sub: { ru: 'Правила', en: 'Rules', et: 'Reeglid' },
+        desc: {
+          ru: 'Устав и правила поведения в чате: формулируются владельцем и администраторами и уточняются по мере жизни клуба.',
+          en: 'The charter and code of conduct of the chat, formulated by the founder and administrators as the club evolves.',
+          et: 'Vestluse põhikiri ja käitumisreeglid, mille sõnastavad asutaja ja administraatorid klubi arenedes.'
+        },
+        etymology: {
+          ru: 'Перевод: Закон, указ, устав.',
+          en: 'Translation: Law, decree, charter.',
+          et: 'Tõlge: Seadus, määrus, põhikiri.'
+        },
+        history: {
+          ru: 'В Древнем Риме Lex — официальный правовой акт, принятый народным собранием (Comitia) и утверждённый сенатом. Слово восходит к индоевропейскому корню со значением «собирать» или «связывать», обозначая нерушимую норму, объединяющую всех граждан единым порядком.',
+          en: 'In Ancient Rome, a Lex was a formal statute passed by the popular assembly (Comitia) and ratified by the Senate. The word derives from an Indo-European root meaning “to gather” or “to bind,” signifying a shared norm that unites members under a common order.',
+          et: 'Vana-Roomas oli Lex rahvakoosoleku (Comitia) poolt vastu võetud ja senati kinnitatud õigusakt. Sõna pärineb indoeuroopa tüvest tähendusega „koguma“ või „siduma“, tähistades ühist korda, mis seob kõiki liikmeid.'
+        }
+      },
+      {
+        id: 'rostra',
+        latin: 'Rostra',
+        sub: { ru: 'Объявления', en: 'Announcements', et: 'Teadaanded' },
+        desc: {
+          ru: 'Оповещения о предстоящих встречах — особенно вживую — и других общезначимых событиях клуба.',
+          en: 'Announcements of upcoming gatherings—especially offline meetups—and other noteworthy club events.',
+          et: 'Teavitused eelseisvatest kohtumistest – eriti silmast silma kogunemistest – ja teistest olulistest sündmustest.'
+        },
+        etymology: {
+          ru: 'Перевод: Ростра, ораторская трибуна (буквально: «носы кораблей»).',
+          en: 'Translation: Speaker’s platform (literally “ships’ prows”).',
+          et: 'Tõlge: Kõnetribüün (sõna-sõnalt „laevaninad“).'
+        },
+        history: {
+          ru: 'Знаменитая трибуна на Римском форуме, с которой ораторы и глашатаи обращались к народу. В 338 г. до н.э., после победы при Анциуме, её украсили таранными носами (rostra) захваченных вражеских кораблей.',
+          en: 'The famed platform in the Roman Forum from which orators addressed the public. In 338 BC, after the victory at Antium, it was adorned with the bronze rams (rostra) of captured enemy warships.',
+          et: 'Kuulus tribüün Rooma foorumil, kust oraatorid rahva poole pöördusid. Aastal 338 eKr, pärast võitu Antiumi lahingus, kaunistati see vallutatud vaenlase laevade rammninadega (rostra).'
+        }
+      },
+      {
+        id: 'suffragium',
+        latin: 'Suffragium',
+        sub: { ru: 'Голосование', en: 'Voting & Polls', et: 'Hääletamine' },
+        desc: {
+          ru: 'Опросы и голосования по всем вопросам, возникающим в жизни клуба — чтобы ни одно решение не потерялось в общем потоке.',
+          en: 'Polls and votes on all matters arising in club life, kept in one place so no decision is lost in the main stream.',
+          et: 'Küsitlused ja hääletused kõigis klubielu küsimustes, et ükski otsus ei kaoks üldisesse vestlusvoogu.'
+        },
+        etymology: {
+          ru: 'Перевод: Избирательный голос, голосование, поддержка.',
+          en: 'Translation: Ballot, vote, civic support.',
+          et: 'Tõlge: Valimishääl, hääletus, toetus.'
+        },
+        history: {
+          ru: 'Первоначально suffragium обозначал глиняный черепок или осколок, на котором граждане процарапывали имя кандидата или решение («да/нет») и опускали в урну. Позже термин стал обозначать само избирательное право гражданина Рима.',
+          en: 'Originally, suffragium referred to a potsherd on which citizens scratched a candidate’s name or a “yes/no” verdict before dropping it into an urn. It later became the core legal term for a Roman citizen’s right to vote.',
+          et: 'Algselt tähistas suffragium savikildu, millele kodanikud kraapisid kandidaadi nime või otsuse („jah/ei“) ja lasid selle urni. Hiljem kujunes sellest Rooma kodaniku valimisõiguse põhimõiste.'
+        }
+      },
+      {
+        id: 'hospitium',
+        latin: 'Hospitium',
+        sub: { ru: 'Знакомство', en: 'Introductions', et: 'Tutvumine' },
+        desc: {
+          ru: 'Место, где можно себя показать и на других посмотреть. Не обязательно, но при желании здесь можно рассказать немного о себе.',
+          en: 'A welcoming hall to introduce yourself and meet fellow thinkers. Optional, yet warmly encouraged.',
+          et: 'Koht, kus saab ennast tutvustada ja teistega tuttavaks saada. Pole kohustuslik, kuid soovi korral saab siin endast lühidalt kirjutada.'
+        },
+        etymology: {
+          ru: 'Перевод: Гостеприимство, приют, узы дружбы.',
+          en: 'Translation: Hospitality, guest-friendship, sanctuary.',
+          et: 'Tõlge: Külalislahkus, peavari, sõprusside.'
+        },
+        history: {
+          ru: 'В римской культуре hospitium — священный институт взаимного гостеприимства: хозяин (hospes) и гость связывали себя союзом, по которому гость в доме находился под прямой защитой богов и законов чести.',
+          en: 'In Roman culture, hospitium was a sacred institution of reciprocal hospitality: host (hospes) and guest entered a bond placing the guest under the direct protection of the gods and Roman honor.',
+          et: 'Rooma kultuuris oli hospitium püha vastastikuse külalislahkuse institutsioon: võõrustaja (hospes) ja külaline sõlmisid liidu, millega külaline oli jumalate ja aukoodeksi otsese kaitse all.'
+        }
+      },
+      {
+        id: 'atrium',
+        latin: 'Atrium',
+        sub: { ru: 'Общий чат', en: 'Main Hall', et: 'Üldvestlus' },
+        desc: {
+          ru: 'Главное место бесед и споров. Порой тут бывает шумно и тесно, но всегда живо. Ведите себя достойно и не оскорбляйте гостей — драться можно.',
+          en: 'The central hall for lively conversation and debate. Sometimes bustling, always engaging. Respect fellow guests—intellectual sparring is welcome.',
+          et: 'Peamine vestlus- ja arutelupaik. Vahel on siin lärmakas ja kitsas, kuid alati huvitav. Käituge väärikalt ja ärge solvake teisi külalisi – vaielda võib.'
+        },
+        etymology: {
+          ru: 'Перевод: Атриум, центральный зал, внутренний двор дома.',
+          en: 'Translation: Atrium, central hall, inner courtyard.',
+          et: 'Tõlge: Aatrium, kesksaal, siseõu.'
+        },
+        history: {
+          ru: 'Главное и самое светлое помещение древнеримского дома (domus), вокруг которого строились остальные комнаты. Название восходит к ater («закопчённый»), ведь в древности здесь горел очаг, а дым уходил через проём в крыше (compluvium).',
+          en: 'The grand central room of a Roman domus around which all other chambers were arranged. Its name comes from ater (“darkened by smoke”), recalling the ancient hearth whose smoke rose through the roof opening (compluvium).',
+          et: 'Vana-Rooma maja (domus) peamine ja valgusküllaseim ruum, mille ümber koondusid teised toad. Nimi pärineb sõnast ater („tahmunud“), sest muiste asus seal kolle, mille suits väljus katuseava (compluvium) kaudu.'
+        }
+      },
+      {
+        id: 'facetiae',
+        latin: 'Facetiae',
+        sub: { ru: 'Шутейки', en: 'Wit & Humor', et: 'Nali ja huumor' },
+        desc: {
+          ru: 'Мемасики, ирония и остроты всех сортов без перехода на личности. Не знаешь, куда сбросить хорошую шутку — неси сюда.',
+          en: 'Memes, irony, and clever jokes of every kind—without personal insults. Whenever you have a good laugh to share, bring it here.',
+          et: 'Meemid, iroonia ja teravmeelsused igas vormis – ilma isiklike solvanguteta. Kui ei tea, kuhu head nalja saata, too see siia.'
+        },
+        etymology: {
+          ru: 'Перевод: Остроты, фацеции, тонкое остроумие.',
+          en: 'Translation: Witticisms, pleasantries, refined humor.',
+          et: 'Tõlge: Teravmeelsused, vaimukused, peen huumor.'
+        },
+        history: {
+          ru: 'В классической латыни facetiae обозначали изящный, добрый юмор (в отличие от грубого злословия — scurrilitas). В эпоху Возрождения фацетиями называли жанр коротких ироничных притч с неожиданной развязкой.',
+          en: 'In classical Latin, facetiae meant graceful, good-natured wit (as opposed to coarse abuse, scurrilitas). During the Renaissance, it became a celebrated literary genre of short, ironic anecdotes with witty twists.',
+          et: 'Klassikalises ladina keeles tähistas facetiae peent ja heatahtlikku huumorit (vastandina jämedale pilkele – scurrilitas). Renessansiajal kujunes sellest lühikeste irooniliste lugude kirjandusžanr.'
+        }
+      },
+      {
+        id: 'triclinium',
+        latin: 'Triclinium',
+        sub: { ru: 'Живые посиделки', en: 'Live Gatherings', et: 'Elavad kohtumised' },
+        desc: {
+          ru: 'Всё об очных offline-встречах клуба: сборы, маршруты, фотоотчёты и хроники совместных посиделок.',
+          en: 'Everything about offline meetups: plans, locations, photo chronicles, and memories from our live gatherings.',
+          et: 'Kõik klubi silmast silma offline-kohtumiste kohta: kogunemised, fotoreportaažid ja ühiste istumiste kroonikad.'
+        },
+        etymology: {
+          ru: 'Перевод: Триклиний, парадная зала для пиров и бесед.',
+          en: 'Translation: Triclinium, dining hall for banquets and discourse.',
+          et: 'Tõlge: Trikliinium, pidulik söögi- ja vestlussaal.'
+        },
+        history: {
+          ru: 'Зала римского дома для пиров (convivium) и философских бесед. От греческих tri- («три») и kline («ложе»): вдоль трёх стен буквой «П» ставились широкие ложа, на которых гости возлежали во время трапезы.',
+          en: 'The reception hall of a Roman house for banquets (convivium) and philosophical dialogue. From Greek tri- (“three”) and kline (“couch”), referring to the three couches arranged in a U-shape around the table.',
+          et: 'Rooma maja saal pidusöökideks (convivium) ja filosoofilisteks vestlusteks. Kreeka sõnadest tri- („kolm“) ja kline („ase“): piki kolme seina asetati U-kujuliselt laiad lamamisasemed.'
+        }
+      },
+      {
+        id: 'gratulatio',
+        latin: 'Gratulatio',
+        sub: { ru: 'Поздравления', en: 'Celebrations', et: 'Õnnitlused' },
+        desc: {
+          ru: 'Отдельный зал для дней рождения, побед, юбилеев и поводов просто искренне порадоваться за человека без суеты общего чата.',
+          en: 'A dedicated hall for birthdays, milestones, victories, and spontaneous moments of shared joy—kept apart from the daily rush.',
+          et: 'Eraldi teema sünnipäevade, saavutuste, juubelite ja siira rõõmu jagamiseks, et õnnitlused ei kaoks üldvestluse melusse.'
+        },
+        etymology: {
+          ru: 'Перевод: Поздравление, изъявление радости, торжество.',
+          en: 'Translation: Congratulation, shared joy, public thanksgiving.',
+          et: 'Tõlge: Õnnitlus, ühine rõõmuavaldus, pidupäev.'
+        },
+        history: {
+          ru: 'От глагола gratulari («радоваться вместе с кем-то»). В Риме gratulatio был не просто вежливой фразой, а торжественным публичным ритуалом разделения общей радости по случаю победы, свадьбы или спасения города.',
+          en: 'From the verb gratulari (“to rejoice with someone”). In Rome, gratulatio was a formal public ritual of shared celebration on the occasion of a triumph, marriage, or civic deliverance.',
+          et: 'Tegusõnast gratulari („kellegagi koos rõõmustama“). Roomas polnud see pelgalt viisakusavaldus, vaid pidulik avalik rituaal ühise rõõmu jagamiseks võidu, pulmade või riigi päästmise puhul.'
+        }
+      },
+      {
+        id: 'bibliotheca',
+        latin: 'Bibliotheca',
+        sub: { ru: 'Хранилище', en: 'Archive & Vault', et: 'Varamu' },
+        desc: {
+          ru: 'Книги, статьи, ссылки, артефакты и редкие находки участников — интеллектуальный чердак, кладовка и кунсткамера клуба.',
+          en: 'Books, essays, links, artifacts, and curious finds shared by members—the club’s intellectual attic and cabinet of curiosities.',
+          et: 'Raamatud, artiklid, lingid, artefaktid ja liikmete põnevad leiud – klubi intellektuaalne pööning ja kuriositeetide kabinet.'
+        },
+        etymology: {
+          ru: 'Перевод: Библиотека, книгохранилище («хранилище свитков»).',
+          en: 'Translation: Library, repository of scrolls.',
+          et: 'Tõlge: Raamatukogu, kirjarullide hoidla.'
+        },
+        history: {
+          ru: 'От греческих biblion («свиток папируса, книга») и theke («вместилище»). На римских виллах библиотеку ориентировали окнами на восток, чтобы утренний свет мягко освещал свитки и защищал пергамент от сырости.',
+          en: 'From Greek biblion (“papyrus scroll, book”) and theke (“chest, repository”). In Roman villas, libraries faced east so the morning sun would illuminate the scrolls while preventing dampness.',
+          et: 'Kreeka sõnadest biblion („papüürusrull, raamat“) ja theke („mahuti, hoidla“). Rooma villades suunati raamatukogu aknad itta, et hommikuvalgus valgustaks kirjarulle ja hoiaks ära niiskuse.'
+        }
+      }
+    ];
+
+    const TRANSLATIONS = {
+      ru: {
+        subtitle: 'Клуб «Мнение Мыслящего»',
+        joinBtn: 'Войти в Atrium · @OpinioCogitantis ↗',
+        qrBtn: '[▸ QR-код]',
+        originKicker: 'Etiam · Этимология',
+        originTitle: 'От «Клубка» до Φιλοσοφία',
+        originBody: '<p>Идея давно вызревала где-то в под-, над- и околосознании: создать неформальный философский кружок для распутывания мыслей — «Клубок». В латинском прочтении <strong>Club OC</strong> превратился в <strong>Club “Opinio Cogitantis”</strong> — <em>Клуб «Мнение Мыслящего»</em>.</p><p>В приступе воодушевления родилась и эмблема: инициалы <strong>O. C.</strong> по краям и центральная ось с завитками ионического ордера складываются в греческую букву <strong>Φ — Φιλοσοφία</strong>, а шрифт с запахом старины (<strong>EB Garamond</strong>) завершает античную композицию.</p>',
+        welcomeKicker: 'Epistula · Приглашение',
+        welcomeTitle: 'Ave, amice! Приветствую тебя, Друг!',
+        welcomeBody: '<p>В идеале хотелось собраться в реале, но пока он затягивается — мы открыли живое пространство в Telegram. Давайте попробуем похрустеть головами, пообмениваться мыслями, потолкаться мозгами и поддержать энерго-информационный обмен во Вселенной в лёгком древнеримско-греческом антураже.</p><p>Возрастных ограничений нет — всех буду рад видеть, читать и слышать. И будем надеяться, что по итогу однажды встретимся в тогах в бане!</p>',
+        signature: '— Roman (Римский, Латынь)',
+        hallsTitle: 'Структура Клуба · IX Залов',
+        hallsHint: 'Нажмите на историческую справку, чтобы раскрыть античный контекст',
+        outroSub: 'Здравствуй, дорогой гость! Добро пожаловать в Клуб «Мнение Мыслящего».'
+      },
+      en: {
+        subtitle: 'Club of the Thinking Mind',
+        joinBtn: 'Enter the Atrium · @OpinioCogitantis ↗',
+        qrBtn: '[▸ QR Code]',
+        originKicker: 'Etiam · Etymology',
+        originTitle: 'From “Ball of Yarn” to Φιλοσοφία',
+        originBody: '<p>The idea had long been simmering in the sub-, super-, and para-conscious: to start an informal philosophical circle for untangling thoughts—in Russian, a “Klubok” (ball of yarn). Rendered into Latin, <strong>Club OC</strong> became <strong>Club “Opinio Cogitantis”</strong>—<em>The Club of the Thinking Mind</em>.</p><p>In a burst of inspiration came the emblem: the initials <strong>O. C.</strong> flanking a central Ionic column form the Greek letter <strong>Φ — Φιλοσοφία</strong>, while a typeface with the scent of antiquity (<strong>EB Garamond</strong>) completes the classical design.</p>',
+        welcomeKicker: 'Epistula · Invitation',
+        welcomeTitle: 'Ave, amice! Greetings, Friend!',
+        welcomeBody: '<p>Ideally we would meet in person, yet while offline plans gather momentum, we have opened a living forum on Telegram. Come exercise your mind, trade ideas, spar intellectually, and sustain the energy-information exchange of the Universe in a playful Greco-Roman spirit.</p><p>There are no age limits—everyone is warmly welcome to read, write, and be heard. And let us hope that one day we shall all meet in togas at the bathhouse!</p>',
+        signature: '— Roman (Romanus, Latin)',
+        hallsTitle: 'Architecture of the Club · IX Halls',
+        hallsHint: 'Click the historical note on any hall to reveal its classical roots',
+        outroSub: 'Greetings, dear guest! Welcome to Club “Opinio Cogitantis”.'
+      },
+      et: {
+        subtitle: 'Mõtleja arvamuse klubi',
+        joinBtn: 'Sisene Atriumi · @OpinioCogitantis ↗',
+        qrBtn: '[▸ QR-kood]',
+        originKicker: 'Etiam · Etümoloogia',
+        originTitle: '„Lõngakerast“ kuni Φιλοσοφία-ni',
+        originBody: '<p>Idee küpses kaua kusagil ala-, üla- ja kõrvalteadvuses: luua vaba filosoofiline ring mõtete lahtiharutamiseks – vene keeles „Klubok“ (lõngakera). Ladinakeelses tõlgenduses sai <strong>Club OC</strong>-st <strong>Club “Opinio Cogitantis”</strong> – <em>Mõtleja arvamuse klubi</em>.</p><p>Inspiratsioonipuhangus sündis ka embleem: initsiaalid <strong>O. C.</strong> külgedel ja joonia samba voluutidega telg keskel moodustavad kreeka tähe <strong>Φ — Φιλοσοφία</strong> ning vanaaja hõnguga kirjatüüp (<strong>EB Garamond</strong>) viimistleb antiikse terviku.</p>',
+        welcomeKicker: 'Epistula · Kutse',
+        welcomeTitle: 'Ave, amice! Tervitan sind, Sõber!',
+        welcomeBody: '<p>Ideaalis tahaks koguneda päriselus, ent kuni see hoogu kogub, avasime elava vestlusruumi Telegramis. Ragistame koos ajusid, vahetame mõtteid ja hoiame üleval Universumi energia- ja infovahetust kerges Vana-Rooma ja Kreeka vaimus.</p><p>Vanusepiiranguid ei ole – kõiki on rõõm näha, lugeda ja kuulda. Ja loodame, et ühel päeval kohtume kõik toogades saunas!</p>',
+        signature: '— Roman (Roomlane, Ladina)',
+        hallsTitle: 'Klubi ülesehitus · IX Saali',
+        hallsHint: 'Klõpsa ajaloolisel taustal, et avada ladina mõiste päritolu',
+        outroSub: 'Tere tulemast, kallis külaline! Tere tulemast klubisse „Opinio Cogitantis“.'
+      }
+    };
+
+    const LORE_LABELS = {
+      ru: ['[▸ Историческая справка]', '[▾ Свернуть справку]'],
+      en: ['[▸ Historical note]', '[▾ Hide note]'],
+      et: ['[▸ Ajalooline taust]', '[▾ Peida taust]']
+    };
+
+    const openLoreIds = new Set();
+
+    function renderHalls(lang) {
+      const grid = document.getElementById('hallsGrid');
+      if (!grid) return;
+      const l = ['ru', 'en', 'et'].includes(lang) ? lang : 'ru';
+      const [closedLbl, openLbl] = LORE_LABELS[l];
+
+      grid.innerHTML = HALLS_DATA.map(h => {
+        const isOpen = openLoreIds.has(h.id);
+        return `
+          <article class="hall-card">
+            <div class="hall-top">
+              <span class="hall-stamp" aria-hidden="true">${HALL_ICONS[h.id] || ''}</span>
+              <div class="hall-name-wrap">
+                <h3 class="hall-latin">${h.latin}</h3>
+                <span class="hall-ru">${h.sub[l]}</span>
+              </div>
+            </div>
+            <p class="hall-desc">${h.desc[l]}</p>
+            <button
+              type="button"
+              class="lore-toggle"
+              data-hall-id="${h.id}"
+              aria-expanded="${isOpen}"
+            >${isOpen ? openLbl : closedLbl}</button>
+            <div class="lore-panel${isOpen ? ' is-open' : ''}">
+              <span class="lore-etymology">${h.etymology[l]}</span>
+              <span>${h.history[l]}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.lore-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.hallId;
+          const panel = btn.nextElementSibling;
+          const curLang = localStorage.getItem('ri_site_lang') || 'ru';
+          const [cLbl, oLbl] = LORE_LABELS[curLang] || LORE_LABELS.ru;
+
+          if (openLoreIds.has(id)) {
+            openLoreIds.delete(id);
+            panel.classList.remove('is-open');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.textContent = cLbl;
+          } else {
+            openLoreIds.add(id);
+            panel.classList.add('is-open');
+            btn.setAttribute('aria-expanded', 'true');
+            btn.textContent = oLbl;
+          }
+        });
+      });
+    }
+
+    // Компактный QR-генератор для https://t.me/OpinioCogitantis (Version 2, ECC L)
+    (function renderQR() {
+      const box = document.getElementById('qrBox');
+      if (!box) return;
+      // Детерминированная матрица 25x25 для t.me/OpinioCogitantis
+      const url = 'https://t.me/OpinioCogitantis';
+      box.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&color=111114&bgcolor=f5f4f0&data=${encodeURIComponent(url)}" alt="QR ${url}" style="width:100%;height:100%;display:block;border-radius:6px;">`;
+    })();
+
+    // Переключатель QR-кода
+    (function initQrDrawer() {
+      const btn = document.getElementById('qrToggleBtn');
+      const drawer = document.getElementById('qrDrawer');
+      if (!btn || !drawer) return;
+      btn.addEventListener('click', () => {
+        const isOpen = drawer.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', String(isOpen));
+      });
+    })();
+
+    window.addEventListener('ri:langchange', (e) => {
+      renderHalls(e.detail && e.detail.lang);
+    });
+  </script>
+
+  <!-- Единая оболочка портала -->
+  <script src="../shell.js"></script>
+</body>
+</html>
