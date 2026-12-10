@@ -581,9 +581,38 @@
 
     .event-desc {
       font-size: 14px;
-      line-height: 1.6;
+      line-height: 1.62;
       color: var(--text-muted);
       word-break: break-word;
+    }
+
+    .event-desc b,
+    .event-desc strong {
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .event-desc i,
+    .event-desc em {
+      font-style: italic;
+    }
+
+    .event-desc p {
+      margin: 0 0 8px 0;
+    }
+
+    .event-desc p:last-child {
+      margin-bottom: 0;
+    }
+
+    .event-desc ul,
+    .event-desc ol {
+      margin: 6px 0 8px 20px;
+      padding: 0;
+    }
+
+    .event-desc li {
+      margin-bottom: 4px;
     }
 
     .event-desc a {
@@ -737,7 +766,7 @@
 
         <!-- COLLAPSIBLE SUBSCRIBE DRAWER -->
         <section class="sub-drawer" id="subDrawer" aria-label="Subscribe options">
-        <div class="sub-drawer-row">
+          <div class="sub-drawer-row">
             <a href="webcal://calendar.google.com/calendar/ical/d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc%40group.calendar.google.com/public/basic.ics" class="sub-chip">
               Apple Calendar (iOS / macOS)
             </a>
@@ -899,7 +928,7 @@
       });
 
       function toTallinnDateKey(dateObj) {
-        return tallinnDateFmt.format(dateObj); // YYYY-MM-DD
+        return tallinnDateFmt.format(dateObj);
       }
 
       function addDaysToKey(dateKey, deltaDays) {
@@ -942,7 +971,7 @@
       let selectedDateKey = todayKey;
       let searchQuery = '';
       let rawEvents = [];
-      let eventsByDateMap = new Map(); // dateKey -> array of event occurrences
+      let eventsByDateMap = new Map();
       let isProgrammaticScroll = false;
       let scrollUnlockTimer = null;
 
@@ -1019,9 +1048,8 @@
           let timeLabel = '';
 
           if (isAllDay) {
-            startKey = ev.start.date; // YYYY-MM-DD
+            startKey = ev.start.date;
             const rawEnd = (ev.end && ev.end.date) ? ev.end.date : addDaysToKey(startKey, 1);
-            // В Google Calendar end.date для all-day событий исключительный (следующий день)
             endKeyInclusive = addDaysToKey(rawEnd, -1);
             if (endKeyInclusive < startKey) endKeyInclusive = startKey;
             timeLabel = t('all_day');
@@ -1032,7 +1060,6 @@
 
             if (ev.end && ev.end.dateTime) {
               const endDt = new Date(ev.end.dateTime);
-              // Если заканчивается ровно в 00:00 следующего дня, считаем предыдущий день последним
               const adjustedEnd = new Date(endDt.getTime() - 1000);
               endKeyInclusive = toTallinnDateKey(adjustedEnd);
               if (endKeyInclusive < startKey) endKeyInclusive = startKey;
@@ -1048,7 +1075,6 @@
             return;
           }
 
-          // Ограничиваем снизу 2026-01-01, если событие началось в конце 2025 и перешло на 2026
           let cursorKey = startKey < '2026-01-01' ? '2026-01-01' : startKey;
           let guard = 0;
 
@@ -1069,7 +1095,6 @@
           }
         });
 
-        // Сортировка внутри каждого дня: весь день сверху, далее по времени начала
         map.forEach(list => {
           list.sort((a, b) => {
             if (a.isAllDay !== b.isAllDay) return a.isAllDay ? -1 : 1;
@@ -1093,7 +1118,6 @@
         calMonthLabel.textContent = `${months[viewMonth]} ${viewYear}`;
 
         const firstDayOfMonth = new Date(Date.UTC(viewYear, viewMonth, 1));
-        // Понедельник = 0 ... Воскресенье = 6
         const startWeekday = (firstDayOfMonth.getUTCDay() + 6) % 7;
         const daysInMonth = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
         const prevMonthDays = new Date(Date.UTC(viewYear, viewMonth, 0)).getUTCDate();
@@ -1165,29 +1189,77 @@
       }
 
       // =========================================================
-      // FORMAT DESCRIPTION WITH CLICKABLE LINKS
+      // FORMAT DESCRIPTION (PRESERVE LINE BREAKS + HTML TAGS)
       // =========================================================
       function formatDescriptionHtml(rawDesc) {
         if (!rawDesc) return '';
-        // Если Google уже вернул HTML-теги (<a href...>, <br>, <p>) — санитизируем безопасно
+
         const temp = document.createElement('div');
         temp.innerHTML = rawDesc;
 
         // Удаляем потенциально опасные теги
         temp.querySelectorAll('script, style, iframe, object, embed').forEach(el => el.remove());
+
+        // Всем ссылкам добавляем безопасное открытие в новой вкладке
         temp.querySelectorAll('a').forEach(a => {
           a.setAttribute('target', '_blank');
           a.setAttribute('rel', 'noopener noreferrer');
         });
 
-        let html = temp.innerHTML;
-        // Если в тексте были голые URL вне тегов <a>, превращаем их в ссылки
-        if (!/<a\b/i.test(html)) {
-          html = html
-            .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
-            .replace(/\n/g, '<br>');
+        // Преобразуем текстовые переносы строк (\n) внутри текстовых узлов в <br>,
+        // даже если в описании уже есть HTML-теги (<a href...>, <b>, <i>)
+        const walker = document.createTreeWalker(temp, NodeFilter.SHOW_TEXT, null);
+        const textNodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+          if (node.nodeValue && /[\r\n]/.test(node.nodeValue)) {
+            textNodes.push(node);
+          }
         }
-        return html;
+
+        textNodes.forEach(txtNode => {
+          const normalized = txtNode.nodeValue.replace(/\r\n?/g, '\n');
+          const parts = normalized.split('\n');
+          const frag = document.createDocumentFragment();
+
+          parts.forEach((part, idx) => {
+            if (part) {
+              // Если внутри текста встречаются голые URL (вне тега <a>), делаем их кликабельными
+              if (txtNode.parentNode && txtNode.parentNode.nodeName !== 'A' && /https?:\/\//i.test(part)) {
+                const urlSplit = part.split(/(https?:\/\/[^\s<]+)/g);
+                urlSplit.forEach(chunk => {
+                  if (/^https?:\/\//i.test(chunk)) {
+                    const link = document.createElement('a');
+                    link.href = chunk;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = chunk;
+                    frag.appendChild(link);
+                  } else if (chunk) {
+                    frag.appendChild(document.createTextNode(chunk));
+                  }
+                });
+              } else {
+                frag.appendChild(document.createTextNode(part));
+              }
+            }
+            if (idx < parts.length - 1) {
+              frag.appendChild(document.createElement('br'));
+            }
+          });
+
+          txtNode.parentNode.replaceChild(frag, txtNode);
+        });
+
+        // Для однострочного текста без переносов строк, но с голым URL
+        if (!temp.querySelector('a') && /https?:\/\//i.test(temp.textContent)) {
+          temp.innerHTML = temp.innerHTML.replace(
+            /(https?:\/\/[^\s<]+)/g,
+            '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>'
+          );
+        }
+
+        return temp.innerHTML;
       }
 
       // =========================================================
@@ -1196,8 +1268,6 @@
       function renderSchedule() {
         const sortedKeys = Array.from(eventsByDateMap.keys()).sort();
 
-        // Обязательно включаем todayKey в ленту (даже если сегодня 0 событий),
-        // чтобы пользователь всегда мог мгновенно вернуться на «Сегодня»
         if (!searchQuery && !sortedKeys.includes(todayKey)) {
           sortedKeys.push(todayKey);
           sortedKeys.sort();
@@ -1381,7 +1451,6 @@
         const groups = Array.from(scheduleFeed.querySelectorAll('.day-group'));
         if (!groups.length) return;
 
-        // Ищем точный день или ближайший следующий день в расписании
         let targetEl = groups.find(el => el.dataset.dateKey === dateKey);
         if (!targetEl) {
           targetEl = groups.find(el => el.dataset.dateKey >= dateKey) || groups[groups.length - 1];
@@ -1399,7 +1468,7 @@
 
           scrollUnlockTimer = setTimeout(() => {
             isProgrammaticScroll = false;
-          }, instant ? 120 : 650);
+          }, instant ? 140 : 750);
         }
       }
 
@@ -1408,9 +1477,9 @@
         scrollToDateInSchedule(dateKey, false);
       }
 
-      // Отслеживание прокрутки расписания -> переключение активной рамки в календаре
+      // Отслеживание прокрутки расписания (на .film-scroll-viewport оболочки + window)
       let scrollTicking = false;
-      window.addEventListener('scroll', () => {
+      function handleScheduleScroll() {
         if (isProgrammaticScroll || scrollTicking) return;
         scrollTicking = true;
 
@@ -1420,7 +1489,7 @@
           if (!groups.length) return;
 
           const calBottom = calStickyShell ? calStickyShell.getBoundingClientRect().bottom : 260;
-          const threshold = calBottom + 28;
+          const threshold = calBottom + 36;
 
           let currentKey = groups[0].dataset.dateKey;
           for (let i = 0; i < groups.length; i++) {
@@ -1436,7 +1505,15 @@
             setActiveDate(currentKey, true);
           }
         });
-      }, { passive: true });
+      }
+
+      function bindScrollSync() {
+        const scrollViewport = document.querySelector('.film-scroll-viewport');
+        if (scrollViewport) {
+          scrollViewport.addEventListener('scroll', handleScheduleScroll, { passive: true });
+        }
+        window.addEventListener('scroll', handleScheduleScroll, { passive: true });
+      }
 
       // =========================================================
       // CONTROLS & LANGUAGE SWITCHING
@@ -1483,9 +1560,11 @@
       });
 
       todayBtn.addEventListener('click', () => {
+        selectedDateKey = todayKey;
         viewYear = todayParts.year;
         viewMonth = todayParts.month;
-        setActiveDate(todayKey, true);
+        renderCalendar();
+        setActiveDate(todayKey, false);
         scrollToDateInSchedule(todayKey, false);
       });
 
@@ -1529,6 +1608,7 @@
       });
 
       // Init
+      bindScrollSync();
       applyStaticTranslations();
       renderWeekdays();
       renderCalendar();
