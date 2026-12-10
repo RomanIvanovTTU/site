@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Update Photography Index — romanivanov.ee</title>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --surface: #141419;
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f3f5;
+      --muted: rgba(243, 243, 245, 0.65);
+      --accent: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+    }
+
+    p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    code {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 2px 6px;
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    button {
+      padding: 12px 22px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #0b0b0e;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    button.secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .log-box {
+      background: #08080a;
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      min-height: 120px;
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .stats strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div>
+      <div class="eyebrow">romanivanov.ee / photography</div>
+      <h1>Генератор индекса фотографий</h1>
+    </div>
+
+    <p>
+      Скрипт сканирует папку Google Диска и формирует компактный файл
+      <code>photography_files_index.json</code>, который нужно положить на GitHub в папку
+      <code>/photography/</code> рядом с <code>index.html</code>.
+    </p>
+
+    <div class="actions">
+      <button type="button" id="startBtn">1. Собрать индекс с Google Диска</button>
+      <button type="button" id="saveBtn" class="secondary" disabled>2. Сохранить photography_files_index.json</button>
+    </div>
+
+    <div class="log-box" id="logBox">Готово к запуску. Нажмите «1. Собрать индекс с Google Диска».</div>
+
+    <div class="stats">
+      <span>Найдено кадров: <strong id="countVal">0</strong></span>
+      <span>Размер индекса: <strong id="sizeVal">—</strong></span>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const DRIVE_API_KEY = 'AIzaSyCigpbDIAB_sw-5fQfds5hXgzNpIKG4aXI';
+      const FOLDER_ID = '191kdu-TpaFLSMT-5c5-OsyngABoOlnFD';
+      const OUTPUT_FILENAME = 'photography_files_index.json';
+
+      const startBtn = document.getElementById('startBtn');
+      const saveBtn = document.getElementById('saveBtn');
+      const logBox = document.getElementById('logBox');
+      const countVal = document.getElementById('countVal');
+      const sizeVal = document.getElementById('sizeVal');
+
+      let generatedJsonString = '';
+
+      function log(msg) {
+        logBox.textContent += '\n' + msg;
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+
+      function parsePhotoTimestamp(rawTime, createdTime) {
+        if (typeof rawTime === 'string' && rawTime.length >= 10) {
+          const normalized = rawTime.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3').replace(' ', 'T');
+          const parsed = Date.parse(normalized);
+          if (!Number.isNaN(parsed)) return parsed;
+        }
+        if (createdTime) {
+          const parsedCreated = Date.parse(createdTime);
+          if (!Number.isNaN(parsedCreated)) return parsedCreated;
+        }
+        return 0;
+      }
+
+      async function saveJsonFile(jsonContent) {
+        // Современный диалог «Куда сохранить файл?» (Chrome / Edge / Opera)
+        if (window.showSaveFilePicker) {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: OUTPUT_FILENAME,
+              types: [{
+                description: 'JSON Index File',
+                accept: { 'application/json': ['.json'] }
+              }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(jsonContent);
+            await writable.close();
+            log('Файл успешно сохранён в выбранную папку.');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') {
+              log('Сохранение отменено пользователем. Нажмите «2. Сохранить», чтобы выбрать папку снова.');
+              return;
+            }
+          }
+        }
+
+        // Запасной вариант для браузеров без showSaveFilePicker (Firefox / Safari)
+        const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = OUTPUT_FILENAME;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        log('Файл передан в загрузки браузера: ' + OUTPUT_FILENAME);
+      }
+
+      async function buildIndex() {
+        startBtn.disabled = true;
+        saveBtn.disabled = true;
+        generatedJsonString = '';
+        countVal.textContent = '0';
+        sizeVal.textContent = '—';
+        logBox.textContent = 'Подключение к Google Drive API...';
+
+        const query = encodeURIComponent(`'${FOLDER_ID}' in parents and mimeType contains 'image/' and trashed = false`);
+        const fields = encodeURIComponent('nextPageToken,files(id,name,description,createdTime,imageMediaMetadata(width,height,time))');
+
+        const compactItems = [];
+        let pageToken = '';
+        let pageNum = 0;
+
+        try {
+          do {
+            pageNum++;
+            const tokenParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+            const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=${fields}&pageSize=1000${tokenParam}&key=${DRIVE_API_KEY}`;
+
+            const res = await fetch(url, { cache: 'no-store' });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
+            if (Array.isArray(data.files) && data.files.length) {
+              for (let i = 0; i < data.files.length; i++) {
+                const f = data.files[i];
+                const meta = f.imageMediaMetadata || {};
+                const w = Number(meta.width);
+                const h = Number(meta.height);
+                const ratio = (w > 0 && h > 0) ? Number((w / h).toFixed(4)) : 1.5;
+                const ts = parsePhotoTimestamp(meta.time, f.createdTime);
+                const desc = (f.description && f.description.trim()) ? f.description.trim() : '';
+                const fallbackName = desc ? '' : (f.name || '');
+
+                // Компактный кортеж: [id, ratio, ts, description, name]
+                compactItems.push([f.id, ratio, ts, desc, fallbackName]);
+              }
+            }
+
+            countVal.textContent = compactItems.length.toLocaleString('ru-RU');
+            log(`Страница ${pageNum}: загружено всего ${compactItems.length.toLocaleString('ru-RU')} кадров...`);
+            pageToken = data.nextPageToken || '';
+          } while (pageToken);
+
+          const payload = {
+            generatedAt: new Date().toISOString(),
+            count: compactItems.length,
+            items: compactItems
+          };
+
+          generatedJsonString = JSON.stringify(payload);
+          const kb = (new Blob([generatedJsonString]).size / 1024).toFixed(1);
+          sizeVal.textContent = `${kb} КБ`;
+
+          log(`Готово! Индекс собран (${compactItems.length.toLocaleString('ru-RU')} кадров, ${kb} КБ).`);
+          saveBtn.disabled = false;
+
+          // Сразу открываем окно сохранения файла
+          await saveJsonFile(generatedJsonString);
+        } catch (err) {
+          console.error(err);
+          log('Ошибка при получении списка файлов: ' + (err.message || err));
+        } finally {
+          startBtn.disabled = false;
+        }
+      }
+
+      startBtn.addEventListener('click', buildIndex);
+      saveBtn.addEventListener('click', () => {
+        if (generatedJsonString) saveJsonFile(generatedJsonString);
+      });
+    })();
+  </script>
+</body>
+</html>
