@@ -10,13 +10,14 @@
   <link rel="stylesheet" href="../shell.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="./translation.js"></script>
+  <script src="./emojis.js"></script>
   <style>
     /* =========================================================
        ADD EVENT SECTION — ADAPTIVE THEME TOKENS (NIGHT / DAY)
        ========================================================= */
     :root {
       --add-surface: rgba(14, 14, 18, 0.72);
-      --add-surface-elevated: rgba(24, 24, 30, 0.88);
+      --add-surface-elevated: rgba(24, 24, 30, 0.96);
       --add-input-bg: rgba(8, 8, 11, 0.68);
       --add-border: rgba(255, 255, 255, 0.14);
       --add-border-strong: rgba(255, 255, 255, 0.28);
@@ -33,7 +34,7 @@
 
     html[data-theme="positive"] {
       --add-surface: rgba(255, 255, 255, 0.78);
-      --add-surface-elevated: rgba(248, 249, 251, 0.94);
+      --add-surface-elevated: rgba(255, 255, 255, 0.98);
       --add-input-bg: rgba(255, 255, 255, 0.88);
       --add-border: rgba(15, 18, 24, 0.14);
       --add-border-strong: rgba(15, 18, 24, 0.28);
@@ -182,7 +183,6 @@
 
     input[type="text"],
     input[type="date"],
-    input[type="time"],
     select {
       width: 100%;
       padding: 10px 13px;
@@ -198,19 +198,19 @@
 
     input[type="text"]:focus,
     input[type="date"]:focus,
-    input[type="time"]:focus,
     select:focus {
       border-color: var(--add-google-tint);
       box-shadow: 0 0 0 3px rgba(138, 180, 248, 0.16);
     }
 
-    input:disabled {
+    input:disabled,
+    select:disabled {
       opacity: 0.45;
       cursor: not-allowed;
     }
 
     html:not([data-theme="positive"]) input[type="date"],
-    html:not([data-theme="positive"]) input[type="time"] {
+    html:not([data-theme="positive"]) select {
       color-scheme: dark;
     }
 
@@ -247,7 +247,7 @@
     }
 
     /* =========================================================
-       DYNAMIC SESSIONS CARD (EXACT TG MINI APP 2x2 LAYOUT)
+       DYNAMIC SESSIONS CARD (2x2 LAYOUT + STRICT 24H SELECTS)
        ========================================================= */
     .session-card {
       padding: 14px 16px;
@@ -279,6 +279,26 @@
       font-weight: 500;
       margin-bottom: 6px;
       color: var(--add-text);
+    }
+
+    .time-24-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .time-24-row select {
+      flex: 1;
+      text-align: center;
+      padding: 10px 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-colon {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--add-muted);
+      user-select: none;
     }
 
     .ticket-link-row {
@@ -328,6 +348,59 @@
 
     .add-session-btn:hover {
       background: rgba(138, 180, 248, 0.08);
+    }
+
+    /* =========================================================
+       GOOGLE PLACES NEW AUTOCOMPLETE DROPDOWN
+       ========================================================= */
+    .address-autocomplete-wrap {
+      position: relative;
+    }
+
+    .places-dropdown {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 4px);
+      background: var(--add-surface-elevated);
+      border: 1px solid var(--add-border-strong);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+      z-index: 9999;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .places-dropdown.is-open {
+      display: block;
+    }
+
+    .place-option {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--add-border);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .place-option:last-child {
+      border-bottom: none;
+    }
+
+    .place-option:hover {
+      background: rgba(138, 180, 248, 0.14);
+    }
+
+    .place-option-main {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--add-text);
+    }
+
+    .place-option-sub {
+      font-size: 12.5px;
+      color: var(--add-muted);
+      margin-top: 2px;
     }
 
     .map-status {
@@ -436,7 +509,7 @@
 
     .emoji-grid {
       display: grid;
-      grid-template-columns: repeat(10, 1fr);
+      grid-template-columns: repeat(8, 1fr);
       gap: 4px;
       width: 100%;
     }
@@ -444,9 +517,9 @@
     .emoji-item {
       border: none;
       background: transparent;
-      font-size: 18px;
-      padding: 4px;
-      border-radius: 6px;
+      font-size: 19px;
+      padding: 5px;
+      border-radius: 7px;
       cursor: pointer;
       line-height: 1;
     }
@@ -735,34 +808,6 @@
       border-color: var(--add-google-tint);
     }
 
-    /* Google Places Autocomplete Dark/Light adaptation */
-    .pac-container {
-      background-color: var(--add-surface-elevated);
-      border: 1px solid var(--add-border-strong);
-      border-radius: 10px;
-      margin-top: 4px;
-      font-family: 'Outfit', sans-serif;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      z-index: 9999;
-    }
-
-    .pac-item {
-      border-top: 1px solid var(--add-border);
-      color: var(--add-muted);
-      padding: 7px 12px;
-      cursor: pointer;
-    }
-
-    .pac-item:hover,
-    .pac-item-selected {
-      background-color: rgba(138, 180, 248, 0.14);
-    }
-
-    .pac-item-query {
-      color: var(--add-text);
-      font-weight: 500;
-    }
-
     @media (max-width: 680px) {
       .add-card {
         padding: 20px 16px;
@@ -772,10 +817,6 @@
       .session-grid {
         grid-template-columns: 1fr;
         gap: 10px;
-      }
-
-      .emoji-grid {
-        grid-template-columns: repeat(8, 1fr);
       }
     }
   </style>
@@ -880,7 +921,10 @@
 
         <div class="form-group">
           <label for="address" data-add-i18n="addressLabel"></label>
-          <input type="text" id="address" data-add-placeholder="addressPlaceholder" autocomplete="off">
+          <div class="address-autocomplete-wrap" id="addressWrap">
+            <input type="text" id="address" data-add-placeholder="addressPlaceholder" autocomplete="off">
+            <div class="places-dropdown" id="placesDropdown"></div>
+          </div>
           <div class="map-status" id="mapStatus" data-add-i18n="mapStatusSelected" style="display: none;"></div>
           <div class="hint" data-add-i18n="addressHint"></div>
         </div>
@@ -983,7 +1027,7 @@
           </label>
         </div>
 
-        <!-- Поле имени для веб-версии (перенесено вниз над кнопкой отправки) -->
+        <!-- Поле имени для веб-версии (над кнопкой отправки) -->
         <div class="web-guest-box" id="webIdentityBlock" style="display: none;">
           <label for="webGuestName" class="field-label" data-add-i18n="webGuestLabel"></label>
           <input type="text" id="webGuestName" data-add-placeholder="webGuestPlaceholder" autocomplete="name">
@@ -1022,11 +1066,16 @@
   const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbySqviSBOlMPSlzF8N6Pra9Q1cQeI1TzFoRALCbNMHACICjjnRAVQoDNRJIIfPe8gWE/exec';
   const GOOGLE_MAPS_API_KEY = 'AIzaSyArIrLC_kWYtfscg-_PI-pjsAWe2Uf2RhI';
 
-  const QUICK_EMOJIS = [
-    '🎭', '🎶', '🎵', '🎸', '🎹', '🎤', '💃', '🕺', '🎨', '🖼️',
-    '🎬', '📚', '🕯️', '✨', '🔥', '🥂', '🍷', '☕', '🌿', '🌙',
-    '⚔️', '🛡️', '🏛️', '📍', '🎟️', '💳', '🎁', '🤝', '💡', '📣'
+  const FALLBACK_EMOJIS = [
+    '🔥', '✨', '⭐', '🎉', '🎊', '💥', '❤️', '👏',
+    '🎭', '🎶', '🎤', '🎸', '🎹', '💃', '🎬', '🎨',
+    '🥂', '🍷', '🍸', '☕', '🍽️', '🎂', '🌿', '🕯️',
+    '🎲', '♟️', '🧠', '📚', '🏆', '🧘', '🚶', '👨‍👩‍👧‍👦',
+    '🎟️', '📍', '🕒', '📅', '👉', '✅', '❗', '🔞'
   ];
+  const EMOJI_LIST = (typeof EVENT_EMOJIS !== 'undefined' && Array.isArray(EVENT_EMOJIS))
+    ? EVENT_EMOJIS
+    : FALLBACK_EMOJIS;
 
   // =========================================================
   // СОСТОЯНИЕ И ОПРЕДЕЛЕНИЕ TELEGRAM / WEB
@@ -1043,7 +1092,7 @@
   if (!['ru', 'en', 'et'].includes(currentLang)) currentLang = 'ru';
 
   let formRequestId = generateRequestId();
-  let sessions = [{ startDate: '', endDate: '', startTime: '', endTime: '' }];
+  let sessions = [{ startDate: '', endDate: '', startHour: '', startMin: '', endHour: '', endMin: '' }];
   let ticketLinks = [''];
   let attachedFiles = []; // { name, type, base64, previewUrl }
   let autoGeneratedMapUrl = '';
@@ -1069,6 +1118,7 @@
   const venueNameInput = document.getElementById('venueName');
   const venueUrlInput = document.getElementById('venueUrl');
   const addressInput = document.getElementById('address');
+  const placesDropdown = document.getElementById('placesDropdown');
   const mapStatus = document.getElementById('mapStatus');
   const customMapUrlCheck = document.getElementById('customMapUrlCheck');
   const mapUrlInput = document.getElementById('mapUrl');
@@ -1224,7 +1274,7 @@
   }
 
   // =========================================================
-  // ДАТЫ И СЕАНСЫ (КАК В TELEGRAM MINI APP)
+  // ДАТЫ И СТРОГО 24-ЧАСОВОЕ ВРЕМЯ (00–23 : 00–55)
   // =========================================================
   function getTodayIsoDate() {
     const now = new Date();
@@ -1232,6 +1282,34 @@
     const m = String(now.getMonth() + 1).padStart(2, '0');
     const d = String(now.getDate()).padStart(2, '0');
     return `${y}-${m}-${d}`;
+  }
+
+  function buildHourOptionsHtml(selectedVal) {
+    let html = `<option value="">${escHtml(t('timeHourPlaceholder'))}</option>`;
+    for (let h = 0; h < 24; h++) {
+      const val = String(h).padStart(2, '0');
+      const sel = val === selectedVal ? ' selected' : '';
+      html += `<option value="${val}"${sel}>${val}</option>`;
+    }
+    return html;
+  }
+
+  function buildMinuteOptionsHtml(selectedVal) {
+    let html = `<option value="">${escHtml(t('timeMinutePlaceholder'))}</option>`;
+    for (let m = 0; m < 60; m += 5) {
+      const val = String(m).padStart(2, '0');
+      const sel = val === selectedVal ? ' selected' : '';
+      html += `<option value="${val}"${sel}>${val}</option>`;
+    }
+    return html;
+  }
+
+  function getSessionStartTime(s) {
+    return (s.startHour !== '' && s.startMin !== '') ? `${s.startHour}:${s.startMin}` : '';
+  }
+
+  function getSessionEndTime(s) {
+    return (s.endHour !== '' && s.endMin !== '') ? `${s.endHour}:${s.endMin}` : '';
   }
 
   function renderSessions() {
@@ -1260,11 +1338,27 @@
           </div>
           <div class="session-field">
             <label>${escHtml(t('startTimeLabel'))} <span class="required">*</span></label>
-            <input type="time" value="${escHtml(sess.startTime)}" data-sess-idx="${idx}" data-sess-field="startTime" required>
+            <div class="time-24-row">
+              <select data-sess-idx="${idx}" data-sess-field="startHour" aria-label="Start hour">
+                ${buildHourOptionsHtml(sess.startHour)}
+              </select>
+              <span class="time-colon">:</span>
+              <select data-sess-idx="${idx}" data-sess-field="startMin" aria-label="Start minute">
+                ${buildMinuteOptionsHtml(sess.startMin)}
+              </select>
+            </div>
           </div>
           <div class="session-field">
             <label>${escHtml(t('endTimeLabel'))} <span class="required">*</span></label>
-            <input type="time" value="${escHtml(sess.endTime)}" data-sess-idx="${idx}" data-sess-field="endTime" required>
+            <div class="time-24-row">
+              <select data-sess-idx="${idx}" data-sess-field="endHour" aria-label="End hour">
+                ${buildHourOptionsHtml(sess.endHour)}
+              </select>
+              <span class="time-colon">:</span>
+              <select data-sess-idx="${idx}" data-sess-field="endMin" aria-label="End minute">
+                ${buildMinuteOptionsHtml(sess.endMin)}
+              </select>
+            </div>
           </div>
         </div>
       `;
@@ -1272,25 +1366,41 @@
     });
   }
 
-  sessionsContainer.addEventListener('input', (e) => {
+  function handleSessionFieldChange(e) {
     const idx = e.target.getAttribute('data-sess-idx');
     const field = e.target.getAttribute('data-sess-field');
-    if (idx !== null && field) {
-      const i = Number(idx);
-      sessions[i][field] = e.target.value;
-      if (field === 'startDate') {
-        const endDateInput = sessionsContainer.querySelector(`input[data-sess-idx="${i}"][data-sess-field="endDate"]`);
-        if (endDateInput) {
-          endDateInput.min = e.target.value || getTodayIsoDate();
-          if (sessions[i].endDate && sessions[i].endDate < e.target.value) {
-            sessions[i].endDate = e.target.value;
-            endDateInput.value = e.target.value;
-          }
+    if (idx === null || !field) return;
+
+    const i = Number(idx);
+    sessions[i][field] = e.target.value;
+
+    // Если выбрали час, а минуты ещё пустые — автоматически подставляем '00' для удобства
+    if (field === 'startHour' && e.target.value !== '' && sessions[i].startMin === '') {
+      sessions[i].startMin = '00';
+      const minSel = sessionsContainer.querySelector(`select[data-sess-idx="${i}"][data-sess-field="startMin"]`);
+      if (minSel) minSel.value = '00';
+    }
+    if (field === 'endHour' && e.target.value !== '' && sessions[i].endMin === '') {
+      sessions[i].endMin = '00';
+      const minSel = sessionsContainer.querySelector(`select[data-sess-idx="${i}"][data-sess-field="endMin"]`);
+      if (minSel) minSel.value = '00';
+    }
+
+    if (field === 'startDate') {
+      const endDateInput = sessionsContainer.querySelector(`input[data-sess-idx="${i}"][data-sess-field="endDate"]`);
+      if (endDateInput) {
+        endDateInput.min = e.target.value || getTodayIsoDate();
+        if (sessions[i].endDate && sessions[i].endDate < e.target.value) {
+          sessions[i].endDate = e.target.value;
+          endDateInput.value = e.target.value;
         }
       }
-      updatePreview();
     }
-  });
+    updatePreview();
+  }
+
+  sessionsContainer.addEventListener('input', handleSessionFieldChange);
+  sessionsContainer.addEventListener('change', handleSessionFieldChange);
 
   sessionsContainer.addEventListener('click', (e) => {
     const removeIdx = e.target.getAttribute('data-remove-sess');
@@ -1302,12 +1412,14 @@
   });
 
   addSessionBtn.addEventListener('click', () => {
-    const last = sessions[sessions.length - 1] || { startDate: '', endDate: '', startTime: '', endTime: '' };
+    const last = sessions[sessions.length - 1] || { startDate: '', endDate: '', startHour: '', startMin: '', endHour: '', endMin: '' };
     sessions.push({
       startDate: last.startDate,
       endDate: last.endDate,
-      startTime: last.startTime,
-      endTime: last.endTime
+      startHour: last.startHour,
+      startMin: last.startMin,
+      endHour: last.endHour,
+      endMin: last.endMin
     });
     renderSessions();
     updatePreview();
@@ -1335,9 +1447,9 @@
     const lines = valid.map(s => {
       const startLabel = formatSingleDateLabel(s.startDate, loc);
       const isMultiDay = Boolean(s.endDate && s.endDate !== s.startDate);
-      const timeRange = s.startTime
-        ? (s.endTime ? `${s.startTime}–${s.endTime}` : s.startTime)
-        : '';
+      const st = getSessionStartTime(s);
+      const et = getSessionEndTime(s);
+      const timeRange = st ? (et ? `${st}–${et}` : st) : '';
 
       if (isMultiDay) {
         const endLabel = formatSingleDateLabel(s.endDate, loc);
@@ -1489,22 +1601,10 @@
   }
 
   // =========================================================
-  // МЕСТО ПРОВЕДЕНИЯ И GOOGLE MAPS AUTOCOMPLETE
+  // МЕСТО ПРОВЕДЕНИЯ И GOOGLE PLACES API (NEW)
   // =========================================================
   venueNameInput.addEventListener('input', updatePreview);
   venueUrlInput.addEventListener('input', updatePreview);
-
-  addressInput.addEventListener('input', () => {
-    mapStatus.style.display = 'none';
-    const val = addressInput.value.trim();
-    autoGeneratedMapUrl = val
-      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((venueNameInput.value.trim() + ' ' + val).trim())}`
-      : '';
-    if (!customMapUrlCheck.checked) {
-      mapUrlInput.value = autoGeneratedMapUrl;
-    }
-    updatePreview();
-  });
 
   customMapUrlCheck.addEventListener('change', () => {
     if (customMapUrlCheck.checked) {
@@ -1519,45 +1619,122 @@
 
   mapUrlInput.addEventListener('input', updatePreview);
 
+  let placesSessionToken = null;
+  let placesDebounceTimer = null;
+
   function loadGoogleMapsScript() {
     if (!GOOGLE_MAPS_API_KEY) return;
     const script = document.createElement('script');
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places&callback=initPlacesAutocomplete`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places&v=weekly&callback=initModernPlacesAutocomplete`;
     script.async = true;
     script.defer = true;
     document.head.appendChild(script);
   }
 
-  window.initPlacesAutocomplete = function () {
-    if (!window.google || !google.maps || !google.maps.places) return;
-    const autocomplete = new google.maps.places.Autocomplete(addressInput, {
-      fields: ['formatted_address', 'name', 'url', 'geometry']
-    });
+  window.initModernPlacesAutocomplete = async function () {
+    try {
+      const { AutocompleteSessionToken, AutocompleteSuggestion } = await google.maps.importLibrary('places');
+      placesSessionToken = new AutocompleteSessionToken();
 
-    autocomplete.addListener('place_changed', () => {
-      const place = autocomplete.getPlace();
-      if (!place) return;
-      if (place.formatted_address) {
-        addressInput.value = place.formatted_address;
-      }
-      if (!venueNameInput.value.trim() && place.name) {
-        venueNameInput.value = place.name;
-      }
-      autoGeneratedMapUrl = place.url ||
-        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressInput.value)}`;
-      if (!customMapUrlCheck.checked) {
-        mapUrlInput.value = autoGeneratedMapUrl;
-      }
-      mapStatus.style.display = 'block';
-      updatePreview();
-    });
+      addressInput.addEventListener('input', () => {
+        mapStatus.style.display = 'none';
+        const val = addressInput.value.trim();
+
+        autoGeneratedMapUrl = val
+          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((venueNameInput.value.trim() + ' ' + val).trim())}`
+          : '';
+        if (!customMapUrlCheck.checked) {
+          mapUrlInput.value = autoGeneratedMapUrl;
+        }
+        updatePreview();
+
+        clearTimeout(placesDebounceTimer);
+        if (val.length < 2) {
+          placesDropdown.classList.remove('is-open');
+          placesDropdown.innerHTML = '';
+          return;
+        }
+
+        placesDebounceTimer = setTimeout(async () => {
+          try {
+            const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+              input: val,
+              sessionToken: placesSessionToken,
+              language: currentLang
+            });
+
+            placesDropdown.innerHTML = '';
+            if (!suggestions || !suggestions.length) {
+              placesDropdown.classList.remove('is-open');
+              return;
+            }
+
+            suggestions.forEach(sug => {
+              const prediction = sug.placePrediction;
+              if (!prediction) return;
+
+              const item = document.createElement('div');
+              item.className = 'place-option';
+              const mainText = prediction.mainText ? prediction.mainText.text : prediction.text.text;
+              const subText = prediction.secondaryText ? prediction.secondaryText.text : '';
+
+              item.innerHTML = `
+                <div class="place-option-main">${escHtml(mainText)}</div>
+                ${subText ? `<div class="place-option-sub">${escHtml(subText)}</div>` : ''}
+              `;
+
+              item.addEventListener('click', async () => {
+                placesDropdown.classList.remove('is-open');
+                try {
+                  const place = prediction.toPlace();
+                  await place.fetchFields({ fields: ['formattedAddress', 'googleMapsURI', 'displayName'] });
+
+                  if (place.formattedAddress) {
+                    addressInput.value = place.formattedAddress;
+                  }
+                  if (!venueNameInput.value.trim() && place.displayName && !place.formattedAddress?.startsWith(place.displayName)) {
+                    venueNameInput.value = place.displayName;
+                  }
+                  autoGeneratedMapUrl = place.googleMapsURI ||
+                    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressInput.value)}`;
+
+                  if (!customMapUrlCheck.checked) {
+                    mapUrlInput.value = autoGeneratedMapUrl;
+                  }
+                  mapStatus.style.display = 'block';
+                  placesSessionToken = new AutocompleteSessionToken();
+                  updatePreview();
+                } catch (err) {
+                  console.error('Place fetchFields error:', err);
+                }
+              });
+
+              placesDropdown.appendChild(item);
+            });
+
+            placesDropdown.classList.add('is-open');
+          } catch (err) {
+            console.error('Places AutocompleteSuggestion error:', err);
+            placesDropdown.classList.remove('is-open');
+          }
+        }, 280);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!document.getElementById('addressWrap').contains(e.target)) {
+          placesDropdown.classList.remove('is-open');
+        }
+      });
+    } catch (err) {
+      console.error('Google Maps Places library init error:', err);
+    }
   };
 
   // =========================================================
-  // RICH-TEXT РЕДАКТОР ОПИСАНИЯ И ЭМОДЗИ
+  // RICH-TEXT РЕДАКТОР ОПИСАНИЯ И ЭМОДЗИ (ИЗ EMOJIS.JS)
   // =========================================================
   const emojiGrid = document.getElementById('emojiGrid');
-  QUICK_EMOJIS.forEach(em => {
+  EMOJI_LIST.forEach(em => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'emoji-item';
@@ -1912,10 +2089,10 @@ ${t('footerChannel')}`
     if (!sessions.length || sessions.some(s => !s.startDate)) {
       return showError(t('errNoSessions'));
     }
-    if (sessions.some(s => !s.startTime)) {
+    if (sessions.some(s => !getSessionStartTime(s))) {
       return showError(t('errNoStartTime'));
     }
-    if (sessions.some(s => !s.endTime)) {
+    if (sessions.some(s => !getSessionEndTime(s))) {
       return showError(t('errNoEndTime'));
     }
 
@@ -1953,8 +2130,8 @@ ${t('footerChannel')}`
       date: s.startDate,
       startDate: s.startDate,
       endDate: s.endDate || s.startDate,
-      startTime: s.startTime,
-      endTime: s.endTime
+      startTime: getSessionStartTime(s),
+      endTime: getSessionEndTime(s)
     }));
 
     const links = getTicketLinksData();
@@ -2025,7 +2202,7 @@ ${t('footerChannel')}`
   document.getElementById('addAnotherBtn').addEventListener('click', () => {
     formRequestId = generateRequestId();
     eventForm.reset();
-    sessions = [{ startDate: '', endDate: '', startTime: '', endTime: '' }];
+    sessions = [{ startDate: '', endDate: '', startHour: '', startMin: '', endHour: '', endMin: '' }];
     ticketLinks = [''];
     attachedFiles = [];
     autoGeneratedMapUrl = '';
