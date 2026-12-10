@@ -17,7 +17,7 @@ const EVENTS_TRANSLATIONS = {
     error: 'НЕ УДАЛОСЬ ЗАГРУЗИТЬ КАЛЕНДАРЬ',
     all_day: 'Весь день',
     today_tag: 'Сегодня',
-    no_events_day: 'На этот день мероприятий не запланировано',
+    no_events_day: 'На этот день  мероприятий не запланировано',
     add_to_gcal: 'Добавить в мой Google Календарь ↗',
     open_maps: 'Google Maps ↗'
   },
