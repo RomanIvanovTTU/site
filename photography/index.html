@@ -211,13 +211,10 @@
   <script src="../shell.js"></script>
   <script>
     (function () {
-      const DRIVE_API_KEY = 'AIzaSyCigpbDIAB_sw-5fQfds5hXgzNpIKG4aXI';
-      const FOLDER_ID = '191kdu-TpaFLSMT-5c5-OsyngABoOlnFD';
+      const INDEX_FILE_URL = './photography_files_index.json';
       const ROWS_PER_BATCH = 18;
-      const SESSION_CACHE_KEY = 'ri_photo_index_v2';
-      const SESSION_CACHE_TTL = 30 * 60 * 1000; // 30 мин в рамках текущей вкладки
-      const SERIES_GAP_MS = 6 * 3600 * 1000;    // разрыв > 6 часов = новая серия/событие
-      const MIN_NEIGHBOR_GAP_MS = 7 * 86400 * 1000; // желаемый мин. разрыв между соседями: 7 дней
+      const SERIES_GAP_MS = 6 * 3600 * 1000;          // разрыв > 6 часов = новая серия/событие
+      const MIN_NEIGHBOR_GAP_MS = 7 * 86400 * 1000;   // желаемый мин. разрыв между соседями: 7 дней
 
       const feedEl = document.getElementById('photoFeed');
       const statusEl = document.getElementById('photoStatus');
@@ -227,9 +224,9 @@
       const lbCaption = document.getElementById('lbCaption');
 
       const STATUS_TEXT = {
-        ru: { loading: 'ЗАГРУЗКА КАДРОВ...', empty: 'В ПАПКЕ ПОКА НЕТ ФОТОГРАФИЙ', error: 'НЕ УДАЛОСЬ ЗАГРУЗИТЬ ГАЛЕРЕЮ' },
-        en: { loading: 'LOADING FRAMES...', empty: 'NO PHOTOGRAPHS IN FOLDER YET', error: 'FAILED TO LOAD GALLERY' },
-        et: { loading: 'KAADRITE LAADIMINE...', empty: 'KAUSTAS POLE VEEL FOTOSID', error: 'GALERII LAADIMINE EBAÕNNESTUS' }
+        ru: { loading: 'ЗАГРУЗКА КАДРОВ...', empty: 'В ИНДЕКСЕ ПОКА НЕТ ФОТОГРАФИЙ', error: 'НЕ УДАЛОСЬ ЗАГРУЗИТЬ ИНДЕКС ГАЛЕРЕИ' },
+        en: { loading: 'LOADING FRAMES...', empty: 'NO PHOTOGRAPHS IN INDEX YET', error: 'FAILED TO LOAD GALLERY INDEX' },
+        et: { loading: 'KAADRITE LAADIMINE...', empty: 'INDEKSIS POLE VEEL FOTOSID', error: 'GALERII INDEKSI LAADIMINE EBAÕNNESTUS' }
       };
 
       function getLang() {
@@ -245,22 +242,8 @@
         return a;
       }
 
-      // Парсинг времени съёмки из EXIF ("YYYY:MM:DD HH:MM:SS") или createdTime ISO
-      function parsePhotoTimestamp(rawTime, createdTime) {
-        if (typeof rawTime === 'string' && rawTime.length >= 10) {
-          const normalized = rawTime.replace(/^(\d{4}):(\d{2}):(\d{2})/, '$1-$2-$3').replace(' ', 'T');
-          const parsed = Date.parse(normalized);
-          if (!Number.isNaN(parsed)) return parsed;
-        }
-        if (createdTime) {
-          const parsedCreated = Date.parse(createdTime);
-          if (!Number.isNaN(parsedCreated)) return parsedCreated;
-        }
-        return 0;
-      }
-
       // =========================================================
-      // 1. ВЫГРУЗКА КАТАЛОГА (с sessionStorage кэшем индекса)
+      // 1. МГНОВЕННАЯ ЗАГРУЗКА ПРЕДСОБРАННОГО ИНДЕКСА С GITHUB
       // =========================================================
       let allCuratedFiles = [];
       let allPlannedRows = [];
@@ -268,103 +251,44 @@
       let renderedCardCount = 0;
       let lastLayoutMode = '';
 
-      function readSessionIndex() {
-        try {
-          const raw = sessionStorage.getItem(SESSION_CACHE_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (!parsed || !Array.isArray(parsed.items)) return null;
-          if (Date.now() - parsed.ts > SESSION_CACHE_TTL) {
-            sessionStorage.removeItem(SESSION_CACHE_KEY);
-            return null;
-          }
-          // Восстанавливаем компактные записи в объекты файлов
-          return parsed.items.map(it => ({
-            id: it[0],
-            ratio: it[1],
-            ts: it[2],
-            description: it[3] || '',
-            name: it[4] || ''
-          }));
-        } catch (e) {
-          return null;
-        }
-      }
-
-      function writeSessionIndex(compactItems) {
-        try {
-          const payload = JSON.stringify({ ts: Date.now(), items: compactItems });
-          sessionStorage.setItem(SESSION_CACHE_KEY, payload);
-        } catch (e) {
-          // Если архив превысит квоту sessionStorage (~5-10 МБ), просто работаем из памяти
-        }
-      }
-
       async function fetchAllPhotos() {
         const lang = getLang();
         if (statusEl) statusEl.textContent = (STATUS_TEXT[lang] || STATUS_TEXT.en).loading;
 
-        const cached = readSessionIndex();
-        if (cached && cached.length) {
-          allCuratedFiles = buildAntiClusterSequence(cached);
-          initFeed(allCuratedFiles);
-          return;
-        }
-
-        const query = encodeURIComponent(`'${FOLDER_ID}' in parents and mimeType contains 'image/' and trashed = false`);
-        const fields = encodeURIComponent('nextPageToken,files(id,name,description,createdTime,imageMediaMetadata(width,height,time))');
-
-        let collected = [];
-        let pageToken = '';
-
         try {
-          do {
-            const tokenParam = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
-            const url = `https://www.googleapis.com/drive/v3/files?q=${query}&fields=${fields}&pageSize=1000${tokenParam}&key=${DRIVE_API_KEY}`;
+          const res = await fetch(INDEX_FILE_URL, { cache: 'default' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
 
-            const res = await fetch(url, { cache: 'no-store' });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            const data = await res.json();
-
-            if (Array.isArray(data.files) && data.files.length) {
-              for (let i = 0; i < data.files.length; i++) {
-                const f = data.files[i];
-                const meta = f.imageMediaMetadata || {};
-                const w = Number(meta.width);
-                const h = Number(meta.height);
-                const ratio = (w > 0 && h > 0) ? Number((w / h).toFixed(4)) : 1.5;
-                const ts = parsePhotoTimestamp(meta.time, f.createdTime);
-                const desc = (f.description && f.description.trim()) ? f.description.trim() : '';
-                collected.push({
-                  id: f.id,
-                  ratio,
-                  ts,
-                  description: desc,
-                  name: f.name || ''
-                });
-              }
-            }
-            pageToken = data.nextPageToken || '';
-          } while (pageToken);
-
-          if (!collected.length) {
+          const rawItems = Array.isArray(data) ? data : (Array.isArray(data.items) ? data.items : []);
+          if (!rawItems.length) {
             if (statusEl) statusEl.textContent = (STATUS_TEXT[getLang()] || STATUS_TEXT.en).empty;
             return;
           }
 
-          // Сохраняем компактный индекс в sessionStorage
-          writeSessionIndex(collected.map(item => [
-            item.id,
-            item.ratio,
-            item.ts,
-            item.description,
-            item.description ? '' : item.name
-          ]));
+          const parsed = rawItems.map(it => {
+            if (Array.isArray(it)) {
+              return {
+                id: it[0],
+                ratio: Number(it[1]) || 1.5,
+                ts: Number(it[2]) || 0,
+                description: it[3] || '',
+                name: it[4] || ''
+              };
+            }
+            return {
+              id: it.id,
+              ratio: Number(it.ratio) || 1.5,
+              ts: Number(it.ts) || 0,
+              description: it.description || '',
+              name: it.name || ''
+            };
+          });
 
-          allCuratedFiles = buildAntiClusterSequence(collected);
+          allCuratedFiles = buildAntiClusterSequence(parsed);
           initFeed(allCuratedFiles);
         } catch (err) {
-          console.error('Drive API error:', err);
+          console.error('Index load error:', err);
           if (statusEl) {
             statusEl.textContent = (STATUS_TEXT[getLang()] || STATUS_TEXT.en).error;
           }
@@ -377,13 +301,11 @@
       function buildAntiClusterSequence(items) {
         if (!items || items.length <= 2) return shuffleArray(items || []);
 
-        // 1. Сортируем весь архив по времени съёмки (и имени как тай-брейкер)
         const sorted = items.slice().sort((a, b) => {
           if (a.ts !== b.ts) return a.ts - b.ts;
           return a.name.localeCompare(b.name);
         });
 
-        // 2. Нарезаем на серии (события) по разрыву > 6 часов
         const clusters = [];
         let currentCluster = [sorted[0]];
 
@@ -401,8 +323,6 @@
         }
         if (currentCluster.length) clusters.push(currentCluster);
 
-        // 3. Внутри каждой серии упорядочиваем кадры по сетке золотого сечения (phi),
-        // чтобы 1-й, 2-й и 3-й выбранные кадры из одной серии были максимально далеки друг от друга во времени
         const PHI = 0.618033988749895;
         const preparedClusters = clusters.map((cluster, cIdx) => {
           const len = cluster.length;
@@ -424,9 +344,6 @@
           return { id: cIdx, queue: ordered };
         });
 
-        // 4. Стратифицированный Round-Robin с временным отталкиванием соседей
-        // В каждом раунде берём по 1 кадру из каждой непустой серии, выбирая кандидата,
-        // максимально удалённого во времени от последних 4 поставленных в ленту кадров
         const result = [];
         const recentTimestamps = [];
         const recentSeriesIds = [];
@@ -437,7 +354,6 @@
           const nextRoundClusters = [];
 
           while (roundPool.length > 0) {
-            // Ищем среди небольшого окна кандидатов (до 12 серий) тот, который дальше всего по дате съёмки
             const lookahead = Math.min(roundPool.length, 12);
             let bestIdx = 0;
             let bestScore = -1;
@@ -446,7 +362,6 @@
               const candCluster = roundPool[k];
               const candPhoto = candCluster.queue[0];
 
-              // Штрафуем, если эта серия только что была (актуально в самом хвосте, когда осталось <5 серий)
               const seriesPenalty = recentSeriesIds.includes(candCluster.id) ? 0.05 : 1;
 
               let minTimeDist = Infinity;
@@ -459,7 +374,6 @@
                 minTimeDist = MIN_NEIGHBOR_GAP_MS * 2;
               }
 
-              // Нормализуем дистанцию (всё что больше 30 дней — уже отлично) + лёгкий случайный шум
               const cappedDist = Math.min(minTimeDist, 30 * 86400 * 1000);
               const score = cappedDist * seriesPenalty * (0.85 + Math.random() * 0.3);
 
