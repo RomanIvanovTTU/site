@@ -1,1427 +1,1539 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="negative">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EVENTS — ROMAN IVANOV</title>
-  <meta name="description" content="Roman Ivanov Events — Public Google Calendar and upcoming events in Tallinn and Estonia.">
+  <title>EVENTS — romanivanov.ee</title>
+  <meta name="description" content="Roman Ivanov Channel — Public Google Calendar & Tallinn Events Feed">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..600&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shell.css">
+
   <style>
     :root {
-      --bg: #000000;
-      --surface: #0d0d0d;
-      --surface-hover: #141414;
-      --surface-elevated: #181818;
-      --border: rgba(255, 255, 255, 0.14);
-      --border-strong: rgba(255, 255, 255, 0.45);
-      --text: #ffffff;
-      --text-secondary: rgba(255, 255, 255, 0.78);
-      --text-muted: rgba(255, 255, 255, 0.5);
-      --text-dim: rgba(255, 255, 255, 0.35);
-      --accent-glow: 0 0 20px rgba(255, 255, 255, 0.16);
-      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      --ev-font: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --google-font: 'Google Sans Flex', 'Outfit', sans-serif;
+      --ev-sheet-bg: rgba(5, 5, 7, 0.84);
+      --ev-sheet-sticky: rgba(8, 8, 12, 0.92);
+      --ev-card-bg: rgba(255, 255, 255, 0.03);
+      --ev-card-hover: rgba(255, 255, 255, 0.065);
+      --ev-rule: rgba(243, 243, 245, 0.16);
+      --ev-rule-strong: rgba(243, 243, 245, 0.45);
+      --ev-badge-bg: #f3f3f5;
+      --ev-badge-text: #050507;
+      --ev-today-bg: rgba(243, 243, 245, 0.14);
+      --ev-selected-border: #f3f3f5;
+      --header-offset: 68px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    :root[data-theme="positive"] {
+      --ev-sheet-bg: rgba(244, 243, 239, 0.88);
+      --ev-sheet-sticky: rgba(244, 243, 239, 0.95);
+      --ev-card-bg: rgba(17, 17, 20, 0.035);
+      --ev-card-hover: rgba(17, 17, 20, 0.07);
+      --ev-rule: rgba(17, 17, 20, 0.16);
+      --ev-rule-strong: rgba(17, 17, 20, 0.45);
+      --ev-badge-bg: #111114;
+      --ev-badge-text: #f4f3ef;
+      --ev-today-bg: rgba(17, 17, 20, 0.12);
+      --ev-selected-border: #111114;
     }
 
-    html, body {
-      min-height: 100%;
-      background-color: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
+    .events-main {
+      width: 100%;
+      padding: 20px 0 64px;
+      flex: 1;
+      display: flex;
+      justify-content: center;
     }
 
-    .page {
-      min-height: 100vh;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 36px 48px 56px;
+    .events-wrap {
+      width: 100%;
+      max-width: 960px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      gap: 16px;
+      font-family: var(--ev-font);
+      font-weight: 300;
+      color: var(--text);
     }
 
     /* =========================================================
-       HEADER
+       TOP ACTION BAR (Public Google Calendar + Subscribe / Telegram / Add)
        ========================================================= */
-    .header {
+    .ev-top-bar {
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 20px;
-      padding-bottom: 32px;
-      border-bottom: 1px solid var(--border);
+      gap: 12px 16px;
+      padding: 14px 20px;
+      background: var(--ev-sheet-bg);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--ev-rule);
     }
 
-    .back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      font-size: clamp(16px, 1.8vw, 20px);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-secondary);
-      text-decoration: none;
-      transition: color var(--transition), transform var(--transition);
-    }
-
-    .back-link:hover {
-      color: var(--text);
-      transform: translateX(-4px);
-    }
-
-    .lang-switcher {
+    .ev-google-brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-    }
-
-    .lang-btn {
-      background: none;
-      border: none;
-      color: var(--text-dim);
-      font: inherit;
-      cursor: pointer;
-      padding: 4px 2px;
-      position: relative;
-      transition: color var(--transition);
-    }
-
-    .lang-btn:hover,
-    .lang-btn.active {
+      font-family: var(--google-font);
+      font-size: 14.5px;
+      font-weight: 400;
+      letter-spacing: 0.01em;
       color: var(--text);
     }
 
-    .lang-btn.active::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 1.5px;
-      background-color: var(--text);
+    .ev-google-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text);
+      opacity: 0.75;
+      flex-shrink: 0;
     }
 
-    .lang-sep {
+    .ev-google-sub {
+      font-size: 12.5px;
       color: var(--text-dim);
-      user-select: none;
+      font-weight: 300;
     }
 
-    /* =========================================================
-       HERO & CONTROLS
-       ========================================================= */
-    .content {
-      padding: 44px 0 64px;
+    .ev-actions {
       display: flex;
-      flex-direction: column;
-      gap: 36px;
-    }
-
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
       flex-wrap: wrap;
-      gap: 24px;
+      align-items: center;
+      gap: 8px;
     }
 
-    .eyebrow {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    .hero-title {
-      font-size: clamp(32px, 4.2vw, 48px);
-      font-weight: 600;
+    .ev-btn {
+      font-family: var(--ev-font);
+      font-size: 13px;
+      font-weight: 400;
       letter-spacing: 0.02em;
-      line-height: 1.1;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .action-btn {
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--ev-rule);
+      padding: 6px 13px;
+      cursor: pointer;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 11px 18px;
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      text-decoration: none;
-      font: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      transition:
-        border-color var(--transition),
-        background-color var(--transition),
-        transform var(--transition);
+      gap: 6px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .action-btn:hover {
-      border-color: #ffffff;
-      background-color: var(--surface-hover);
-      transform: translateY(-1px);
+    .ev-btn:hover,
+    .ev-btn.is-active {
+      background: var(--ev-card-hover);
+      border-color: var(--ev-rule-strong);
+      box-shadow: 0 0 18px rgba(var(--glow-rgb), calc(var(--glow-alpha) * 0.45));
     }
 
-    .action-btn.primary {
-      background-color: #ffffff;
-      color: #000000;
-      border-color: #ffffff;
-      font-weight: 600;
+    .ev-btn--google {
+      font-family: var(--google-font);
     }
 
-    .action-btn.primary:hover {
-      background-color: rgba(255, 255, 255, 0.88);
-    }
-
-    /* Collapsible Subscribe Panel */
-    .subscribe-panel {
+    /* Collapsible Subscribe Drawer */
+    .sub-drawer {
       display: none;
-      background-color: var(--surface);
-      border: 1px solid var(--border-strong);
-      padding: 24px;
+      padding: 16px 20px;
+      background: var(--ev-sheet-bg);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--ev-rule);
+      font-family: var(--google-font);
       flex-direction: column;
-      gap: 18px;
+      gap: 12px;
     }
 
-    .subscribe-panel.is-open {
+    .sub-drawer.is-open {
       display: flex;
     }
 
-    .sub-desc {
-      font-size: 14px;
-      line-height: 1.6;
-      color: var(--text-secondary);
-      max-width: 760px;
-    }
-
-    .sub-buttons {
+    .sub-drawer-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .sub-btn {
-      display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 10px 16px;
-      background-color: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      text-decoration: none;
-      font: inherit;
+    }
+
+    .sub-chip {
+      font-family: var(--google-font);
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 400;
+      color: var(--text);
+      background: var(--ev-card-bg);
+      border: 1px solid var(--ev-rule);
+      padding: 7px 14px;
+      text-decoration: none;
       cursor: pointer;
-      transition: border-color var(--transition), background-color var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .sub-btn:hover {
-      border-color: #ffffff;
-      background-color: var(--surface-hover);
+    .sub-chip:hover {
+      background: var(--ev-card-hover);
+      border-color: var(--ev-rule-strong);
     }
 
-    .sub-btn.is-recommended {
-      border-color: #ffffff;
-    }
-
-    .android-hint {
+    .sub-android-note {
       display: none;
-      padding: 12px 16px;
-      background-color: rgba(255, 255, 255, 0.04);
-      border-left: 2px solid #ffffff;
       font-size: 13px;
       line-height: 1.5;
-      color: var(--text-secondary);
+      color: var(--text-muted);
+      padding: 10px 14px;
+      border-left: 1px solid var(--ev-rule-strong);
+      background: var(--ev-card-bg);
     }
 
-    .android-hint.is-visible {
+    .sub-android-note.is-open {
       display: block;
     }
 
-    /* View Switcher & Filters */
-    .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .view-tabs {
-      display: inline-flex;
-      border: 1px solid var(--border);
-      background-color: var(--surface);
-    }
-
-    .view-tab {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      letter-spacing: 0.05em;
-      padding: 9px 18px;
-      cursor: pointer;
-      transition: color var(--transition), background-color var(--transition);
-    }
-
-    .view-tab:hover {
-      color: var(--text);
-    }
-
-    .view-tab.active {
-      background-color: #ffffff;
-      color: #000000;
-      font-weight: 600;
-    }
-
-    .toolbar-right {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .search-input {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font: inherit;
-      font-size: 13px;
-      padding: 9px 14px;
-      min-width: 220px;
-      outline: none;
-      transition: border-color var(--transition);
-    }
-
-    .search-input::placeholder {
-      color: var(--text-dim);
-    }
-
-    .search-input:focus {
-      border-color: #ffffff;
-    }
-
     /* =========================================================
-       LIST / AGENDA VIEW
+       STICKY COMPACT MONTH CALENDAR (ALWAYS VISIBLE ON SCROLL)
        ========================================================= */
-    .agenda-container {
+    .cal-sticky-shell {
+      position: sticky;
+      top: var(--header-offset);
+      z-index: 35;
+      background: var(--ev-sheet-sticky);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--ev-rule);
+      padding: 12px 18px 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      transition: background-color 0.45s ease, border-color 0.45s ease;
+    }
+
+    .cal-head {
       display: flex;
-      flex-direction: column;
-      gap: 32px;
-    }
-
-    .day-group {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .day-header {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .day-date {
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text);
-    }
-
-    .day-badge {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      padding: 2px 8px;
-      border: 1px solid #ffffff;
-      color: #ffffff;
-    }
-
-    .event-card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      transition: border-color var(--transition), background-color var(--transition);
-    }
-
-    .event-card:hover,
-    .event-card.is-expanded {
-      border-color: var(--border-strong);
-      background-color: var(--surface-hover);
-    }
-
-    .event-summary {
-      padding: 20px 24px;
-      display: grid;
-      grid-template-columns: 120px 1fr auto;
-      align-items: start;
-      gap: 20px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .event-time {
-      font-size: 15px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--text);
-      padding-top: 2px;
-    }
-
-    .event-main {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .event-title {
-      font-size: 18px;
-      font-weight: 600;
-      line-height: 1.35;
-      color: var(--text);
-    }
-
-    .event-location {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.4;
-    }
-
-    .event-toggle {
-      font-size: 18px;
-      color: var(--text-muted);
-      transition: transform var(--transition), color var(--transition);
-      padding-top: 2px;
-    }
-
-    .event-card.is-expanded .event-toggle {
-      transform: rotate(45deg);
-      color: var(--text);
-    }
-
-    .event-details {
-      display: none;
-      padding: 0 24px 22px 164px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding-top: 18px;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .event-card.is-expanded .event-details {
-      display: flex;
-    }
-
-    .event-desc {
-      font-size: 14px;
-      line-height: 1.65;
-      color: var(--text-secondary);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .event-desc a {
-      color: #ffffff;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    .event-desc blockquote {
-      border-left: 2px solid rgba(255, 255, 255, 0.45);
-      padding-left: 12px;
-      margin: 8px 0;
-      color: var(--text-muted);
-    }
-
-    .event-links {
-      display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 10px;
+      margin-bottom: 10px;
     }
 
-    .mini-link {
-      display: inline-flex;
+    .cal-nav-group {
+      display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      background-color: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 12px;
-      letter-spacing: 0.04em;
-      transition: border-color var(--transition);
-    }
-
-    .mini-link:hover {
-      border-color: #ffffff;
-    }
-
-    /* =========================================================
-       MONTH GRID VIEW
-       ========================================================= */
-    .month-container {
-      display: none;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .month-container.is-active {
-      display: flex;
-    }
-
-    .month-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .month-label {
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .month-controls {
-      display: flex;
       gap: 8px;
     }
 
-    .icon-btn {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
+    .cal-arrow {
+      width: 30px;
+      height: 28px;
+      border: 1px solid var(--ev-rule);
+      background: transparent;
       color: var(--text);
-      font: inherit;
-      font-size: 13px;
-      padding: 8px 14px;
+      font-family: var(--ev-font);
+      font-size: 16px;
+      line-height: 1;
       cursor: pointer;
-      transition: border-color var(--transition);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .icon-btn:hover {
-      border-color: #ffffff;
+    .cal-arrow:hover {
+      background: var(--ev-card-hover);
+      border-color: var(--ev-rule-strong);
+    }
+
+    .cal-month-label {
+      font-size: 17px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text);
+      min-width: 155px;
+      text-align: center;
+    }
+
+    .cal-right-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-today-btn {
+      font-family: var(--google-font);
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--ev-rule);
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .cal-today-btn:hover {
+      background: var(--ev-card-hover);
+      border-color: var(--ev-rule-strong);
+    }
+
+    .cal-search-input {
+      font-family: var(--ev-font);
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--text);
+      background: var(--ev-card-bg);
+      border: 1px solid var(--ev-rule);
+      padding: 5px 10px;
+      width: 170px;
+      outline: none;
+      transition: border-color 0.2s ease, width 0.25s ease;
+    }
+
+    .cal-search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .cal-search-input:focus {
+      border-color: var(--ev-rule-strong);
+      width: 210px;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
     }
 
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      border-top: 1px solid var(--border);
-      border-left: 1px solid var(--border);
-    }
-
-    .cal-weekday {
-      padding: 10px 8px;
-      text-align: center;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      background-color: var(--surface);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
+      gap: 4px;
     }
 
     .cal-cell {
-      min-height: 104px;
-      padding: 8px;
-      background-color: var(--bg);
-      border-right: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+      position: relative;
+      height: 36px;
+      border: 1px solid transparent;
+      background: var(--ev-card-bg);
+      color: var(--text);
+      font-family: var(--ev-font);
+      font-size: 13.5px;
+      font-weight: 300;
       cursor: pointer;
-      transition: background-color var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 4px;
+      transition: background-color 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
     }
 
     .cal-cell:hover {
-      background-color: var(--surface);
+      background: var(--ev-card-hover);
+      border-color: var(--ev-rule);
     }
 
-    .cal-cell.is-other-month {
-      opacity: 0.32;
+    .cal-cell.is-outside {
+      opacity: 0.34;
+    }
+
+    .cal-cell.is-past:not(.is-today) {
+      color: var(--text-muted);
     }
 
     .cal-cell.is-today {
-      background-color: #111111;
-    }
-
-    .cal-cell.is-selected {
-      outline: 1.5px solid #ffffff;
-      outline-offset: -1.5px;
-      background-color: var(--surface-hover);
-    }
-
-    .cal-day-num {
-      font-size: 13px;
+      background: var(--ev-today-bg);
       font-weight: 500;
-      color: var(--text-secondary);
+    }
+
+    .cal-cell.is-today .cal-day-num {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Рамка активности выбранного / текущего при прокрутке дня */
+    .cal-cell.is-active {
+      border-color: var(--ev-selected-border);
+      box-shadow: inset 0 0 0 1px var(--ev-selected-border), 0 0 14px rgba(var(--glow-rgb), calc(var(--glow-alpha) * 0.45));
+      font-weight: 500;
+    }
+
+    /* Кружок с количеством событий в этот день */
+    .cal-count-badge {
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--ev-badge-bg);
+      color: var(--ev-badge-text);
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 17px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .cal-cell.is-past .cal-count-badge {
+      opacity: 0.62;
+    }
+
+    /* =========================================================
+       SCHEDULE FEED (РАСПИСАНИЕ НИЖЕ КАЛЕНДАРЯ)
+       ========================================================= */
+    .schedule-shell {
+      background: var(--ev-sheet-bg);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1px solid var(--ev-rule);
+      padding: 22px 26px 32px;
       display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .ev-status {
+      text-align: center;
+      padding: 48px 16px;
+      font-family: var(--sys-font);
+      font-size: 17px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+    }
+
+    .day-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-margin-top: calc(var(--header-offset) + 275px);
+      transition: opacity 0.25s ease;
+    }
+
+    /* Прошедшие дни — чуть более прозрачные, но полностью читаемые */
+    .day-group.is-past-day {
+      opacity: 0.58;
+    }
+
+    .day-group.is-past-day:hover,
+    .day-group.is-past-day:focus-within {
+      opacity: 0.92;
+    }
+
+    .day-header {
+      display: flex;
+      align-items: baseline;
       justify-content: space-between;
-      align-items: center;
+      gap: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--ev-rule);
     }
 
-    .cal-cell.is-today .cal-day-num span:first-child {
-      background-color: #ffffff;
-      color: #000000;
-      font-weight: 700;
-      padding: 1px 6px;
+    .day-header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .cal-pill {
-      font-size: 11px;
-      line-height: 1.25;
-      padding: 3px 6px;
-      background-color: var(--surface-elevated);
-      border-left: 2px solid #ffffff;
+    .day-date-title {
+      font-size: 17px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
       color: var(--text);
+    }
+
+    .day-weekday {
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--text-muted);
+      text-transform: capitalize;
+    }
+
+    .day-today-tag {
+      font-family: var(--sys-font);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 1px 8px;
+      border: 1px solid var(--ev-rule-strong);
+      color: var(--text);
+    }
+
+    .day-group.is-current-focus .day-header {
+      border-bottom-color: var(--ev-rule-strong);
+    }
+
+    .day-empty-note {
+      font-size: 13.5px;
+      color: var(--text-dim);
+      padding: 6px 2px;
+      font-style: italic;
+    }
+
+    /* =========================================================
+       EVENT CARD (COLLAPSED BY DEFAULT, EXPANDABLE ON CLICK)
+       ========================================================= */
+    .event-card {
+      border: 1px solid var(--ev-rule);
+      background: var(--ev-card-bg);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.3s ease;
+    }
+
+    .event-card:hover,
+    .event-card.is-expanded {
+      background: var(--ev-card-hover);
+      border-color: var(--ev-rule-strong);
+      box-shadow: 0 0 24px rgba(var(--glow-rgb), calc(var(--glow-alpha) * 0.4));
+    }
+
+    .event-summary {
+      width: 100%;
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      padding: 12px 16px;
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 112px 1fr auto;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .event-time {
+      font-size: 13.5px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .event-main-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .event-title {
+      font-size: 15.5px;
+      font-weight: 400;
+      line-height: 1.38;
+      color: var(--text);
+    }
+
+    .event-loc-inline {
+      font-size: 12.5px;
+      font-weight: 300;
+      color: var(--text-dim);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .cal-more {
-      font-size: 11px;
-      color: var(--text-muted);
-      padding-left: 4px;
-    }
-
-    .selected-day-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding-top: 8px;
-    }
-
-    .status-box {
-      padding: 36px 24px;
-      border: 1px dashed var(--border);
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 14px;
-      line-height: 1.6;
-    }
-
-    /* =========================================================
-       FOOTER
-       ========================================================= */
-    .footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
+    .event-chevron {
       font-size: 12px;
-      letter-spacing: 0.06em;
       color: var(--text-dim);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+      padding-left: 6px;
     }
 
-    .footer a {
-      color: var(--text-muted);
-      text-decoration: none;
-    }
-
-    .footer a:hover {
+    .event-card.is-expanded .event-chevron {
+      transform: rotate(90deg);
       color: var(--text);
     }
 
-    @media (max-width: 820px) {
-      .page {
-        padding: 24px 20px 36px;
+    /* Smooth Accordion Body */
+    .event-details-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .event-card.is-expanded .event-details-wrap {
+      grid-template-rows: 1fr;
+    }
+
+    .event-details-inner {
+      overflow: hidden;
+    }
+
+    .event-details-content {
+      padding: 4px 16px 16px 142px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid var(--ev-rule);
+      padding-top: 12px;
+    }
+
+    .event-desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .event-desc a {
+      color: var(--text);
+      text-decoration: underline;
+      text-decoration-color: var(--ev-rule-strong);
+      text-underline-offset: 3px;
+    }
+
+    .event-desc a:hover {
+      text-decoration-color: var(--text);
+    }
+
+    .event-meta-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .event-action-link {
+      font-family: var(--google-font);
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text);
+      text-decoration: none;
+      border: 1px solid var(--ev-rule);
+      padding: 5px 12px;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .event-action-link:hover {
+      background: var(--ev-card-hover);
+      border-color: var(--ev-rule-strong);
+    }
+
+    /* =========================================================
+       RESPONSIVE
+       ========================================================= */
+    @media (max-width: 720px) {
+      .events-main {
+        padding: 12px 0 44px;
+      }
+
+      .ev-top-bar {
+        padding: 12px 14px;
+      }
+
+      .cal-sticky-shell {
+        padding: 10px 10px 12px;
+      }
+
+      .cal-head {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .cal-month-label {
+        font-size: 15px;
+        min-width: 132px;
+      }
+
+      .cal-right-tools {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .cal-search-input {
+        flex: 1;
+        width: auto;
+      }
+
+      .cal-search-input:focus {
+        width: auto;
+      }
+
+      .cal-cell {
+        height: 34px;
+        font-size: 12.5px;
+        gap: 3px;
+        padding: 0 2px;
+      }
+
+      .cal-count-badge {
+        min-width: 15px;
+        height: 15px;
+        font-size: 9.5px;
+        line-height: 15px;
+        padding: 0 3px;
+      }
+
+      .schedule-shell {
+        padding: 16px 14px 24px;
       }
 
       .event-summary {
         grid-template-columns: 1fr auto;
-        gap: 10px;
-        padding: 16px 18px;
+        gap: 4px 10px;
+        padding: 11px 12px;
       }
 
       .event-time {
         grid-column: 1 / 2;
-        font-size: 13px;
-        color: var(--text-muted);
+        font-size: 12.5px;
       }
 
-      .event-main {
-        grid-column: 1 / 2;
-      }
-
-      .event-toggle {
+      .event-chevron {
         grid-column: 2 / 3;
         grid-row: 1 / 3;
       }
 
-      .event-details {
-        padding: 14px 18px 18px;
+      .event-main-col {
+        grid-column: 1 / 2;
       }
 
-      .cal-cell {
-        min-height: 64px;
-        padding: 6px 4px;
-      }
-
-      .cal-pill {
-        display: none;
-      }
-
-      .cal-dot-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 3px;
-        margin-top: 2px;
-      }
-
-      .cal-dot {
-        width: 5px;
-        height: 5px;
-        background-color: #ffffff;
-      }
-    }
-
-    @media (max-width: 520px) {
-      .search-input {
-        width: 100%;
-        min-width: 0;
-      }
-
-      .toolbar-right {
-        width: 100%;
-      }
-
-      .footer {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
+      .event-details-content {
+        padding: 10px 12px 14px;
       }
     }
   </style>
 </head>
-<body>
+<body data-page="events" data-root="../">
   <div class="page">
-    <header class="header">
-      <a href="../" class="back-link">
-        <span>←</span>
-        <span>ROMAN IVANOV</span>
-      </a>
-      <nav class="lang-switcher" aria-label="Language switcher">
-        <button type="button" class="lang-btn" data-lang="et">ET</button>
-        <span class="lang-sep">|</span>
-        <button type="button" class="lang-btn" data-lang="en">EN</button>
-        <span class="lang-sep">|</span>
-        <button type="button" class="lang-btn" data-lang="ru">RU</button>
-      </nav>
-    </header>
+    <main class="events-main">
+      <div class="events-wrap">
 
-    <main class="content">
-      <!-- Hero -->
-      <section class="hero-top">
-        <div>
-          <div class="eyebrow" data-i18n="eyebrow">PUBLIC GOOGLE CALENDAR</div>
-          <h1 class="hero-title" data-i18n="title">EVENTS</h1>
-        </div>
-
-        <div class="hero-actions">
-          <button type="button" class="action-btn primary" id="toggleSubscribeBtn" data-i18n="btnSubscribe">
-            + Subscribe to Calendar
-          </button>
-          <a href="https://t.me/romanivanovevents" target="_blank" rel="noopener noreferrer" class="action-btn">
-            <span>Telegram</span>
-            <span>↗</span>
-          </a>
-          <a href="../add/" class="action-btn" data-i18n="btnAddEvent">
-            + Add Event
-          </a>
-        </div>
-      </section>
-
-      <!-- Collapsible Subscribe Drawer -->
-      <section class="subscribe-panel" id="subscribePanel" aria-label="Subscribe to calendar">
-        <p class="sub-desc" data-i18n="subDesc">
-          Add the events calendar to your device. No personal data is shared, and your subscription is neither tracked nor visible anywhere. You can remove this calendar and add it again at any time.
-        </p>
-
-        <div class="sub-buttons" id="subButtons">
-          <a id="appleBtn" class="sub-btn" href="webcal://calendar.google.com/calendar/ical/d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc%40group.calendar.google.com/public/basic.ics">
-            <span>Apple (iPhone, iPad, Mac)</span>
-            <span>↗</span>
-          </a>
-          <a id="windowsBtn" class="sub-btn" href="https://calendar.google.com/calendar/r?cid=d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc@group.calendar.google.com" target="_blank" rel="noopener noreferrer">
-            <span>Google Calendar (Web / Windows)</span>
-            <span>↗</span>
-          </a>
-          <a id="androidBtn" class="sub-btn" href="https://calendar.google.com/calendar/r?cid=d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc@group.calendar.google.com" target="_blank" rel="noopener noreferrer">
-            <span>Android</span>
-            <span>↗</span>
-          </a>
-          <button type="button" id="copyUrlBtn" class="sub-btn" data-i18n="btnCopy">
-            Copy direct calendar link (URL)
-          </button>
-        </div>
-
-        <div class="android-hint" id="androidHint">
-          <strong data-i18n="androidHintTitle">Tip for Android:</strong>
-          <span data-i18n="androidHintText">After tapping the button, Google Calendar website will open. Tap ⋮ (three dots in the browser corner) and enable “Desktop site” — the add prompt will appear immediately.</span>
-        </div>
-      </section>
-
-      <!-- Toolbar: View Switcher + Search -->
-      <div class="toolbar">
-        <div class="view-tabs" role="tablist">
-          <button type="button" class="view-tab active" data-view="list" data-i18n="viewList">Agenda</button>
-          <button type="button" class="view-tab" data-view="month" data-i18n="viewMonth">Month Grid</button>
-        </div>
-
-        <div class="toolbar-right">
-          <input type="search" id="searchInput" class="search-input" placeholder="Search events, venues..." data-i18n-placeholder="searchPlaceholder">
-        </div>
-      </div>
-
-      <!-- View 1: Agenda / List -->
-      <section class="agenda-container" id="agendaView">
-        <div class="status-box" data-i18n="loading">Loading events from Google Calendar...</div>
-      </section>
-
-      <!-- View 2: Month Grid -->
-      <section class="month-container" id="monthView">
-        <div class="month-nav">
-          <div class="month-label" id="monthLabel"></div>
-          <div class="month-controls">
-            <button type="button" class="icon-btn" id="prevMonthBtn" aria-label="Previous month">←</button>
-            <button type="button" class="icon-btn" id="todayMonthBtn" data-i18n="btnToday">Today</button>
-            <button type="button" class="icon-btn" id="nextMonthBtn" aria-label="Next month">→</button>
+        <!-- TOP BAR: Public Google Calendar + Subscribe / Telegram / Add -->
+        <section class="ev-top-bar" aria-label="Calendar controls">
+          <div class="ev-google-brand">
+            <span class="ev-google-dot" aria-hidden="true"></span>
+            <span>Public Google Calendar</span>
+            <span class="ev-google-sub">&middot; Tallinn / Estonia</span>
           </div>
-        </div>
 
-        <div class="cal-grid" id="calGrid"></div>
-        <div class="selected-day-panel" id="selectedDayPanel"></div>
-      </section>
+          <div class="ev-actions">
+            <button type="button" class="ev-btn ev-btn--google" id="subToggleBtn" aria-expanded="false" data-ev-i18n="btn_subscribe">
+              + Подписаться
+            </button>
+            <a href="https://t.me/romanivanovevents" target="_blank" rel="noopener" class="ev-btn" data-ev-i18n="btn_telegram">
+              Telegram &#8599;
+            </a>
+            <a href="../add/" class="ev-btn" data-ev-i18n="btn_add_event">
+              + Добавить мероприятие
+            </a>
+          </div>
+        </section>
+
+        <!-- COLLAPSIBLE SUBSCRIBE DRAWER -->
+        <section class="sub-drawer" id="subDrawer" aria-label="Subscribe options">
+          <div class="sub-drawer-row">
+            <a href="webcal://calendar.google.com/calendar/ical/9ae12c53f9d4fa25c39ed784c7ac2ed911aa8b4e38c254fb83179d4b4fd9552d%40group.calendar.google.com/public/basic.ics" class="sub-chip">
+              Apple Calendar (iOS / macOS)
+            </a>
+            <a href="https://calendar.google.com/calendar/render?cid=9ae12c53f9d4fa25c39ed784c7ac2ed911aa8b4e38c254fb83179d4b4fd9552d@group.calendar.google.com" target="_blank" rel="noopener" class="sub-chip">
+              Google Calendar &#8599;
+            </a>
+            <button type="button" class="sub-chip" id="androidHintBtn">
+              Android
+            </button>
+            <button type="button" class="sub-chip" id="copyIcsBtn" data-ev-i18n="btn_copy_ics">
+              Скопировать ссылку (.ics)
+            </button>
+          </div>
+          <div class="sub-android-note" id="androidNote" data-ev-i18n="android_hint">
+            На Android подписка на сторонний календарь подключается один раз через веб-версию Google Календаря (нажмите «Google Calendar ↗» в браузере), после чего события автоматически появятся в приложении на телефоне.
+          </div>
+        </section>
+
+        <!-- STICKY COMPACT MONTH CALENDAR -->
+        <section class="cal-sticky-shell" id="calStickyShell" aria-label="Month navigation">
+          <div class="cal-head">
+            <div class="cal-nav-group">
+              <button type="button" class="cal-arrow" id="prevMonthBtn" aria-label="Previous month">&#8249;</button>
+              <div class="cal-month-label" id="calMonthLabel">—</div>
+              <button type="button" class="cal-arrow" id="nextMonthBtn" aria-label="Next month">&#8250;</button>
+            </div>
+
+            <div class="cal-right-tools">
+              <button type="button" class="cal-today-btn" id="todayBtn" data-ev-i18n="btn_today">Сегодня</button>
+              <input type="search" class="cal-search-input" id="searchInput" placeholder="Поиск событий..." data-ev-placeholder="search_ph">
+            </div>
+          </div>
+
+          <div class="cal-weekdays" id="calWeekdays"></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </section>
+
+        <!-- SCROLLABLE SCHEDULE FEED -->
+        <section class="schedule-shell" id="scheduleFeed" aria-label="Events schedule">
+          <div class="ev-status" id="evStatus">LOADING...</div>
+        </section>
+
+      </div>
     </main>
-
-    <footer class="footer">
-      <a href="../" data-i18n="backHome">← Back to main page</a>
-      <span>romanivanov.ee/events</span>
-    </footer>
   </div>
 
+  <script src="../translation.js"></script>
+  <script src="../shell.js"></script>
   <script>
-    // =========================================================
-    // КОНФИГУРАЦИЯ GOOGLE CALENDAR API v3
-    // =========================================================
-    const CALENDAR_ID = 'd8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc@group.calendar.google.com';
-    const API_KEY = 'AIzaSyCd5z19-bNOSS7PBq0iJpXQc0QPsTM5vuU';
-    const TIMEZONE = 'Europe/Tallinn';
-    const PUBLIC_CAL_URL = `https://calendar.google.com/calendar/r?cid=${CALENDAR_ID}`;
+    (function () {
+      const CALENDAR_ID = '9ae12c53f9d4fa25c39ed784c7ac2ed911aa8b4e38c254fb83179d4b4fd9552d@group.calendar.google.com';
+      const API_KEY = 'AIzaSyCigpbDIAB_sw-5fQfds5hXgzNpIKG4aXI';
+      const ICS_URL = 'https://calendar.google.com/calendar/ical/9ae12c53f9d4fa25c39ed784c7ac2ed911aa8b4e38c254fb83179d4b4fd9552d%40group.calendar.google.com/public/basic.ics';
+      const TIME_ZONE = 'Europe/Tallinn';
+      const START_FROM_ISO = '2026-01-01T00:00:00Z';
 
-    // =========================================================
-    // 1. МУЛЬТИЯЗЫЧНОСТЬ (ET | EN | RU)
-    // =========================================================
-    const I18N = {
-      en: {
-        eyebrow: 'PUBLIC GOOGLE CALENDAR',
-        title: 'EVENTS',
-        btnSubscribe: '+ Subscribe to Calendar',
-        btnAddEvent: '+ Add Event',
-        subDesc: 'Add the events calendar to your device. No personal data is shared, and your subscription is neither tracked nor visible anywhere. You can remove this calendar and add it again at any time.',
-        btnCopy: 'Copy direct calendar link (URL)',
-        btnCopySuccess: 'Link copied!',
-        androidHintTitle: 'Tip for Android:',
-        androidHintText: 'After tapping the button, Google Calendar website will open. Tap ⋮ (three dots in the browser corner) and enable “Desktop site” — the add prompt will appear immediately.',
-        viewList: 'Agenda',
-        viewMonth: 'Month Grid',
-        searchPlaceholder: 'Search events, venues...',
-        loading: 'Loading events from Google Calendar...',
-        empty: 'No upcoming events found.',
-        error: 'Could not load events right now. You can open the calendar directly via the Subscribe button above.',
-        todayBadge: 'Today',
-        tomorrowBadge: 'Tomorrow',
-        allDay: 'All day',
-        btnToday: 'Today',
-        openInGcal: 'Add to my Google Calendar ↗',
-        openMap: 'Google Maps ↗',
-        noEventsDay: 'No events scheduled on this day.',
-        backHome: '← Back to main page',
-        weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-        locale: 'en-GB'
-      },
-      et: {
-        eyebrow: 'AVALIK GOOGLE KALENDER',
-        title: 'EVENTS',
-        btnSubscribe: '+ Telli kalender',
-        btnAddEvent: '+ Lisa üritus',
-        subDesc: 'Lisa ürituste kalender oma seadmesse. Isikuandmeid ei edastata ning sinu tellimust ei salvestata ega kuvata kusagil. Saad selle kalendri igal ajal eemaldada ja uuesti lisada.',
-        btnCopy: 'Kopeeri kalendri otselink (URL)',
-        btnCopySuccess: 'Link on kopeeritud!',
-        androidHintTitle: 'Vihje Androidi kasutajale:',
-        androidHintText: 'Pärast nupule vajutamist avaneb Google Kalendri veebileht. Vajuta brauseri nurgas ⋮ (kolm punkti) ja lülita sisse „Arvutisait“ — kohe ilmub lisamise aken.',
-        viewList: 'Kava',
-        viewMonth: 'Kuuvaade',
-        searchPlaceholder: 'Otsi üritusi, kohti...',
-        loading: 'Ürituste laadimine Google Kalendrist...',
-        empty: 'Tulevasi üritusi ei leitud.',
-        error: 'Ürituste laadimine ebaõnnestus. Saad avada kalendri otse ülaloleva nupu kaudu.',
-        todayBadge: 'Täna',
-        tomorrowBadge: 'Homme',
-        allDay: 'Terve päev',
-        btnToday: 'Täna',
-        openInGcal: 'Lisa oma Google Kalendrisse ↗',
-        openMap: 'Google Maps ↗',
-        noEventsDay: 'Sellel päeval üritusi ei toimu.',
-        backHome: '← Tagasi avalehele',
-        weekdays: ['E', 'T', 'K', 'N', 'R', 'L', 'P'],
-        locale: 'et-EE'
-      },
-      ru: {
-        eyebrow: 'ПУБЛИЧНЫЙ GOOGLE КАЛЕНДАРЬ',
-        title: 'EVENTS',
-        btnSubscribe: '+ Подписаться на календарь',
-        btnAddEvent: '+ Добавить мероприятие',
-        subDesc: 'Добавьте календарь мероприятий на своё устройство. Никакие личные данные не передаются, ваша подписка нигде не учитывается и не отображается. В любое время вы можете удалить календарь и добавить его вновь.',
-        btnCopy: 'Скопировать прямую ссылку на календарь (URL)',
-        btnCopySuccess: 'Ссылка скопирована!',
-        androidHintTitle: 'Подсказка для Android:',
-        androidHintText: 'После нажатия на кнопку откроется сайт Google Календаря. Нажмите ⋮ (три точки в углу браузера) и включите «Версия для ПК» — сразу появится окно добавления.',
-        viewList: 'Афиша',
-        viewMonth: 'Календарь',
-        searchPlaceholder: 'Поиск по названию, месту...',
-        loading: 'Загрузка мероприятий из Google Календаря...',
-        empty: 'Предстоящих мероприятий не найдено.',
-        error: 'Не удалось загрузить события. Вы можете открыть календарь напрямую через кнопку подписки выше.',
-        todayBadge: 'Сегодня',
-        tomorrowBadge: 'Завтра',
-        allDay: 'Весь день',
-        btnToday: 'Сегодня',
-        openInGcal: 'Добавить в свой Google Календарь ↗',
-        openMap: 'Google Maps ↗',
-        noEventsDay: 'На этот день мероприятий не запланировано.',
-        backHome: '← На главную',
-        weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
-        locale: 'ru-RU'
-      }
-    };
-
-    let currentLang = 'en';
-    let currentView = 'list';
-    let allEvents = [];
-    let currentMonthDate = new Date();
-    currentMonthDate.setDate(1);
-    let selectedDateKey = getTallinnDateKey(new Date());
-
-    function detectInitialLang() {
-      const saved = localStorage.getItem('ri_site_lang');
-      if (saved && I18N[saved]) return saved;
-      const browserLang = (navigator.language || '').toLowerCase().slice(0, 2);
-      if (I18N[browserLang]) return browserLang;
-      return 'en';
-    }
-
-    function t(key) {
-      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
-    }
-
-    function applyLang(lang) {
-      currentLang = I18N[lang] ? lang : 'en';
-      localStorage.setItem('ri_site_lang', currentLang);
-      document.documentElement.lang = currentLang;
-
-      document.querySelectorAll('.lang-btn[data-lang]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.lang === currentLang);
-      });
-
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        el.textContent = t(key);
-      });
-
-      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-        const key = el.getAttribute('data-i18n-placeholder');
-        el.setAttribute('placeholder', t(key));
-      });
-
-      renderAll();
-    }
-
-    document.querySelectorAll('.lang-btn[data-lang]').forEach(btn => {
-      btn.addEventListener('click', () => applyLang(btn.dataset.lang));
-    });
-
-    // =========================================================
-    // 2. ПАНЕЛЬ ПОДПИСКИ НА КАЛЕНДАРЬ
-    // =========================================================
-    const toggleSubscribeBtn = document.getElementById('toggleSubscribeBtn');
-    const subscribePanel = document.getElementById('subscribePanel');
-    const androidBtn = document.getElementById('androidBtn');
-    const androidHint = document.getElementById('androidHint');
-    const copyUrlBtn = document.getElementById('copyUrlBtn');
-
-    toggleSubscribeBtn.addEventListener('click', () => {
-      subscribePanel.classList.toggle('is-open');
-    });
-
-    const isAndroid = /Android/i.test(navigator.userAgent);
-    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-      (/Macintosh/.test(navigator.userAgent) && 'ontouchend' in document);
-
-    if (isIOS) {
-      document.getElementById('appleBtn').classList.add('is-recommended');
-    } else if (isAndroid) {
-      androidBtn.classList.add('is-recommended');
-      androidHint.classList.add('is-visible');
-    } else {
-      document.getElementById('windowsBtn').classList.add('is-recommended');
-    }
-
-    androidBtn.addEventListener('click', () => {
-      androidHint.classList.add('is-visible');
-    });
-
-    copyUrlBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(PUBLIC_CAL_URL);
-        copyUrlBtn.textContent = t('btnCopySuccess');
-        setTimeout(() => {
-          copyUrlBtn.textContent = t('btnCopy');
-        }, 2500);
-      } catch (e) {
-        prompt('URL:', PUBLIC_CAL_URL);
-      }
-    });
-
-    // =========================================================
-    // 3. ПЕРЕКЛЮЧЕНИЕ ВИДА (АФИША / МЕСЯЦ) И ПОИСК
-    // =========================================================
-    const agendaView = document.getElementById('agendaView');
-    const monthView = document.getElementById('monthView');
-    const searchInput = document.getElementById('searchInput');
-
-    document.querySelectorAll('.view-tab[data-view]').forEach(tab => {
-      tab.addEventListener('click', () => {
-        currentView = tab.dataset.view;
-        document.querySelectorAll('.view-tab').forEach(b => b.classList.remove('active'));
-        tab.classList.add('active');
-
-        if (currentView === 'list') {
-          agendaView.style.display = 'flex';
-          monthView.classList.remove('is-active');
-        } else {
-          agendaView.style.display = 'none';
-          monthView.classList.add('is-active');
+      const EV_I18N = {
+        ru: {
+          btn_subscribe: '+ Подписаться',
+          btn_telegram: 'Telegram ↗',
+          btn_add_event: '+ Добавить мероприятие',
+          btn_copy_ics: 'Скопировать ссылку (.ics)',
+          btn_copied: 'Ссылка скопирована ✓',
+          android_hint: 'На Android подписка на сторонний календарь подключается один раз через веб-версию Google Календаря (нажмите «Google Calendar ↗» в браузере), после чего события автоматически появятся в приложении на телефоне.',
+          btn_today: 'Сегодня',
+          search_ph: 'Поиск событий...',
+          weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
+          months: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
+          loading: 'ЗАГРУЗКА РАСПИСАНИЯ...',
+          empty: 'СОБЫТИЯ НЕ НАЙДЕНЫ',
+          error: 'НЕ УДАЛОСЬ ЗАГРУЗИТЬ КАЛЕНДАРЬ',
+          all_day: 'Весь день',
+          today_tag: 'Сегодня',
+          no_events_day: 'На этот день мероприятий не запланировано',
+          add_to_gcal: 'Добавить в мой Google Календарь ↗',
+          open_maps: 'Google Maps ↗'
+        },
+        en: {
+          btn_subscribe: '+ Subscribe',
+          btn_telegram: 'Telegram ↗',
+          btn_add_event: '+ Add event',
+          btn_copy_ics: 'Copy link (.ics)',
+          btn_copied: 'Link copied ✓',
+          android_hint: 'On Android, subscribe once via the web version of Google Calendar (tap “Google Calendar ↗” in your browser), and events will automatically sync to your phone app.',
+          btn_today: 'Today',
+          search_ph: 'Search events...',
+          weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+          loading: 'LOADING SCHEDULE...',
+          empty: 'NO EVENTS FOUND',
+          error: 'FAILED TO LOAD CALENDAR',
+          all_day: 'All day',
+          today_tag: 'Today',
+          no_events_day: 'No events scheduled for this date',
+          add_to_gcal: 'Add to my Google Calendar ↗',
+          open_maps: 'Google Maps ↗'
+        },
+        et: {
+          btn_subscribe: '+ Telli kalender',
+          btn_telegram: 'Telegram ↗',
+          btn_add_event: '+ Lisa sündmus',
+          btn_copy_ics: 'Kopeeri link (.ics)',
+          btn_copied: 'Link kopeeritud ✓',
+          android_hint: 'Androidis saab kalendri tellida ühe korra Google Kalendri veebiversioonis (vajuta brauseris „Google Calendar ↗“), misjärel ilmuvad sündmused automaatselt telefoni äppi.',
+          btn_today: 'Täna',
+          search_ph: 'Otsi sündmusi...',
+          weekdays: ['E', 'T', 'K', 'N', 'R', 'L', 'P'],
+          months: ['Jaanuar', 'Veebruar', 'Märts', 'Aprill', 'Mai', 'Juuni', 'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember'],
+          loading: 'AJAKAVA LAADIMINE...',
+          empty: 'SÜNDMUSI EI LEITUD',
+          error: 'KALENDRI LAADIMINE EBAÕNNESTUS',
+          all_day: 'Terve päev',
+          today_tag: 'Täna',
+          no_events_day: 'Selleks päevaks pole sündmusi lisatud',
+          add_to_gcal: 'Lisa minu Google Kalendrisse ↗',
+          open_maps: 'Google Maps ↗'
         }
-        renderAll();
-      });
-    });
+      };
 
-    searchInput.addEventListener('input', () => renderAll());
+      const calStickyShell = document.getElementById('calStickyShell');
+      const calMonthLabel = document.getElementById('calMonthLabel');
+      const calWeekdays = document.getElementById('calWeekdays');
+      const calGrid = document.getElementById('calGrid');
+      const prevMonthBtn = document.getElementById('prevMonthBtn');
+      const nextMonthBtn = document.getElementById('nextMonthBtn');
+      const todayBtn = document.getElementById('todayBtn');
+      const searchInput = document.getElementById('searchInput');
+      const scheduleFeed = document.getElementById('scheduleFeed');
+      const subToggleBtn = document.getElementById('subToggleBtn');
+      const subDrawer = document.getElementById('subDrawer');
+      const androidHintBtn = document.getElementById('androidHintBtn');
+      const androidNote = document.getElementById('androidNote');
+      const copyIcsBtn = document.getElementById('copyIcsBtn');
 
-    // =========================================================
-    // 4. УТИЛИТЫ ДАТ И БЕЗОПАСНЫЙ РЕНДЕР ОПИСАНИЙ
-    // =========================================================
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+      function getLang() {
+        return document.documentElement.lang || 'en';
+      }
 
-    function getTallinnDateKey(dateObj) {
-      const parts = new Intl.DateTimeFormat('en-CA', {
-        timeZone: TIMEZONE,
+      function t(key) {
+        const lang = getLang();
+        return (EV_I18N[lang] && EV_I18N[lang][key]) || EV_I18N.en[key] || key;
+      }
+
+      // =========================================================
+      // DATE HELPERS (EUROPE/TALLINN)
+      // =========================================================
+      const tallinnDateFmt = new Intl.DateTimeFormat('en-CA', {
+        timeZone: TIME_ZONE,
         year: 'numeric',
         month: '2-digit',
         day: '2-digit'
-      }).formatToParts(dateObj);
-      const map = {};
-      parts.forEach(p => { map[p.type] = p.value; });
-      return `${map.year}-${map.month}-${map.day}`;
-    }
+      });
 
-    function formatTimeTallinn(dateObj) {
-      return new Intl.DateTimeFormat('en-GB', {
-        timeZone: TIMEZONE,
+      const tallinnTimeFmt = new Intl.DateTimeFormat('et-EE', {
+        timeZone: TIME_ZONE,
         hour: '2-digit',
         minute: '2-digit',
         hour12: false
-      }).format(dateObj);
-    }
+      });
 
-    function formatDayHeading(dateKey) {
-      const [y, m, d] = dateKey.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
-      return new Intl.DateTimeFormat(t('locale'), {
-        timeZone: TIMEZONE,
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long'
-      }).format(dt);
-    }
-
-    function sanitizeDescriptionHtml(rawHtml) {
-      if (!rawHtml) return '';
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(`<div>${rawHtml}</div>`, 'text/html');
-      const allowedTags = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'DEL', 'A', 'BR', 'BLOCKQUOTE', 'P', 'DIV']);
-
-      function cleanNode(node) {
-        if (node.nodeType === Node.TEXT_NODE) {
-          return escapeHtml(node.textContent);
-        }
-        if (node.nodeType !== Node.ELEMENT_NODE) {
-          return '';
-        }
-
-        const tag = node.tagName.toUpperCase();
-        const childrenHtml = Array.from(node.childNodes).map(cleanNode).join('');
-
-        if (!allowedTags.has(tag)) {
-          return childrenHtml;
-        }
-        if (tag === 'BR') return '<br>';
-        if (tag === 'A') {
-          const href = node.getAttribute('href') || '';
-          if (/^https?:\/\//i.test(href)) {
-            return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${childrenHtml}</a>`;
-          }
-          return childrenHtml;
-        }
-        if (tag === 'P' || tag === 'DIV') {
-          return childrenHtml ? `${childrenHtml}\n` : '';
-        }
-        const lower = tag.toLowerCase();
-        return `<${lower}>${childrenHtml}</${lower}>`;
+      function toTallinnDateKey(dateObj) {
+        return tallinnDateFmt.format(dateObj); // YYYY-MM-DD
       }
 
-      return cleanNode(doc.body.firstChild).trim();
-    }
-
-    function parseCalendarItem(item) {
-      const isAllDay = Boolean(item.start && item.start.date && !item.start.dateTime);
-      let startObj, endObj, dateKey, timeLabel;
-
-      if (isAllDay) {
-        dateKey = item.start.date;
+      function addDaysToKey(dateKey, deltaDays) {
         const [y, m, d] = dateKey.split('-').map(Number);
-        startObj = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
-        endObj = startObj;
-        timeLabel = t('allDay');
-      } else {
-        startObj = new Date(item.start.dateTime);
-        endObj = item.end && item.end.dateTime ? new Date(item.end.dateTime) : startObj;
-        dateKey = getTallinnDateKey(startObj);
-        const startStr = formatTimeTallinn(startObj);
-        const endStr = formatTimeTallinn(endObj);
-        timeLabel = (startStr === endStr) ? startStr : `${startStr} – ${endStr}`;
+        const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+        return dt.toISOString().slice(0, 10);
       }
 
-      return {
-        id: item.id,
-        title: item.summary || 'Untitled event',
-        location: item.location || '',
-        description: item.description || '',
-        htmlLink: item.htmlLink || PUBLIC_CAL_URL,
-        isAllDay,
-        startObj,
-        endObj,
-        dateKey,
-        timeLabel
-      };
-    }
+      function parseDateKey(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        return { year: y, month: m - 1, day: d };
+      }
 
-    function getFilteredEvents() {
-      const q = searchInput.value.trim().toLowerCase();
-      if (!q) return allEvents;
-      return allEvents.filter(ev =>
-        ev.title.toLowerCase().includes(q) ||
-        ev.location.toLowerCase().includes(q) ||
-        ev.description.toLowerCase().includes(q)
-      );
-    }
+      function formatDisplayDate(dateKey) {
+        const { year, month, day } = parseDateKey(dateKey);
+        const lang = getLang();
+        const locale = lang === 'ru' ? 'ru-RU' : (lang === 'et' ? 'et-EE' : 'en-GB');
+        const dt = new Date(Date.UTC(year, month, day, 12, 0, 0));
 
-    // =========================================================
-    // 5. РЕНДЕР КАРТОЧКИ СОБЫТИЯ И СПИСКА (AGENDA)
-    // =========================================================
-    function buildEventCardHtml(ev) {
-      const cleanDesc = sanitizeDescriptionHtml(ev.description);
-      const mapUrl = ev.location
-        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location)}`
-        : '';
+        const dateStr = new Intl.DateTimeFormat(locale, {
+          timeZone: 'UTC',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(dt);
 
-      return `
-        <article class="event-card" data-event-id="${escapeHtml(ev.id)}">
-          <div class="event-summary" role="button" tabindex="0" aria-expanded="false">
-            <div class="event-time">${escapeHtml(ev.isAllDay ? t('allDay') : ev.timeLabel)}</div>
-            <div class="event-main">
-              <h3 class="event-title">${escapeHtml(ev.title)}</h3>
-              ${ev.location ? `<div class="event-location">⚲ ${escapeHtml(ev.location)}</div>` : ''}
-            </div>
-            <div class="event-toggle" aria-hidden="true">+</div>
-          </div>
-          <div class="event-details">
-            ${cleanDesc ? `<div class="event-desc">${cleanDesc}</div>` : ''}
-            <div class="event-links">
-              <a href="${escapeHtml(ev.htmlLink)}" target="_blank" rel="noopener noreferrer" class="mini-link">
-                ${escapeHtml(t('openInGcal'))}
-              </a>
-              ${mapUrl ? `<a href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer" class="mini-link">${escapeHtml(t('openMap'))}</a>` : ''}
-            </div>
-          </div>
-        </article>
-      `;
-    }
+        const weekdayStr = new Intl.DateTimeFormat(locale, {
+          timeZone: 'UTC',
+          weekday: 'long'
+        }).format(dt);
 
-    function attachCardListeners(container) {
-      container.querySelectorAll('.event-summary').forEach(summary => {
-        const toggle = () => {
-          const card = summary.closest('.event-card');
-          const expanded = card.classList.toggle('is-expanded');
-          summary.setAttribute('aria-expanded', String(expanded));
-        };
-        summary.addEventListener('click', toggle);
-        summary.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            toggle();
+        return { dateStr, weekdayStr };
+      }
+
+      const todayKey = toTallinnDateKey(new Date());
+      const todayParts = parseDateKey(todayKey);
+
+      let viewYear = todayParts.year;
+      let viewMonth = todayParts.month;
+      let selectedDateKey = todayKey;
+      let searchQuery = '';
+      let rawEvents = [];
+      let eventsByDateMap = new Map(); // dateKey -> array of event occurrences
+      let isProgrammaticScroll = false;
+      let scrollUnlockTimer = null;
+
+      // =========================================================
+      // SYNC STICKY OFFSET WITH HEADER HEIGHT
+      // =========================================================
+      function updateStickyMetrics() {
+        const headerEl = document.querySelector('.site-header');
+        const headerH = headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 64;
+        document.documentElement.style.setProperty('--header-offset', `${headerH}px`);
+
+        const calH = calStickyShell ? Math.round(calStickyShell.getBoundingClientRect().height) : 250;
+        const totalOffset = headerH + calH + 14;
+        document.querySelectorAll('.day-group').forEach(el => {
+          el.style.scrollMarginTop = `${totalOffset}px`;
+        });
+      }
+
+      window.addEventListener('resize', updateStickyMetrics);
+
+      // =========================================================
+      // FETCH ALL EVENTS FROM 01.01.2026 ONWARD
+      // =========================================================
+      async function fetchCalendarEvents() {
+        scheduleFeed.innerHTML = `<div class="ev-status">${t('loading')}</div>`;
+
+        const encodedId = encodeURIComponent(CALENDAR_ID);
+        const items = [];
+        let pageToken = '';
+
+        try {
+          do {
+            const tokenPart = pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : '';
+            const url = `https://www.googleapis.com/calendar/v3/calendars/${encodedId}/events?key=${API_KEY}&singleEvents=true&orderBy=startTime&timeMin=${encodeURIComponent(START_FROM_ISO)}&maxResults=250${tokenPart}`;
+
+            const res = await fetch(url);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+
+            if (Array.isArray(data.items)) {
+              items.push(...data.items);
+            }
+            pageToken = data.nextPageToken || '';
+          } while (pageToken);
+
+          rawEvents = items.filter(ev => ev.status !== 'cancelled');
+          rebuildDataAndUI(true);
+        } catch (err) {
+          console.error('Calendar fetch error:', err);
+          scheduleFeed.innerHTML = `<div class="ev-status">${t('error')}</div>`;
+        }
+      }
+
+      // =========================================================
+      // EXPAND MULTI-DAY EVENTS INTO PER-DAY OCCURRENCES (+1 EACH DAY)
+      // =========================================================
+      function buildEventsByDate(eventsList, filterText) {
+        const map = new Map();
+        const q = (filterText || '').trim().toLowerCase();
+
+        eventsList.forEach(ev => {
+          const title = (ev.summary || '(Untitled event)').trim();
+          const description = (ev.description || '').trim();
+          const location = (ev.location || '').trim();
+
+          if (q) {
+            const haystack = `${title} ${description} ${location}`.toLowerCase();
+            if (!haystack.includes(q)) return;
+          }
+
+          const isAllDay = Boolean(ev.start && ev.start.date && !ev.start.dateTime);
+          let startKey = '';
+          let endKeyInclusive = '';
+          let timeLabel = '';
+
+          if (isAllDay) {
+            startKey = ev.start.date; // YYYY-MM-DD
+            const rawEnd = (ev.end && ev.end.date) ? ev.end.date : addDaysToKey(startKey, 1);
+            // В Google Calendar end.date для all-day событий исключительный (следующий день)
+            endKeyInclusive = addDaysToKey(rawEnd, -1);
+            if (endKeyInclusive < startKey) endKeyInclusive = startKey;
+            timeLabel = t('all_day');
+          } else if (ev.start && ev.start.dateTime) {
+            const startDt = new Date(ev.start.dateTime);
+            startKey = toTallinnDateKey(startDt);
+            const startTimeStr = tallinnTimeFmt.format(startDt);
+
+            if (ev.end && ev.end.dateTime) {
+              const endDt = new Date(ev.end.dateTime);
+              // Если заканчивается ровно в 00:00 следующего дня, считаем предыдущий день последним
+              const adjustedEnd = new Date(endDt.getTime() - 1000);
+              endKeyInclusive = toTallinnDateKey(adjustedEnd);
+              if (endKeyInclusive < startKey) endKeyInclusive = startKey;
+              const endTimeStr = tallinnTimeFmt.format(endDt);
+              timeLabel = startKey === endKeyInclusive
+                ? `${startTimeStr} – ${endTimeStr}`
+                : `${startTimeStr}`;
+            } else {
+              endKeyInclusive = startKey;
+              timeLabel = startTimeStr;
+            }
+          } else {
+            return;
+          }
+
+          // Ограничиваем снизу 2026-01-01, если событие началось в конце 2025 и перешло на 2026
+          let cursorKey = startKey < '2026-01-01' ? '2026-01-01' : startKey;
+          let guard = 0;
+
+          while (cursorKey <= endKeyInclusive && guard < 400) {
+            if (!map.has(cursorKey)) map.set(cursorKey, []);
+            map.get(cursorKey).push({
+              id: ev.id,
+              title,
+              description,
+              location,
+              htmlLink: ev.htmlLink || '',
+              isAllDay,
+              timeLabel,
+              sortTime: isAllDay ? '00:00' : timeLabel
+            });
+            cursorKey = addDaysToKey(cursorKey, 1);
+            guard++;
           }
         });
-      });
-    }
 
-    function renderAgendaView(events) {
-      const todayKey = getTallinnDateKey(new Date());
-      const tomorrowDate = new Date();
-      tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-      const tomorrowKey = getTallinnDateKey(tomorrowDate);
+        // Сортировка внутри каждого дня: весь день сверху, далее по времени начала
+        map.forEach(list => {
+          list.sort((a, b) => {
+            if (a.isAllDay !== b.isAllDay) return a.isAllDay ? -1 : 1;
+            return a.sortTime.localeCompare(b.sortTime);
+          });
+        });
 
-      // В афише показываем события начиная с сегодняшнего дня
-      const upcoming = events.filter(ev => ev.dateKey >= todayKey);
-
-      if (upcoming.length === 0) {
-        agendaView.innerHTML = `<div class="status-box">${escapeHtml(t('empty'))}</div>`;
-        return;
+        return map;
       }
 
-      const groups = new Map();
-      upcoming.forEach(ev => {
-        if (!groups.has(ev.dateKey)) groups.set(ev.dateKey, []);
-        groups.get(ev.dateKey).push(ev);
-      });
+      // =========================================================
+      // RENDER STICKY MONTH CALENDAR
+      // =========================================================
+      function renderWeekdays() {
+        const names = t('weekdays');
+        calWeekdays.innerHTML = names.map(w => `<div>${w}</div>`).join('');
+      }
 
-      let html = '';
-      groups.forEach((dayEvents, dateKey) => {
-        let badgeHtml = '';
-        if (dateKey === todayKey) {
-          badgeHtml = `<span class="day-badge">${escapeHtml(t('todayBadge'))}</span>`;
-        } else if (dateKey === tomorrowKey) {
-          badgeHtml = `<span class="day-badge">${escapeHtml(t('tomorrowBadge'))}</span>`;
+      function renderCalendar() {
+        const months = t('months');
+        calMonthLabel.textContent = `${months[viewMonth]} ${viewYear}`;
+
+        const firstDayOfMonth = new Date(Date.UTC(viewYear, viewMonth, 1));
+        // Понедельник = 0 ... Воскресенье = 6
+        const startWeekday = (firstDayOfMonth.getUTCDay() + 6) % 7;
+        const daysInMonth = new Date(Date.UTC(viewYear, viewMonth + 1, 0)).getUTCDate();
+        const prevMonthDays = new Date(Date.UTC(viewYear, viewMonth, 0)).getUTCDate();
+
+        const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < totalCells; i++) {
+          let cellYear = viewYear;
+          let cellMonth = viewMonth;
+          let cellDay = 0;
+          let isOutside = false;
+
+          if (i < startWeekday) {
+            isOutside = true;
+            cellDay = prevMonthDays - startWeekday + i + 1;
+            cellMonth = viewMonth - 1;
+            if (cellMonth < 0) {
+              cellMonth = 11;
+              cellYear--;
+            }
+          } else if (i >= startWeekday + daysInMonth) {
+            isOutside = true;
+            cellDay = i - (startWeekday + daysInMonth) + 1;
+            cellMonth = viewMonth + 1;
+            if (cellMonth > 11) {
+              cellMonth = 0;
+              cellYear++;
+            }
+          } else {
+            cellDay = i - startWeekday + 1;
+          }
+
+          const dateKey = `${cellYear}-${String(cellMonth + 1).padStart(2, '0')}-${String(cellDay).padStart(2, '0')}`;
+          const count = eventsByDateMap.has(dateKey) ? eventsByDateMap.get(dateKey).length : 0;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cal-cell';
+          btn.dataset.dateKey = dateKey;
+
+          if (isOutside) btn.classList.add('is-outside');
+          if (dateKey < todayKey) btn.classList.add('is-past');
+          if (dateKey === todayKey) btn.classList.add('is-today');
+          if (dateKey === selectedDateKey) btn.classList.add('is-active');
+
+          const numSpan = document.createElement('span');
+          numSpan.className = 'cal-day-num';
+          numSpan.textContent = String(cellDay);
+          btn.appendChild(numSpan);
+
+          if (count > 0) {
+            const badge = document.createElement('span');
+            badge.className = 'cal-count-badge';
+            badge.textContent = String(count);
+            btn.appendChild(badge);
+          }
+
+          btn.addEventListener('click', () => {
+            onCalendarDayClick(dateKey);
+          });
+
+          frag.appendChild(btn);
         }
 
-        html += `
-          <div class="day-group">
-            <div class="day-header">
-              <span class="day-date">${escapeHtml(formatDayHeading(dateKey))}</span>
-              ${badgeHtml}
-            </div>
-            ${dayEvents.map(buildEventCardHtml).join('')}
-          </div>
-        `;
-      });
-
-      agendaView.innerHTML = html;
-      attachCardListeners(agendaView);
-    }
-
-    // =========================================================
-    // 6. РЕНДЕР СЕТКИ МЕСЯЦА (MONTH GRID)
-    // =========================================================
-    document.getElementById('prevMonthBtn').addEventListener('click', () => {
-      currentMonthDate.setMonth(currentMonthDate.getMonth() - 1);
-      renderMonthView(getFilteredEvents());
-    });
-
-    document.getElementById('nextMonthBtn').addEventListener('click', () => {
-      currentMonthDate.setMonth(currentMonthDate.getMonth() + 1);
-      renderMonthView(getFilteredEvents());
-    });
-
-    document.getElementById('todayMonthBtn').addEventListener('click', () => {
-      const now = new Date();
-      currentMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
-      selectedDateKey = getTallinnDateKey(now);
-      renderMonthView(getFilteredEvents());
-    });
-
-    function renderMonthView(events) {
-      const year = currentMonthDate.getFullYear();
-      const month = currentMonthDate.getMonth();
-      const todayKey = getTallinnDateKey(new Date());
-
-      const monthLabel = new Intl.DateTimeFormat(t('locale'), {
-        month: 'long',
-        year: 'numeric'
-      }).format(new Date(year, month, 1));
-      document.getElementById('monthLabel').textContent = monthLabel;
-
-      const byDate = new Map();
-      events.forEach(ev => {
-        if (!byDate.has(ev.dateKey)) byDate.set(ev.dateKey, []);
-        byDate.get(ev.dateKey).push(ev);
-      });
-
-      const firstDay = new Date(year, month, 1);
-      // Понедельник = 0 ... Воскресенье = 6
-      const startOffset = (firstDay.getDay() + 6) % 7;
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
-
-      const weekdays = t('weekdays');
-      let gridHtml = weekdays.map(w => `<div class="cal-weekday">${escapeHtml(w)}</div>`).join('');
-
-      for (let i = 0; i < totalCells; i++) {
-        const cellDate = new Date(year, month, 1 - startOffset + i);
-        const cy = cellDate.getFullYear();
-        const cm = String(cellDate.getMonth() + 1).padStart(2, '0');
-        const cd = String(cellDate.getDate()).padStart(2, '0');
-        const cellKey = `${cy}-${cm}-${cd}`;
-
-        const isOther = cellDate.getMonth() !== month;
-        const isToday = cellKey === todayKey;
-        const isSelected = cellKey === selectedDateKey;
-        const dayEvents = byDate.get(cellKey) || [];
-
-        const classes = [
-          'cal-cell',
-          isOther ? 'is-other-month' : '',
-          isToday ? 'is-today' : '',
-          isSelected ? 'is-selected' : ''
-        ].filter(Boolean).join(' ');
-
-        const pillsHtml = dayEvents.slice(0, 2).map(ev =>
-          `<div class="cal-pill">${escapeHtml(ev.title)}</div>`
-        ).join('');
-        const moreHtml = dayEvents.length > 2
-          ? `<div class="cal-more">+${dayEvents.length - 2}</div>`
-          : '';
-        const dotsHtml = dayEvents.length > 0
-          ? `<div class="cal-dot-row">${dayEvents.slice(0, 5).map(() => '<span class="cal-dot"></span>').join('')}</div>`
-          : '';
-
-        gridHtml += `
-          <div class="${classes}" data-date-key="${cellKey}">
-            <div class="cal-day-num">
-              <span>${cellDate.getDate()}</span>
-            </div>
-            ${pillsHtml}
-            ${moreHtml}
-            ${dotsHtml}
-          </div>
-        `;
+        calGrid.innerHTML = '';
+        calGrid.appendChild(frag);
+        updateStickyMetrics();
       }
 
-      const calGrid = document.getElementById('calGrid');
-      calGrid.innerHTML = gridHtml;
+      // =========================================================
+      // FORMAT DESCRIPTION WITH CLICKABLE LINKS
+      // =========================================================
+      function formatDescriptionHtml(rawDesc) {
+        if (!rawDesc) return '';
+        // Если Google уже вернул HTML-теги (<a href...>, <br>, <p>) — санитизируем безопасно
+        const temp = document.createElement('div');
+        temp.innerHTML = rawDesc;
 
-      calGrid.querySelectorAll('.cal-cell').forEach(cell => {
-        cell.addEventListener('click', () => {
-          selectedDateKey = cell.dataset.dateKey;
-          renderMonthView(events);
+        // Удаляем потенциально опасные теги
+        temp.querySelectorAll('script, style, iframe, object, embed').forEach(el => el.remove());
+        temp.querySelectorAll('a').forEach(a => {
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
         });
+
+        let html = temp.innerHTML;
+        // Если в тексте были голые URL вне тегов <a>, превращаем их в ссылки
+        if (!/<a\b/i.test(html)) {
+          html = html
+            .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>')
+            .replace(/\n/g, '<br>');
+        }
+        return html;
+      }
+
+      // =========================================================
+      // RENDER SCHEDULE FEED
+      // =========================================================
+      function renderSchedule() {
+        const sortedKeys = Array.from(eventsByDateMap.keys()).sort();
+
+        // Обязательно включаем todayKey в ленту (даже если сегодня 0 событий),
+        // чтобы пользователь всегда мог мгновенно вернуться на «Сегодня»
+        if (!searchQuery && !sortedKeys.includes(todayKey)) {
+          sortedKeys.push(todayKey);
+          sortedKeys.sort();
+        }
+
+        if (!sortedKeys.length) {
+          scheduleFeed.innerHTML = `<div class="ev-status">${t('empty')}</div>`;
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+
+        sortedKeys.forEach(dateKey => {
+          const dayEvents = eventsByDateMap.get(dateKey) || [];
+          const { dateStr, weekdayStr } = formatDisplayDate(dateKey);
+
+          const section = document.createElement('section');
+          section.className = 'day-group';
+          section.dataset.dateKey = dateKey;
+          if (dateKey < todayKey) section.classList.add('is-past-day');
+          if (dateKey === selectedDateKey) section.classList.add('is-current-focus');
+
+          const header = document.createElement('div');
+          header.className = 'day-header';
+
+          const left = document.createElement('div');
+          left.className = 'day-header-left';
+
+          const titleEl = document.createElement('h2');
+          titleEl.className = 'day-date-title';
+          titleEl.textContent = dateStr;
+
+          const wdEl = document.createElement('span');
+          wdEl.className = 'day-weekday';
+          wdEl.textContent = weekdayStr;
+
+          left.appendChild(titleEl);
+          left.appendChild(wdEl);
+
+          if (dateKey === todayKey) {
+            const todayTag = document.createElement('span');
+            todayTag.className = 'day-today-tag';
+            todayTag.textContent = t('today_tag');
+            left.appendChild(todayTag);
+          }
+
+          header.appendChild(left);
+          section.appendChild(header);
+
+          if (!dayEvents.length) {
+            const emptyNote = document.createElement('div');
+            emptyNote.className = 'day-empty-note';
+            emptyNote.textContent = t('no_events_day');
+            section.appendChild(emptyNote);
+          } else {
+            dayEvents.forEach(ev => {
+              const card = document.createElement('article');
+              card.className = 'event-card';
+
+              const summaryBtn = document.createElement('button');
+              summaryBtn.type = 'button';
+              summaryBtn.className = 'event-summary';
+              summaryBtn.setAttribute('aria-expanded', 'false');
+
+              const timeEl = document.createElement('div');
+              timeEl.className = 'event-time';
+              timeEl.textContent = ev.timeLabel;
+
+              const mainCol = document.createElement('div');
+              mainCol.className = 'event-main-col';
+
+              const evTitleEl = document.createElement('div');
+              evTitleEl.className = 'event-title';
+              evTitleEl.textContent = ev.title;
+              mainCol.appendChild(evTitleEl);
+
+              if (ev.location) {
+                const locEl = document.createElement('div');
+                locEl.className = 'event-loc-inline';
+                locEl.textContent = ev.location;
+                mainCol.appendChild(locEl);
+              }
+
+              const chev = document.createElement('span');
+              chev.className = 'event-chevron';
+              chev.innerHTML = '&#9656;';
+
+              summaryBtn.appendChild(timeEl);
+              summaryBtn.appendChild(mainCol);
+              summaryBtn.appendChild(chev);
+
+              const detailsWrap = document.createElement('div');
+              detailsWrap.className = 'event-details-wrap';
+
+              const detailsInner = document.createElement('div');
+              detailsInner.className = 'event-details-inner';
+
+              const detailsContent = document.createElement('div');
+              detailsContent.className = 'event-details-content';
+
+              if (ev.description) {
+                const descEl = document.createElement('div');
+                descEl.className = 'event-desc';
+                descEl.innerHTML = formatDescriptionHtml(ev.description);
+                detailsContent.appendChild(descEl);
+              }
+
+              const linksRow = document.createElement('div');
+              linksRow.className = 'event-meta-links';
+
+              if (ev.htmlLink) {
+                const gcalLink = document.createElement('a');
+                gcalLink.className = 'event-action-link';
+                gcalLink.href = ev.htmlLink;
+                gcalLink.target = '_blank';
+                gcalLink.rel = 'noopener noreferrer';
+                gcalLink.textContent = t('add_to_gcal');
+                linksRow.appendChild(gcalLink);
+              }
+
+              if (ev.location) {
+                const mapsLink = document.createElement('a');
+                mapsLink.className = 'event-action-link';
+                mapsLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ev.location)}`;
+                mapsLink.target = '_blank';
+                mapsLink.rel = 'noopener noreferrer';
+                mapsLink.textContent = `${t('open_maps')} (${ev.location})`;
+                linksRow.appendChild(mapsLink);
+              }
+
+              if (linksRow.children.length > 0) {
+                detailsContent.appendChild(linksRow);
+              }
+
+              detailsInner.appendChild(detailsContent);
+              detailsWrap.appendChild(detailsInner);
+
+              summaryBtn.addEventListener('click', () => {
+                const expanded = card.classList.toggle('is-expanded');
+                summaryBtn.setAttribute('aria-expanded', String(expanded));
+              });
+
+              card.appendChild(summaryBtn);
+              card.appendChild(detailsWrap);
+              section.appendChild(card);
+            });
+          }
+
+          frag.appendChild(section);
+        });
+
+        scheduleFeed.innerHTML = '';
+        scheduleFeed.appendChild(frag);
+        updateStickyMetrics();
+      }
+
+      // =========================================================
+      // TWO-WAY SYNC: CALENDAR CLICK <-> SCHEDULE SCROLL
+      // =========================================================
+      function setActiveDate(dateKey, syncMonthView) {
+        if (!dateKey) return;
+        selectedDateKey = dateKey;
+
+        const parts = parseDateKey(dateKey);
+        if (syncMonthView && (parts.year !== viewYear || parts.month !== viewMonth)) {
+          viewYear = parts.year;
+          viewMonth = parts.month;
+          renderCalendar();
+        } else {
+          calGrid.querySelectorAll('.cal-cell').forEach(cell => {
+            cell.classList.toggle('is-active', cell.dataset.dateKey === dateKey);
+          });
+        }
+
+        scheduleFeed.querySelectorAll('.day-group').forEach(sec => {
+          sec.classList.toggle('is-current-focus', sec.dataset.dateKey === dateKey);
+        });
+      }
+
+      function scrollToDateInSchedule(dateKey, instant) {
+        const groups = Array.from(scheduleFeed.querySelectorAll('.day-group'));
+        if (!groups.length) return;
+
+        // Ищем точный день или ближайший следующий день в расписании
+        let targetEl = groups.find(el => el.dataset.dateKey === dateKey);
+        if (!targetEl) {
+          targetEl = groups.find(el => el.dataset.dateKey >= dateKey) || groups[groups.length - 1];
+        }
+
+        if (targetEl) {
+          isProgrammaticScroll = true;
+          clearTimeout(scrollUnlockTimer);
+          updateStickyMetrics();
+
+          targetEl.scrollIntoView({
+            behavior: instant ? 'auto' : 'smooth',
+            block: 'start'
+          });
+
+          scrollUnlockTimer = setTimeout(() => {
+            isProgrammaticScroll = false;
+          }, instant ? 120 : 650);
+        }
+      }
+
+      function onCalendarDayClick(dateKey) {
+        setActiveDate(dateKey, true);
+        scrollToDateInSchedule(dateKey, false);
+      }
+
+      // Отслеживание прокрутки расписания -> переключение активной рамки в календаре
+      let scrollTicking = false;
+      window.addEventListener('scroll', () => {
+        if (isProgrammaticScroll || scrollTicking) return;
+        scrollTicking = true;
+
+        requestAnimationFrame(() => {
+          scrollTicking = false;
+          const groups = scheduleFeed.querySelectorAll('.day-group');
+          if (!groups.length) return;
+
+          const calBottom = calStickyShell ? calStickyShell.getBoundingClientRect().bottom : 260;
+          const threshold = calBottom + 28;
+
+          let currentKey = groups[0].dataset.dateKey;
+          for (let i = 0; i < groups.length; i++) {
+            const rect = groups[i].getBoundingClientRect();
+            if (rect.top <= threshold) {
+              currentKey = groups[i].dataset.dateKey;
+            } else {
+              break;
+            }
+          }
+
+          if (currentKey && currentKey !== selectedDateKey) {
+            setActiveDate(currentKey, true);
+          }
+        });
+      }, { passive: true });
+
+      // =========================================================
+      // CONTROLS & LANGUAGE SWITCHING
+      // =========================================================
+      function rebuildDataAndUI(scrollToTodayAfter) {
+        eventsByDateMap = buildEventsByDate(rawEvents, searchQuery);
+        renderWeekdays();
+        renderCalendar();
+        renderSchedule();
+
+        if (scrollToTodayAfter) {
+          setActiveDate(todayKey, true);
+          requestAnimationFrame(() => scrollToDateInSchedule(todayKey, true));
+        }
+      }
+
+      function applyStaticTranslations() {
+        document.querySelectorAll('[data-ev-i18n]').forEach(el => {
+          const key = el.getAttribute('data-ev-i18n');
+          el.textContent = t(key);
+        });
+        document.querySelectorAll('[data-ev-placeholder]').forEach(el => {
+          const key = el.getAttribute('data-ev-placeholder');
+          el.setAttribute('placeholder', t(key));
+        });
+      }
+
+      prevMonthBtn.addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) {
+          viewMonth = 11;
+          viewYear--;
+        }
+        renderCalendar();
       });
 
-      // Панель событий выбранного дня под сеткой
-      const selectedPanel = document.getElementById('selectedDayPanel');
-      const selectedEvents = byDate.get(selectedDateKey) || [];
+      nextMonthBtn.addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) {
+          viewMonth = 0;
+          viewYear++;
+        }
+        renderCalendar();
+      });
 
-      if (selectedEvents.length === 0) {
-        selectedPanel.innerHTML = `
-          <div class="day-header">
-            <span class="day-date">${escapeHtml(formatDayHeading(selectedDateKey))}</span>
-          </div>
-          <div class="status-box">${escapeHtml(t('noEventsDay'))}</div>
-        `;
-      } else {
-        selectedPanel.innerHTML = `
-          <div class="day-header">
-            <span class="day-date">${escapeHtml(formatDayHeading(selectedDateKey))}</span>
-          </div>
-          ${selectedEvents.map(buildEventCardHtml).join('')}
-        `;
-        attachCardListeners(selectedPanel);
-      }
-    }
+      todayBtn.addEventListener('click', () => {
+        viewYear = todayParts.year;
+        viewMonth = todayParts.month;
+        setActiveDate(todayKey, true);
+        scrollToDateInSchedule(todayKey, false);
+      });
 
-    function renderAll() {
-      const filtered = getFilteredEvents();
-      if (currentView === 'list') {
-        renderAgendaView(filtered);
-      } else {
-        renderMonthView(filtered);
-      }
-    }
+      searchInput.addEventListener('input', () => {
+        searchQuery = searchInput.value;
+        rebuildDataAndUI(false);
+      });
 
-    // =========================================================
-    // 7. ЗАГРУЗКА СОБЫТИЙ ИЗ GOOGLE CALENDAR API v3
-    // =========================================================
-    async function fetchCalendarEvents() {
-      const now = new Date();
-      // Забираем события с начала предыдущего месяца (чтобы работала сетка месяца) на 6 месяцев вперёд
-      const timeMin = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString();
-      const timeMax = new Date(now.getFullYear(), now.getMonth() + 6, 1).toISOString();
+      subToggleBtn.addEventListener('click', () => {
+        const isOpen = subDrawer.classList.toggle('is-open');
+        subToggleBtn.classList.toggle('is-active', isOpen);
+        subToggleBtn.setAttribute('aria-expanded', String(isOpen));
+        updateStickyMetrics();
+      });
 
-      const url = new URL(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(CALENDAR_ID)}/events`);
-      url.searchParams.set('key', API_KEY);
-      url.searchParams.set('singleEvents', 'true');
-      url.searchParams.set('orderBy', 'startTime');
-      url.searchParams.set('timeMin', timeMin);
-      url.searchParams.set('timeMax', timeMax);
-      url.searchParams.set('maxResults', '250');
+      androidHintBtn.addEventListener('click', () => {
+        androidNote.classList.toggle('is-open');
+        updateStickyMetrics();
+      });
 
-      try {
-        const res = await fetch(url.toString());
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const items = Array.isArray(data.items) ? data.items : [];
-        allEvents = items
-          .filter(item => item.status !== 'cancelled')
-          .map(parseCalendarItem);
-        renderAll();
-      } catch (err) {
-        console.error('Calendar API error:', err);
-        agendaView.innerHTML = `<div class="status-box">${escapeHtml(t('error'))}</div>`;
-      }
-    }
+      copyIcsBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(ICS_URL);
+          copyIcsBtn.textContent = t('btn_copied');
+          setTimeout(() => {
+            copyIcsBtn.textContent = t('btn_copy_ics');
+          }, 2200);
+        } catch (err) {
+          prompt('ICS URL:', ICS_URL);
+        }
+      });
 
-    applyLang(detectInitialLang());
-    fetchCalendarEvents();
+      window.addEventListener('ri:langchange', () => {
+        applyStaticTranslations();
+        if (rawEvents.length) {
+          rebuildDataAndUI(false);
+        } else {
+          renderWeekdays();
+          renderCalendar();
+        }
+      });
+
+      // Init
+      applyStaticTranslations();
+      renderWeekdays();
+      renderCalendar();
+      fetchCalendarEvents();
+    })();
   </script>
 </body>
 </html>
