@@ -8,3 +8,5 @@ logo_addevent_pure_v01.svg
 #
 logo_cluboc_pure_v01.svg
 logo_spadaefiore_pure_v01.svg
+#
+logo_telegram_official.svg
