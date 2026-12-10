@@ -116,6 +116,20 @@
       border-bottom-color: currentColor;
     }
 
+    .tg-user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--add-border);
+      background: var(--add-surface);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--add-google-tint);
+    }
+
     /* Main Glass Card */
     .add-card {
       background: var(--add-surface);
@@ -125,24 +139,6 @@
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       box-shadow: var(--add-shadow);
-    }
-
-    /* Identity Bar (TG badge OR Web guest name) */
-    .identity-bar {
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--add-border);
-      background: var(--add-input-bg);
-      margin-bottom: 24px;
-    }
-
-    .tg-user-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--add-google-tint);
     }
 
     .section-title {
@@ -250,24 +246,39 @@
       margin: 0;
     }
 
-    /* Dynamic Sessions & Ticket Links */
+    /* =========================================================
+       DYNAMIC SESSIONS CARD (EXACT TG MINI APP 2x2 LAYOUT)
+       ========================================================= */
     .session-card {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr auto;
-      gap: 10px;
-      align-items: end;
-      padding: 12px;
+      padding: 14px 16px;
       border-radius: 12px;
       border: 1px solid var(--add-border);
       background: var(--add-input-bg);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .session-card .sub-label {
-      display: block;
-      font-size: 12px;
+    .session-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 500;
       color: var(--add-muted);
-      margin-bottom: 4px;
+    }
+
+    .session-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 14px;
+    }
+
+    .session-field label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--add-text);
     }
 
     .ticket-link-row {
@@ -278,32 +289,35 @@
     }
 
     .icon-remove-btn {
-      padding: 9px 12px;
-      border-radius: 9px;
+      padding: 7px 11px;
+      border-radius: 8px;
       border: 1px solid var(--add-border);
       background: transparent;
-      color: var(--add-muted);
+      color: var(--add-danger);
       font-family: inherit;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 500;
       cursor: pointer;
-      transition: color 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease, border-color 0.15s ease;
       white-space: nowrap;
     }
 
     .icon-remove-btn:hover {
-      color: var(--add-danger);
+      background: rgba(255, 107, 107, 0.1);
       border-color: var(--add-danger);
     }
 
     .add-session-btn {
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      justify-content: center;
+      width: 100%;
       gap: 6px;
-      padding: 8px 14px;
-      border-radius: 9px;
-      border: 1px dashed var(--add-border-strong);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px dashed var(--add-google-tint);
       background: transparent;
-      color: var(--add-text);
+      color: var(--add-google-tint);
       font-family: inherit;
       font-size: 13.5px;
       font-weight: 500;
@@ -314,7 +328,6 @@
 
     .add-session-btn:hover {
       background: rgba(138, 180, 248, 0.08);
-      border-color: var(--add-google-tint);
     }
 
     .map-status {
@@ -612,6 +625,15 @@
       display: block;
     }
 
+    /* Bottom Web Guest Block (above submit button) */
+    .web-guest-box {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--add-border);
+      background: var(--add-input-bg);
+    }
+
     /* Submit Button */
     .submit-btn {
       width: 100%;
@@ -747,16 +769,9 @@
         border-radius: 14px;
       }
 
-      .session-card {
-        grid-template-columns: 1fr 1fr;
-      }
-
-      .session-card > div:first-child {
-        grid-column: 1 / -1;
-      }
-
-      .session-card > button {
-        grid-column: 1 / -1;
+      .session-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
       }
 
       .emoji-grid {
@@ -776,24 +791,14 @@
         <a href="../events/" class="add-back-link" data-add-i18n="backToEventsBtn">Перейти к расписанию →</a>
       </div>
       <p class="add-subtitle" data-add-i18n-html="headerSubtitle"></p>
+      <div id="tgIdentityBlock" style="display: none;">
+        <div class="tg-user-badge" id="tgUserBadge"></div>
+      </div>
     </header>
 
     <div class="add-card">
       <!-- ФОРМА -->
       <form id="eventForm" novalidate>
-
-        <!-- ИДЕНТИФИКАЦИЯ: АВТО-ТЕЛЕГРАМ ИЛИ ПОЛЕ ИМЕНИ НА САЙТЕ -->
-        <div class="identity-bar" id="identityBar">
-          <div id="tgIdentityBlock" style="display: none;">
-            <div class="tg-user-badge" id="tgUserBadge"></div>
-          </div>
-
-          <div id="webIdentityBlock" style="display: none;">
-            <label for="webGuestName" class="field-label" data-add-i18n="webGuestLabel"></label>
-            <input type="text" id="webGuestName" data-add-placeholder="webGuestPlaceholder" autocomplete="name">
-            <div class="hint" data-add-i18n="webGuestHint"></div>
-          </div>
-        </div>
 
         <!-- БЛОК 1: ОСНОВНОЕ, ДАТЫ И БИЛЕТЫ -->
         <div class="section-title" data-add-i18n="sec1Title"></div>
@@ -978,6 +983,13 @@
           </label>
         </div>
 
+        <!-- Поле имени для веб-версии (перенесено вниз над кнопкой отправки) -->
+        <div class="web-guest-box" id="webIdentityBlock" style="display: none;">
+          <label for="webGuestName" class="field-label" data-add-i18n="webGuestLabel"></label>
+          <input type="text" id="webGuestName" data-add-placeholder="webGuestPlaceholder" autocomplete="name">
+          <div class="hint" data-add-i18n="webGuestHint"></div>
+        </div>
+
         <div class="form-error-box" id="formErrorBox"></div>
 
         <button type="submit" class="submit-btn" id="submitBtn" data-add-i18n="submitBtn"></button>
@@ -1031,8 +1043,8 @@
   if (!['ru', 'en', 'et'].includes(currentLang)) currentLang = 'ru';
 
   let formRequestId = generateRequestId();
-  let sessions = [{ date: '', startTime: '19:00', endTime: '' }];
-  let ticketLinks = [];
+  let sessions = [{ startDate: '', endDate: '', startTime: '', endTime: '' }];
+  let ticketLinks = [''];
   let attachedFiles = []; // { name, type, base64, previewUrl }
   let autoGeneratedMapUrl = '';
   let savedSelectionRange = null;
@@ -1212,7 +1224,7 @@
   }
 
   // =========================================================
-  // ДАТЫ И СЕАНСЫ
+  // ДАТЫ И СЕАНСЫ (КАК В TELEGRAM MINI APP)
   // =========================================================
   function getTodayIsoDate() {
     const now = new Date();
@@ -1227,25 +1239,33 @@
     sessionsContainer.innerHTML = '';
 
     sessions.forEach((sess, idx) => {
+      const minEndDate = sess.startDate || todayStr;
       const card = document.createElement('div');
       card.className = 'session-card';
       card.innerHTML = `
-        <div>
-          <span class="sub-label">${escHtml(t('dateLabel'))}</span>
-          <input type="date" min="${todayStr}" value="${escHtml(sess.date)}" data-sess-idx="${idx}" data-sess-field="date">
-        </div>
-        <div>
-          <span class="sub-label">${escHtml(t('startTimeLabel'))}</span>
-          <input type="time" value="${escHtml(sess.startTime)}" data-sess-idx="${idx}" data-sess-field="startTime">
-        </div>
-        <div>
-          <span class="sub-label">${escHtml(t('endTimeLabel'))}</span>
-          <input type="time" value="${escHtml(sess.endTime)}" data-sess-idx="${idx}" data-sess-field="endTime">
-        </div>
-        <div>
+        <div class="session-header">
+          <span>${escHtml(t('sessionItemTitle', { num: idx + 1 }))}</span>
           ${sessions.length > 1
             ? `<button type="button" class="icon-remove-btn" data-remove-sess="${idx}">${escHtml(t('removeBtn'))}</button>`
             : ''}
+        </div>
+        <div class="session-grid">
+          <div class="session-field">
+            <label>${escHtml(t('startDateLabel'))} <span class="required">*</span></label>
+            <input type="date" min="${todayStr}" value="${escHtml(sess.startDate)}" data-sess-idx="${idx}" data-sess-field="startDate" required>
+          </div>
+          <div class="session-field">
+            <label>${escHtml(t('endDateLabel'))}</label>
+            <input type="date" min="${minEndDate}" value="${escHtml(sess.endDate)}" data-sess-idx="${idx}" data-sess-field="endDate">
+          </div>
+          <div class="session-field">
+            <label>${escHtml(t('startTimeLabel'))} <span class="required">*</span></label>
+            <input type="time" value="${escHtml(sess.startTime)}" data-sess-idx="${idx}" data-sess-field="startTime" required>
+          </div>
+          <div class="session-field">
+            <label>${escHtml(t('endTimeLabel'))} <span class="required">*</span></label>
+            <input type="time" value="${escHtml(sess.endTime)}" data-sess-idx="${idx}" data-sess-field="endTime" required>
+          </div>
         </div>
       `;
       sessionsContainer.appendChild(card);
@@ -1256,7 +1276,18 @@
     const idx = e.target.getAttribute('data-sess-idx');
     const field = e.target.getAttribute('data-sess-field');
     if (idx !== null && field) {
-      sessions[Number(idx)][field] = e.target.value;
+      const i = Number(idx);
+      sessions[i][field] = e.target.value;
+      if (field === 'startDate') {
+        const endDateInput = sessionsContainer.querySelector(`input[data-sess-idx="${i}"][data-sess-field="endDate"]`);
+        if (endDateInput) {
+          endDateInput.min = e.target.value || getTodayIsoDate();
+          if (sessions[i].endDate && sessions[i].endDate < e.target.value) {
+            sessions[i].endDate = e.target.value;
+            endDateInput.value = e.target.value;
+          }
+        }
+      }
       updatePreview();
     }
   });
@@ -1271,14 +1302,29 @@
   });
 
   addSessionBtn.addEventListener('click', () => {
-    const last = sessions[sessions.length - 1] || { date: '', startTime: '19:00', endTime: '' };
-    sessions.push({ date: last.date, startTime: last.startTime, endTime: last.endTime });
+    const last = sessions[sessions.length - 1] || { startDate: '', endDate: '', startTime: '', endTime: '' };
+    sessions.push({
+      startDate: last.startDate,
+      endDate: last.endDate,
+      startTime: last.startTime,
+      endTime: last.endTime
+    });
     renderSessions();
     updatePreview();
   });
 
+  function formatSingleDateLabel(isoDate, locale) {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString(locale, {
+      day: 'numeric',
+      month: 'long',
+      weekday: 'short'
+    });
+  }
+
   function formatSessionsForPreview() {
-    const valid = sessions.filter(s => s.date);
+    const valid = sessions.filter(s => s.startDate);
     if (!valid.length) {
       return `<b>◷<i> ${escHtml(t('previewDateFallback'))}</i></b>`;
     }
@@ -1286,27 +1332,21 @@
     const localeMap = { ru: 'ru-RU', en: 'en-GB', et: 'et-EE' };
     const loc = localeMap[currentLang] || 'ru-RU';
 
-    // Группировка по дате
-    const grouped = new Map();
-    valid.forEach(s => {
-      const timeStr = s.startTime
+    const lines = valid.map(s => {
+      const startLabel = formatSingleDateLabel(s.startDate, loc);
+      const isMultiDay = Boolean(s.endDate && s.endDate !== s.startDate);
+      const timeRange = s.startTime
         ? (s.endTime ? `${s.startTime}–${s.endTime}` : s.startTime)
         : '';
-      if (!grouped.has(s.date)) grouped.set(s.date, []);
-      if (timeStr) grouped.get(s.date).push(timeStr);
-    });
 
-    const lines = [];
-    grouped.forEach((times, dateStr) => {
-      const [y, m, d] = dateStr.split('-').map(Number);
-      const dt = new Date(y, m - 1, d);
-      const formattedDate = dt.toLocaleDateString(loc, {
-        day: 'numeric',
-        month: 'long',
-        weekday: 'short'
-      });
-      const timesPart = times.length ? `, ${times.join(', ')}` : '';
-      lines.push(`<b>◷<i> ${escHtml(formattedDate + timesPart)}</i></b>`);
+      if (isMultiDay) {
+        const endLabel = formatSingleDateLabel(s.endDate, loc);
+        const timePart = timeRange ? ` (${timeRange})` : '';
+        return `<b>◷<i> ${escHtml(`${startLabel} — ${endLabel}${timePart}`)}</i></b>`;
+      }
+
+      const timesPart = timeRange ? `, ${timeRange}` : '';
+      return `<b>◷<i> ${escHtml(startLabel + timesPart)}</i></b>`;
     });
 
     return lines.join('\n');
@@ -1350,12 +1390,17 @@
 
   function renderTicketLinks() {
     ticketLinksContainer.innerHTML = '';
+    if (ticketLinks.length === 0) {
+      ticketLinks = [''];
+    }
     ticketLinks.forEach((urlVal, idx) => {
       const row = document.createElement('div');
       row.className = 'ticket-link-row';
       row.innerHTML = `
         <input type="text" inputmode="url" value="${escHtml(urlVal)}" placeholder="${escHtml(t('ticketLinkPlaceholder'))}" data-tlink-idx="${idx}">
-        <button type="button" class="icon-remove-btn" data-remove-tlink="${idx}">✕</button>
+        ${ticketLinks.length > 1
+          ? `<button type="button" class="icon-remove-btn" data-remove-tlink="${idx}">✕</button>`
+          : ''}
       `;
       ticketLinksContainer.appendChild(row);
     });
@@ -1371,7 +1416,7 @@
 
   ticketLinksContainer.addEventListener('click', (e) => {
     const idx = e.target.getAttribute('data-remove-tlink');
-    if (idx !== null) {
+    if (idx !== null && ticketLinks.length > 1) {
       ticketLinks.splice(Number(idx), 1);
       renderTicketLinks();
       updatePreview();
@@ -1824,7 +1869,6 @@ ${t('footerChannel')}`
     const html = buildFullPreviewHtml();
     livePreview.innerHTML = html;
 
-    // Подсчёт видимых символов (без HTML-тегов) для лимитов Telegram
     const tmp = document.createElement('div');
     tmp.innerHTML = html;
     const plainLength = (tmp.textContent || '').length;
@@ -1865,12 +1909,22 @@ ${t('footerChannel')}`
     const title = titleInput.value.trim();
     if (!title) return showError(t('errNoTitle'));
 
-    const validSessions = sessions.filter(s => s.date);
-    if (!validSessions.length) return showError(t('errNoSessions'));
+    if (!sessions.length || sessions.some(s => !s.startDate)) {
+      return showError(t('errNoSessions'));
+    }
+    if (sessions.some(s => !s.startTime)) {
+      return showError(t('errNoStartTime'));
+    }
+    if (sessions.some(s => !s.endTime)) {
+      return showError(t('errNoEndTime'));
+    }
 
     const todayStr = getTodayIsoDate();
-    if (validSessions.some(s => s.date < todayStr)) {
+    if (sessions.some(s => s.startDate < todayStr)) {
       return showError(t('errPastDate'));
+    }
+    if (sessions.some(s => s.endDate && s.endDate < s.startDate)) {
+      return showError(t('errEndBeforeStart'));
     }
 
     const mode = getSelectedEntryType();
@@ -1889,12 +1943,19 @@ ${t('footerChannel')}`
     const plainDesc = (descriptionEditor.textContent || '').trim();
     if (!plainDesc) return showError(t('errNoDesc'));
 
-    // Проверка лимита символов
     const tmp = document.createElement('div');
     tmp.innerHTML = buildFullPreviewHtml();
     const plainLen = (tmp.textContent || '').length;
     const limit = attachedFiles.length > 0 ? 1024 : 4096;
     if (plainLen > limit) return showError(t('errTooLong'));
+
+    const normalizedSessions = sessions.map(s => ({
+      date: s.startDate,
+      startDate: s.startDate,
+      endDate: s.endDate || s.startDate,
+      startTime: s.startTime,
+      endTime: s.endTime
+    }));
 
     const links = getTicketLinksData();
     const regUrl = hasRegistrationCheckbox.checked ? normalizeUrl(registrationUrlInput.value) : '';
@@ -1908,7 +1969,7 @@ ${t('footerChannel')}`
       organizer: buildOrganizerPayload(),
       moderatorNote: moderatorNoteInput.value.trim(),
       title: title,
-      sessions: validSessions,
+      sessions: normalizedSessions,
       priceType: isFree ? 'free' : 'paid',
       entryType: mode,
       price: rawPrice,
@@ -1964,8 +2025,8 @@ ${t('footerChannel')}`
   document.getElementById('addAnotherBtn').addEventListener('click', () => {
     formRequestId = generateRequestId();
     eventForm.reset();
-    sessions = [{ date: '', startTime: '19:00', endTime: '' }];
-    ticketLinks = [];
+    sessions = [{ startDate: '', endDate: '', startTime: '', endTime: '' }];
+    ticketLinks = [''];
     attachedFiles = [];
     autoGeneratedMapUrl = '';
     descriptionEditor.innerHTML = '';

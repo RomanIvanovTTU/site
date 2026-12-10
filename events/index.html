@@ -796,6 +796,21 @@
         padding: 10px 12px 14px;
       }
     }
+/* На мобильных устройствах при сворачивании календаря прячем также нижнюю панель кнопок */
+@media (max-width: 768px) {
+  .cal-sticky-shell.is-collapsed .cal-bottom-bar {
+    display: none;
+  }
+
+  .cal-sticky-shell.is-collapsed .sub-drawer {
+    display: none !important;
+  }
+
+  /* Убираем лишний нижний отступ у шапки календаря в свёрнутом виде */
+  .cal-sticky-shell.is-collapsed .cal-head {
+    margin-bottom: 0;
+  }
+}
   </style>
 </head>
 <body data-page="events" data-root="../">
@@ -1632,6 +1647,17 @@
           renderCalendar();
         }
       });
+
+	calCollapseBtn.addEventListener('click', () => {
+	  const collapsed = calStickyShell.classList.toggle('is-collapsed');
+	  calCollapseBtn.setAttribute('aria-expanded', String(!collapsed));
+	  calCollapseLabel.textContent = collapsed ? t('btn_show_cal') : t('btn_hide_cal');
+
+	  if (collapsed && subDrawer) {
+	    subDrawer.classList.remove('is-open');
+	    if (subToggleBtn) subToggleBtn.setAttribute('aria-expanded', 'false');
+	  }
+	});
 
       // Init
       bindScrollSync();
