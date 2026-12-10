@@ -32,8 +32,8 @@
     }
 
     .spada-crest {
-      width: 156px;
-      height: 156px;
+      width: 200px;
+      height: 200px;
       object-fit: contain;
       filter: invert(var(--logo-invert)) drop-shadow(0 0 18px rgba(var(--glow-rgb), 0.16));
       transition: filter 0.45s ease, transform 0.35s ease;
@@ -47,18 +47,21 @@
       font-family: 'IM Fell DW Pica', serif;
       font-size: clamp(34px, 5vw, 52px);
       font-weight: 400;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.06em;
       line-height: 1.08;
-      color: var(--text);
-      text-shadow: 0 0 24px rgba(var(--glow-rgb), 0.18);
+      color: var(--text-muted);
+      text-shadow: 0 0 18px rgba(var(--glow-rgb), 0.1);
+      transition: color 0.45s ease;
     }
 
     .spada-subtitle {
       font-family: 'Great Vibes', cursive;
-      font-size: clamp(24px, 3.2vw, 34px);
+      font-size: clamp(25px, 3.4vw, 36px);
       font-weight: 400;
       line-height: 1.2;
-      color: var(--text-muted);
+      color: var(--text);
+      text-shadow: 0 0 22px rgba(var(--glow-rgb), 0.24);
+      transition: color 0.45s ease;
     }
 
     /* =========================================================
@@ -219,8 +222,8 @@
       }
 
       .spada-crest {
-        width: 128px;
-        height: 128px;
+        width: 164px;
+        height: 164px;
       }
     }
   </style>
@@ -370,7 +373,7 @@
   <script>
     const TRANSLATIONS = {
       ru: {
-        subtitle: 'Студия фехтования и сценического движения',
+        subtitle: 'Клуб физического взаимодействия и Фехтования',
         vid1: '«Spada e Fiore» в передаче «Летний горизонт» на канале ETV+',
         vid2: 'Polymer',
         vid3: 'Брак по расчёту',
@@ -385,7 +388,7 @@
         ytLink: 'Канал на YouTube ↗'
       },
       en: {
-        subtitle: 'Studio of Fencing and Stage Movement',
+        subtitle: 'Club of Physical Interaction and Fencing',
         vid1: '“Spada e Fiore” on the “Letniy Gorizont” show (ETV+)',
         vid2: 'Polymer',
         vid3: 'Marriage of Convenience',
@@ -400,7 +403,7 @@
         ytLink: 'YouTube Channel ↗'
       },
       et: {
-        subtitle: 'Vehklemise ja lavalise liikumise stuudio',
+        subtitle: 'Füüsilise suhtluse ja vehklemise klubi',
         vid1: '«Spada e Fiore» saates «Suvehorisont» kanalil ETV+',
         vid2: 'Polymer',
         vid3: 'Abielu arvestuse järgi',
