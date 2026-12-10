@@ -197,7 +197,7 @@
     }
 
     /* =========================================================
-       STICKY COMPACT MONTH CALENDAR (ALWAYS VISIBLE ON SCROLL)
+       STICKY COMPACT MONTH CALENDAR (COLLAPSIBLE)
        ========================================================= */
     .cal-sticky-shell {
       position: sticky;
@@ -209,7 +209,11 @@
       border: 1px solid var(--ev-rule);
       padding: 12px 18px 14px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-      transition: background-color 0.45s ease, border-color 0.45s ease;
+      transition: background-color 0.45s ease, border-color 0.45s ease, padding 0.25s ease;
+    }
+
+    .cal-sticky-shell.is-collapsed {
+      padding-bottom: 11px;
     }
 
     .cal-head {
@@ -218,6 +222,11 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 10px;
+      transition: margin-bottom 0.25s ease;
+    }
+
+    .cal-sticky-shell.is-collapsed .cal-head {
+      margin-bottom: 0;
     }
 
     .cal-nav-group {
@@ -257,27 +266,62 @@
       text-align: center;
     }
 
+    /* Индикатор активной даты, видимый когда сетка календаря свёрнута */
+    .cal-active-pill {
+      display: none;
+      font-size: 12.5px;
+      font-weight: 400;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      border: 1px solid var(--ev-rule-strong);
+      background: var(--ev-today-bg);
+      padding: 3px 9px;
+      white-space: nowrap;
+    }
+
+    .cal-sticky-shell.is-collapsed .cal-active-pill {
+      display: inline-flex;
+      align-items: center;
+    }
+
     .cal-right-tools {
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .cal-today-btn {
+    .cal-today-btn,
+    .cal-collapse-btn {
       font-family: var(--google-font);
       font-size: 12.5px;
       font-weight: 400;
       color: var(--text);
       background: transparent;
       border: 1px solid var(--ev-rule);
-      padding: 5px 12px;
+      padding: 5px 11px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
       transition: background-color 0.2s ease, border-color 0.2s ease;
     }
 
-    .cal-today-btn:hover {
+    .cal-today-btn:hover,
+    .cal-collapse-btn:hover {
       background: var(--ev-card-hover);
       border-color: var(--ev-rule-strong);
+    }
+
+    .cal-collapse-chevron {
+      display: inline-block;
+      font-size: 11px;
+      line-height: 1;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .cal-sticky-shell.is-collapsed .cal-collapse-chevron {
+      transform: rotate(-90deg);
     }
 
     .cal-search-input {
@@ -288,7 +332,7 @@
       background: var(--ev-card-bg);
       border: 1px solid var(--ev-rule);
       padding: 5px 10px;
-      width: 170px;
+      width: 165px;
       outline: none;
       transition: border-color 0.2s ease, width 0.25s ease;
     }
@@ -299,7 +343,25 @@
 
     .cal-search-input:focus {
       border-color: var(--ev-rule-strong);
-      width: 210px;
+      width: 205px;
+    }
+
+    /* Плавное сворачивание тела календаря */
+    .cal-body-wrap {
+      display: grid;
+      grid-template-rows: 1fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      opacity: 1;
+    }
+
+    .cal-sticky-shell.is-collapsed .cal-body-wrap {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .cal-body-inner {
+      overflow: hidden;
     }
 
     .cal-weekdays {
@@ -669,6 +731,10 @@
         padding: 10px 10px 12px;
       }
 
+      .cal-sticky-shell.is-collapsed {
+        padding-bottom: 10px;
+      }
+
       .cal-head {
         flex-wrap: wrap;
         gap: 8px;
@@ -676,7 +742,7 @@
 
       .cal-month-label {
         font-size: 15px;
-        min-width: 132px;
+        min-width: 124px;
       }
 
       .cal-right-tools {
@@ -686,6 +752,7 @@
 
       .cal-search-input {
         flex: 1;
+        min-width: 0;
         width: auto;
       }
 
@@ -785,23 +852,32 @@
           </div>
         </section>
 
-        <!-- STICKY COMPACT MONTH CALENDAR -->
+        <!-- STICKY COMPACT MONTH CALENDAR (COLLAPSIBLE) -->
         <section class="cal-sticky-shell" id="calStickyShell" aria-label="Month navigation">
           <div class="cal-head">
             <div class="cal-nav-group">
               <button type="button" class="cal-arrow" id="prevMonthBtn" aria-label="Previous month">&#8249;</button>
               <div class="cal-month-label" id="calMonthLabel">—</div>
               <button type="button" class="cal-arrow" id="nextMonthBtn" aria-label="Next month">&#8250;</button>
+              <span class="cal-active-pill" id="calActivePill" title="Current date in schedule">—</span>
             </div>
 
             <div class="cal-right-tools">
               <button type="button" class="cal-today-btn" id="todayBtn" data-ev-i18n="btn_today">Сегодня</button>
               <input type="search" class="cal-search-input" id="searchInput" placeholder="Поиск событий..." data-ev-placeholder="search_ph">
+              <button type="button" class="cal-collapse-btn" id="calCollapseBtn" aria-expanded="true" title="Свернуть / развернуть календарь">
+                <span id="calCollapseLabel" data-ev-i18n="btn_hide_cal">Свернуть</span>
+                <span class="cal-collapse-chevron" aria-hidden="true">&#9662;</span>
+              </button>
             </div>
           </div>
 
-          <div class="cal-weekdays" id="calWeekdays"></div>
-          <div class="cal-grid" id="calGrid"></div>
+          <div class="cal-body-wrap" id="calBodyWrap">
+            <div class="cal-body-inner">
+              <div class="cal-weekdays" id="calWeekdays"></div>
+              <div class="cal-grid" id="calGrid"></div>
+            </div>
+          </div>
         </section>
 
         <!-- SCROLLABLE SCHEDULE FEED -->
@@ -832,6 +908,8 @@
           btn_copied: 'Ссылка скопирована ✓',
           android_hint: 'На Android подписка на сторонний календарь подключается один раз через веб-версию Google Календаря (нажмите «Google Calendar ↗» в браузере), после чего события автоматически появятся в приложении на телефоне.',
           btn_today: 'Сегодня',
+          btn_hide_cal: 'Свернуть',
+          btn_show_cal: 'Календарь',
           search_ph: 'Поиск событий...',
           weekdays: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'],
           months: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'],
@@ -852,6 +930,8 @@
           btn_copied: 'Link copied ✓',
           android_hint: 'On Android, subscribe once via the web version of Google Calendar (tap “Google Calendar ↗” in your browser), and events will automatically sync to your phone app.',
           btn_today: 'Today',
+          btn_hide_cal: 'Hide',
+          btn_show_cal: 'Calendar',
           search_ph: 'Search events...',
           weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
           months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -872,6 +952,8 @@
           btn_copied: 'Link kopeeritud ✓',
           android_hint: 'Androidis saab kalendri tellida ühe korra Google Kalendri veebiversioonis (vajuta brauseris „Google Calendar ↗“), misjärel ilmuvad sündmused automaatselt telefoni äppi.',
           btn_today: 'Täna',
+          btn_hide_cal: 'Peida',
+          btn_show_cal: 'Kalender',
           search_ph: 'Otsi sündmusi...',
           weekdays: ['E', 'T', 'K', 'N', 'R', 'L', 'P'],
           months: ['Jaanuar', 'Veebruar', 'Märts', 'Aprill', 'Mai', 'Juuni', 'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember'],
@@ -888,11 +970,14 @@
 
       const calStickyShell = document.getElementById('calStickyShell');
       const calMonthLabel = document.getElementById('calMonthLabel');
+      const calActivePill = document.getElementById('calActivePill');
       const calWeekdays = document.getElementById('calWeekdays');
       const calGrid = document.getElementById('calGrid');
       const prevMonthBtn = document.getElementById('prevMonthBtn');
       const nextMonthBtn = document.getElementById('nextMonthBtn');
       const todayBtn = document.getElementById('todayBtn');
+      const calCollapseBtn = document.getElementById('calCollapseBtn');
+      const calCollapseLabel = document.getElementById('calCollapseLabel');
       const searchInput = document.getElementById('searchInput');
       const scheduleFeed = document.getElementById('scheduleFeed');
       const subToggleBtn = document.getElementById('subToggleBtn');
@@ -955,12 +1040,18 @@
           year: 'numeric'
         }).format(dt);
 
+        const shortStr = new Intl.DateTimeFormat(locale, {
+          timeZone: 'UTC',
+          day: 'numeric',
+          month: 'short'
+        }).format(dt);
+
         const weekdayStr = new Intl.DateTimeFormat(locale, {
           timeZone: 'UTC',
           weekday: 'long'
         }).format(dt);
 
-        return { dateStr, weekdayStr };
+        return { dateStr, shortStr, weekdayStr };
       }
 
       const todayKey = toTallinnDateKey(new Date());
@@ -969,6 +1060,7 @@
       let viewYear = todayParts.year;
       let viewMonth = todayParts.month;
       let selectedDateKey = todayKey;
+      let isCalendarCollapsed = false;
       let searchQuery = '';
       let rawEvents = [];
       let eventsByDateMap = new Map();
@@ -1113,9 +1205,17 @@
         calWeekdays.innerHTML = names.map(w => `<div>${w}</div>`).join('');
       }
 
+      function updateActivePill(dateKey) {
+        if (!calActivePill || !dateKey) return;
+        const { shortStr } = formatDisplayDate(dateKey);
+        const count = eventsByDateMap.has(dateKey) ? eventsByDateMap.get(dateKey).length : 0;
+        calActivePill.textContent = count > 0 ? `${shortStr} · ${count}` : shortStr;
+      }
+
       function renderCalendar() {
         const months = t('months');
         calMonthLabel.textContent = `${months[viewMonth]} ${viewYear}`;
+        updateActivePill(selectedDateKey);
 
         const firstDayOfMonth = new Date(Date.UTC(viewYear, viewMonth, 1));
         const startWeekday = (firstDayOfMonth.getUTCDay() + 6) % 7;
@@ -1197,17 +1297,13 @@
         const temp = document.createElement('div');
         temp.innerHTML = rawDesc;
 
-        // Удаляем потенциально опасные теги
         temp.querySelectorAll('script, style, iframe, object, embed').forEach(el => el.remove());
 
-        // Всем ссылкам добавляем безопасное открытие в новой вкладке
         temp.querySelectorAll('a').forEach(a => {
           a.setAttribute('target', '_blank');
           a.setAttribute('rel', 'noopener noreferrer');
         });
 
-        // Преобразуем текстовые переносы строк (\n) внутри текстовых узлов в <br>,
-        // даже если в описании уже есть HTML-теги (<a href...>, <b>, <i>)
         const walker = document.createTreeWalker(temp, NodeFilter.SHOW_TEXT, null);
         const textNodes = [];
         let node;
@@ -1224,7 +1320,6 @@
 
           parts.forEach((part, idx) => {
             if (part) {
-              // Если внутри текста встречаются голые URL (вне тега <a>), делаем их кликабельными
               if (txtNode.parentNode && txtNode.parentNode.nodeName !== 'A' && /https?:\/\//i.test(part)) {
                 const urlSplit = part.split(/(https?:\/\/[^\s<]+)/g);
                 urlSplit.forEach(chunk => {
@@ -1251,7 +1346,6 @@
           txtNode.parentNode.replaceChild(frag, txtNode);
         });
 
-        // Для однострочного текста без переносов строк, но с голым URL
         if (!temp.querySelector('a') && /https?:\/\//i.test(temp.textContent)) {
           temp.innerHTML = temp.innerHTML.replace(
             /(https?:\/\/[^\s<]+)/g,
@@ -1430,6 +1524,7 @@
       function setActiveDate(dateKey, syncMonthView) {
         if (!dateKey) return;
         selectedDateKey = dateKey;
+        updateActivePill(dateKey);
 
         const parts = parseDateKey(dateKey);
         if (syncMonthView && (parts.year !== viewYear || parts.month !== viewMonth)) {
@@ -1477,7 +1572,6 @@
         scrollToDateInSchedule(dateKey, false);
       }
 
-      // Отслеживание прокрутки расписания (на .film-scroll-viewport оболочки + window)
       let scrollTicking = false;
       function handleScheduleScroll() {
         if (isProgrammaticScroll || scrollTicking) return;
@@ -1530,6 +1624,11 @@
         }
       }
 
+      function updateCollapseButtonText() {
+        if (!calCollapseLabel) return;
+        calCollapseLabel.textContent = isCalendarCollapsed ? t('btn_show_cal') : t('btn_hide_cal');
+      }
+
       function applyStaticTranslations() {
         document.querySelectorAll('[data-ev-i18n]').forEach(el => {
           const key = el.getAttribute('data-ev-i18n');
@@ -1539,7 +1638,17 @@
           const key = el.getAttribute('data-ev-placeholder');
           el.setAttribute('placeholder', t(key));
         });
+        updateCollapseButtonText();
+        updateActivePill(selectedDateKey);
       }
+
+      calCollapseBtn.addEventListener('click', () => {
+        isCalendarCollapsed = !isCalendarCollapsed;
+        calStickyShell.classList.toggle('is-collapsed', isCalendarCollapsed);
+        calCollapseBtn.setAttribute('aria-expanded', String(!isCalendarCollapsed));
+        updateCollapseButtonText();
+        setTimeout(updateStickyMetrics, 310);
+      });
 
       prevMonthBtn.addEventListener('click', () => {
         viewMonth--;
