@@ -1,7 +1,7 @@
 const EVENTS_TRANSLATIONS = {
   ru: {
-    btn_subscribe: '+ Подписаться',
-    btn_telegram: 'Telegram ↗',
+    btn_subscribe: '+ Подписаться на Весь календарь',
+    btn_telegram: 'Roman Ivanov Events',
     btn_add_event: '+ Добавить мероприятие',
     btn_copy_ics: 'Скопировать ссылку (.ics)',
     btn_copied: 'Ссылка скопирована ✓',
@@ -17,13 +17,13 @@ const EVENTS_TRANSLATIONS = {
     error: 'НЕ УДАЛОСЬ ЗАГРУЗИТЬ КАЛЕНДАРЬ',
     all_day: 'Весь день',
     today_tag: 'Сегодня',
-    no_events_day: 'На этот день  мероприятий не запланировано',
+    no_events_day: 'На этот день мероприятий не запланировано',
     add_to_gcal: 'Добавить в мой Google Календарь ↗',
     open_maps: 'Google Maps ↗'
   },
   en: {
-    btn_subscribe: '+ Subscribe',
-    btn_telegram: 'Telegram ↗',
+    btn_subscribe: '+ Subscribe to Full Calendar',
+    btn_telegram: 'Roman Ivanov Events',
     btn_add_event: '+ Add event',
     btn_copy_ics: 'Copy link (.ics)',
     btn_copied: 'Link copied ✓',
@@ -44,8 +44,8 @@ const EVENTS_TRANSLATIONS = {
     open_maps: 'Google Maps ↗'
   },
   et: {
-    btn_subscribe: '+ Telli kalender',
-    btn_telegram: 'Telegram ↗',
+    btn_subscribe: '+ Telli kogu kalender',
+    btn_telegram: 'Roman Ivanov Events',
     btn_add_event: '+ Lisa sündmus',
     btn_copy_ics: 'Kopeeri link (.ics)',
     btn_copied: 'Link kopeeritud ✓',

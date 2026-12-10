@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,300..600&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../shell.css">
- 
+
   <style>
     :root {
       --ev-font: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -43,7 +43,7 @@
 
     .events-main {
       width: 100%;
-      padding: 20px 0 64px;
+      padding: 16px 0 64px;
       flex: 1;
       display: flex;
       justify-content: center;
@@ -61,143 +61,7 @@
     }
 
     /* =========================================================
-       TOP ACTION BAR (Public Google Calendar + Subscribe / Telegram / Add)
-       ========================================================= */
-    .ev-top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px 16px;
-      padding: 14px 20px;
-      background: var(--ev-sheet-bg);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid var(--ev-rule);
-    }
-
-    .ev-google-brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--google-font);
-      font-size: 14.5px;
-      font-weight: 400;
-      letter-spacing: 0.01em;
-      color: var(--text);
-    }
-
-    .ev-google-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--text);
-      opacity: 0.75;
-      flex-shrink: 0;
-    }
-
-    .ev-google-sub {
-      font-size: 12.5px;
-      color: var(--text-dim);
-      font-weight: 300;
-    }
-
-    .ev-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ev-btn {
-      font-family: var(--ev-font);
-      font-size: 13px;
-      font-weight: 400;
-      letter-spacing: 0.02em;
-      color: var(--text);
-      background: transparent;
-      border: 1px solid var(--ev-rule);
-      padding: 6px 13px;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .ev-btn:hover,
-    .ev-btn.is-active {
-      background: var(--ev-card-hover);
-      border-color: var(--ev-rule-strong);
-      box-shadow: 0 0 18px rgba(var(--glow-rgb), calc(var(--glow-alpha) * 0.45));
-    }
-
-    .ev-btn--google {
-      font-family: var(--google-font);
-    }
-
-    /* Collapsible Subscribe Drawer */
-    .sub-drawer {
-      display: none;
-      padding: 16px 20px;
-      background: var(--ev-sheet-bg);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 1px solid var(--ev-rule);
-      font-family: var(--google-font);
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .sub-drawer.is-open {
-      display: flex;
-    }
-
-    .sub-drawer-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .sub-chip {
-      font-family: var(--google-font);
-      font-size: 13px;
-      font-weight: 400;
-      color: var(--text);
-      background: var(--ev-card-bg);
-      border: 1px solid var(--ev-rule);
-      padding: 7px 14px;
-      text-decoration: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .sub-chip:hover {
-      background: var(--ev-card-hover);
-      border-color: var(--ev-rule-strong);
-    }
-
-    .sub-android-note {
-      display: none;
-      font-size: 13px;
-      line-height: 1.5;
-      color: var(--text-muted);
-      padding: 10px 14px;
-      border-left: 1px solid var(--ev-rule-strong);
-      background: var(--ev-card-bg);
-    }
-
-    .sub-android-note.is-open {
-      display: block;
-    }
-
-    /* =========================================================
-       STICKY COMPACT MONTH CALENDAR (COLLAPSIBLE)
+       STICKY COMPACT MONTH CALENDAR (COLLAPSIBLE + BOTTOM BAR)
        ========================================================= */
     .cal-sticky-shell {
       position: sticky;
@@ -207,13 +71,9 @@
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--ev-rule);
-      padding: 12px 18px 14px;
+      padding: 12px 18px 12px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
       transition: background-color 0.45s ease, border-color 0.45s ease, padding 0.25s ease;
-    }
-
-    .cal-sticky-shell.is-collapsed {
-      padding-bottom: 11px;
     }
 
     .cal-head {
@@ -346,7 +206,7 @@
       width: 205px;
     }
 
-    /* Плавное сворачивание тела календаря */
+    /* Плавное сворачивание сетки чисел */
     .cal-body-wrap {
       display: grid;
       grid-template-rows: 1fr;
@@ -424,14 +284,12 @@
       text-underline-offset: 3px;
     }
 
-    /* Рамка активности выбранного / текущего при прокрутке дня */
     .cal-cell.is-active {
       border-color: var(--ev-selected-border);
       box-shadow: inset 0 0 0 1px var(--ev-selected-border), 0 0 14px rgba(var(--glow-rgb), calc(var(--glow-alpha) * 0.45));
       font-weight: 500;
     }
 
-    /* Кружок с количеством событий в этот день */
     .cal-count-badge {
       min-width: 17px;
       height: 17px;
@@ -449,6 +307,135 @@
 
     .cal-cell.is-past .cal-count-badge {
       opacity: 0.62;
+    }
+
+    /* =========================================================
+       CALENDAR BOTTOM ACTION BAR (ALWAYS VISIBLE, EVEN COLLAPSED)
+       Left: + Подписаться на Весь календарь
+       Center: (TG icon) Roman Ivanov Events
+       Right: + Добавить мероприятие
+       ========================================================= */
+    .cal-bottom-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px 14px;
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--ev-rule);
+      transition: margin-top 0.25s ease;
+    }
+
+    .cal-sticky-shell.is-collapsed .cal-bottom-bar {
+      margin-top: 10px;
+    }
+
+    .cal-bottom-left {
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .cal-bottom-center {
+      display: flex;
+      justify-content: center;
+    }
+
+    .cal-bottom-right {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .ev-btn {
+      font-family: var(--ev-font);
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--ev-rule);
+      padding: 6px 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ev-btn:hover,
+    .ev-btn.is-active {
+      background: var(--ev-card-hover);
+      border-color: var(--ev-rule-strong);
+      box-shadow: 0 0 18px rgba(var(--glow-rgb), calc(var(--glow-alpha) * 0.45));
+    }
+
+    .ev-btn--google {
+      font-family: var(--google-font);
+    }
+
+    .ev-tg-icon {
+      width: 17px;
+      height: 17px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    /* Collapsible Subscribe Drawer inside Sticky Shell */
+    .sub-drawer {
+      display: none;
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--ev-rule);
+      font-family: var(--google-font);
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-drawer.is-open {
+      display: flex;
+    }
+
+    .sub-drawer-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sub-chip {
+      font-family: var(--google-font);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text);
+      background: var(--ev-card-bg);
+      border: 1px solid var(--ev-rule);
+      padding: 6px 13px;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sub-chip:hover {
+      background: var(--ev-card-hover);
+      border-color: var(--ev-rule-strong);
+    }
+
+    .sub-android-note {
+      display: none;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      padding: 9px 13px;
+      border-left: 1px solid var(--ev-rule-strong);
+      background: var(--ev-card-bg);
+    }
+
+    .sub-android-note.is-open {
+      display: block;
     }
 
     /* =========================================================
@@ -478,11 +465,10 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      scroll-margin-top: calc(var(--header-offset) + 275px);
+      scroll-margin-top: calc(var(--header-offset) + 320px);
       transition: opacity 0.25s ease;
     }
 
-    /* Прошедшие дни — чуть более прозрачные, но полностью читаемые */
     .day-group.is-past-day {
       opacity: 0.58;
     }
@@ -617,7 +603,6 @@
       color: var(--text);
     }
 
-    /* Smooth Accordion Body */
     .event-details-wrap {
       display: grid;
       grid-template-rows: 0fr;
@@ -633,12 +618,11 @@
     }
 
     .event-details-content {
-      padding: 4px 16px 16px 142px;
+      padding: 12px 16px 16px 142px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       border-top: 1px solid var(--ev-rule);
-      padding-top: 12px;
     }
 
     .event-desc {
@@ -718,21 +702,31 @@
     /* =========================================================
        RESPONSIVE
        ========================================================= */
+    @media (max-width: 780px) {
+      .cal-bottom-bar {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .cal-bottom-left,
+      .cal-bottom-center,
+      .cal-bottom-right {
+        justify-content: stretch;
+      }
+
+      .cal-bottom-bar .ev-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
     @media (max-width: 720px) {
       .events-main {
         padding: 12px 0 44px;
       }
 
-      .ev-top-bar {
-        padding: 12px 14px;
-      }
-
       .cal-sticky-shell {
-        padding: 10px 10px 12px;
-      }
-
-      .cal-sticky-shell.is-collapsed {
-        padding-bottom: 10px;
+        padding: 10px 10px 10px;
       }
 
       .cal-head {
@@ -810,50 +804,8 @@
     <main class="events-main">
       <div class="events-wrap">
 
-        <!-- TOP BAR: Public Google Calendar + Subscribe / Telegram / Add -->
-        <section class="ev-top-bar" aria-label="Calendar controls">
-          <div class="ev-google-brand">
-            <span class="ev-google-dot" aria-hidden="true"></span>
-            <span>Public Google Calendar</span>
-            <span class="ev-google-sub">&middot; Tallinn / Estonia</span>
-          </div>
-
-          <div class="ev-actions">
-            <button type="button" class="ev-btn ev-btn--google" id="subToggleBtn" aria-expanded="false" data-ev-i18n="btn_subscribe">
-              + Подписаться
-            </button>
-            <a href="https://t.me/romanivanovevents" target="_blank" rel="noopener" class="ev-btn" data-ev-i18n="btn_telegram">
-              Telegram &#8599;
-            </a>
-            <a href="../add/" class="ev-btn" data-ev-i18n="btn_add_event">
-              + Добавить мероприятие
-            </a>
-          </div>
-        </section>
-
-        <!-- COLLAPSIBLE SUBSCRIBE DRAWER -->
-        <section class="sub-drawer" id="subDrawer" aria-label="Subscribe options">
-          <div class="sub-drawer-row">
-            <a href="webcal://calendar.google.com/calendar/ical/d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc%40group.calendar.google.com/public/basic.ics" class="sub-chip">
-              Apple Calendar (iOS / macOS)
-            </a>
-            <a href="https://calendar.google.com/calendar/r?cid=d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc@group.calendar.google.com" target="_blank" rel="noopener" class="sub-chip">
-              Google Calendar &#8599;
-            </a>
-            <button type="button" class="sub-chip" id="androidHintBtn">
-              Android
-            </button>
-            <button type="button" class="sub-chip" id="copyIcsBtn" data-ev-i18n="btn_copy_ics">
-              Скопировать ссылку (.ics)
-            </button>
-          </div>
-          <div class="sub-android-note" id="androidNote" data-ev-i18n="android_hint">
-            На Android подписка на сторонний календарь подключается один раз через веб-версию Google Календаря (нажмите «Google Calendar ↗» в браузере), после чего события автоматически появятся в приложении на телефоне.
-          </div>
-        </section>
-
-        <!-- STICKY COMPACT MONTH CALENDAR (COLLAPSIBLE) -->
-        <section class="cal-sticky-shell" id="calStickyShell" aria-label="Month navigation">
+        <!-- STICKY COMPACT MONTH CALENDAR (COLLAPSIBLE + ALWAYS-VISIBLE ACTION BAR) -->
+        <section class="cal-sticky-shell" id="calStickyShell" aria-label="Month navigation and calendar actions">
           <div class="cal-head">
             <div class="cal-nav-group">
               <button type="button" class="cal-arrow" id="prevMonthBtn" aria-label="Previous month">&#8249;</button>
@@ -876,6 +828,49 @@
             <div class="cal-body-inner">
               <div class="cal-weekdays" id="calWeekdays"></div>
               <div class="cal-grid" id="calGrid"></div>
+            </div>
+          </div>
+
+          <!-- BOTTOM ACTION BAR (REMAINS VISIBLE WHEN CALENDAR IS COLLAPSED) -->
+          <div class="cal-bottom-bar">
+            <div class="cal-bottom-left">
+              <button type="button" class="ev-btn ev-btn--google" id="subToggleBtn" aria-expanded="false" data-ev-i18n="btn_subscribe">
+                + Подписаться на Весь календарь
+              </button>
+            </div>
+
+            <div class="cal-bottom-center">
+              <a href="https://t.me/romanivanovevents" target="_blank" rel="noopener" class="ev-btn">
+                <img src="../assets/logos/logo_telegram_official.svg" alt="Telegram" class="ev-tg-icon">
+                <span data-ev-i18n="btn_telegram">Roman Ivanov Events</span>
+              </a>
+            </div>
+
+            <div class="cal-bottom-right">
+              <a href="../add/" class="ev-btn" data-ev-i18n="btn_add_event">
+                + Добавить мероприятие
+              </a>
+            </div>
+          </div>
+
+          <!-- COLLAPSIBLE SUBSCRIBE DRAWER -->
+          <div class="sub-drawer" id="subDrawer" aria-label="Subscribe options">
+            <div class="sub-drawer-row">
+              <a href="webcal://calendar.google.com/calendar/ical/d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc%40group.calendar.google.com/public/basic.ics" class="sub-chip">
+                Apple Calendar (iOS / macOS)
+              </a>
+              <a href="https://calendar.google.com/calendar/r?cid=d8b47b6ac1b7349288224fb4b0554d79feb3148f7b421d297de9f61b5dbb9dcc@group.calendar.google.com" target="_blank" rel="noopener" class="sub-chip">
+                Google Calendar &#8599;
+              </a>
+              <button type="button" class="sub-chip" id="androidHintBtn">
+                Android
+              </button>
+              <button type="button" class="sub-chip" id="copyIcsBtn" data-ev-i18n="btn_copy_ics">
+                Скопировать ссылку (.ics)
+              </button>
+            </div>
+            <div class="sub-android-note" id="androidNote" data-ev-i18n="android_hint">
+              На Android подписка на сторонний календарь подключается один раз через веб-версию Google Календаря (нажмите «Google Calendar ↗» в браузере), после чего события автоматически появятся в приложении на телефоне.
             </div>
           </div>
         </section>
@@ -1001,14 +996,14 @@
       let scrollUnlockTimer = null;
 
       // =========================================================
-      // SYNC STICKY OFFSET WITH HEADER HEIGHT
+      // SYNC STICKY OFFSET WITH HEADER & CALENDAR HEIGHT
       // =========================================================
       function updateStickyMetrics() {
         const headerEl = document.querySelector('.site-header');
         const headerH = headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 64;
         document.documentElement.style.setProperty('--header-offset', `${headerH}px`);
 
-        const calH = calStickyShell ? Math.round(calStickyShell.getBoundingClientRect().height) : 250;
+        const calH = calStickyShell ? Math.round(calStickyShell.getBoundingClientRect().height) : 295;
         const totalOffset = headerH + calH + 14;
         document.querySelectorAll('.day-group').forEach(el => {
           el.style.scrollMarginTop = `${totalOffset}px`;
@@ -1518,7 +1513,7 @@
           const groups = scheduleFeed.querySelectorAll('.day-group');
           if (!groups.length) return;
 
-          const calBottom = calStickyShell ? calStickyShell.getBoundingClientRect().bottom : 260;
+          const calBottom = calStickyShell ? calStickyShell.getBoundingClientRect().bottom : 310;
           const threshold = calBottom + 36;
 
           let currentKey = groups[0].dataset.dateKey;
