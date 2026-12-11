@@ -1,0 +1,1614 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="negative">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>24h Sector Clock &amp; Live Solar Chronometer — romanivanov.ee</title>
+  <meta name="description" content="Concentric 24-hour and 60-minute symmetric toothed sector time picker and live solar chronometer — romanivanov.ee">
+  <link rel="stylesheet" href="../shell.css">
+
+  <style>
+    :root {
+      --clk-sheet-bg: rgba(5, 5, 7, 0.84);
+      --clk-card-bg: rgba(255, 255, 255, 0.03);
+      --clk-card-hover: rgba(255, 255, 255, 0.085);
+      --clk-rule: rgba(243, 243, 245, 0.16);
+      --clk-rule-strong: rgba(243, 243, 245, 0.48);
+
+      --clk-ring-base: #0d0d11;
+      --clk-sector-fill: rgba(255, 255, 255, 0.025);
+      --clk-sector-stroke: rgba(243, 243, 245, 0.22);
+      --clk-sector-hover: rgba(243, 243, 245, 0.22);
+      --clk-sector-active: #f3f3f5;
+      --clk-active-text: #050507;
+      --clk-preview-digit: rgba(243, 243, 245, 0.56);
+      --clk-label-micro: rgba(243, 243, 245, 0.46);
+      --clk-label-minor: rgba(243, 243, 245, 0.76);
+      --clk-label-major: #f3f3f5;
+      --clk-ring-shadow: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.94)) drop-shadow(0 0 11px rgba(243, 243, 245, 0.22));
+      --clk-hand-shadow: drop-shadow(0 0 4px rgba(0, 0, 0, 0.85));
+
+      /* 7 Discrete Solar Elevation Band Colors */
+      --sun-night: #121a33;
+      --sun-astro: #1c3566;
+      --sun-naut:  #28559a;
+      --sun-civil: #3b82f6;
+      --sun-edge:  #ef4444;
+      --sun-gold:  #f59e0b;
+      --sun-day:   #fde047;
+
+      /* Bottom Legend Swatch Colors */
+      --clk-sun-rise:     #ef4444;
+      --clk-sun-set:      #3b82f6;
+      --clk-sun-noon:     #fb923c;
+      --clk-sun-midnight: #1e3a8a;
+      --clk-sun-midnight-ring: #93c5fd;
+    }
+
+    :root[data-theme="positive"] {
+      --clk-sheet-bg: rgba(244, 243, 239, 0.88);
+      --clk-card-bg: rgba(17, 17, 20, 0.035);
+      --clk-card-hover: rgba(17, 17, 20, 0.08);
+      --clk-rule: rgba(17, 17, 20, 0.16);
+      --clk-rule-strong: rgba(17, 17, 20, 0.48);
+
+      --clk-ring-base: #eeede8;
+      --clk-sector-fill: rgba(17, 17, 20, 0.02);
+      --clk-sector-stroke: rgba(17, 17, 20, 0.22);
+      --clk-sector-hover: rgba(17, 17, 20, 0.16);
+      --clk-sector-active: #111114;
+      --clk-active-text: #f4f3ef;
+      --clk-preview-digit: rgba(17, 17, 20, 0.48);
+      --clk-label-micro: rgba(17, 17, 20, 0.48);
+      --clk-label-minor: rgba(17, 17, 20, 0.76);
+      --clk-label-major: #111114;
+      --clk-ring-shadow: drop-shadow(0 6px 16px rgba(17, 17, 20, 0.25));
+      --clk-hand-shadow: drop-shadow(0 0 3px rgba(244, 243, 239, 0.9));
+
+      --sun-night: #1e293b;
+      --sun-astro: #1e40af;
+      --sun-naut:  #2563eb;
+      --sun-civil: #60a5fa;
+      --sun-edge:  #dc2626;
+      --sun-gold:  #f59e0b;
+      --sun-day:   #facc15;
+
+      --clk-sun-rise:     #dc2626;
+      --clk-sun-set:      #2563eb;
+      --clk-sun-noon:     #ea580c;
+      --clk-sun-midnight: #1e3a8a;
+      --clk-sun-midnight-ring: #f4f3ef;
+    }
+
+    @keyframes clkSubPulse {
+      0%, 100% {
+        opacity: 1;
+        color: var(--text);
+      }
+      50% {
+        opacity: 0.28;
+        color: var(--text-dim);
+      }
+    }
+
+    .clock-main {
+      width: 100%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 20px 0 64px;
+    }
+
+    .clock-card {
+      width: 100%;
+      max-width: 740px;
+      background: var(--clk-sheet-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--clk-rule);
+      padding: 24px 24px 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+      font-family: var(--sys-font);
+      color: var(--text);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.26);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .clock-card-head {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--clk-rule);
+    }
+
+    .clock-card-title {
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .clock-head-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clock-ring-legend {
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .clock-badge-24h {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 2px 9px;
+      border: 1px solid var(--clk-rule-strong);
+      background: var(--clk-card-bg);
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       SCALE SHOWCASE LAYOUT (500 / 250 / 150 / 75)
+       ========================================================= */
+    .scale-showcase {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .scale-primary-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scale-mini-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.28fr 1fr 0.85fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .scale-cell {
+      border: 1px solid var(--clk-rule);
+      background: var(--clk-card-bg);
+      padding: 16px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .scale-cell.is-last-edited {
+      border-color: var(--clk-rule-strong);
+    }
+
+    .scale-cell-body {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scale-tag {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .scale-tag strong {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .solar-meta-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 6px 14px;
+      border: 1px solid var(--clk-rule);
+      background: var(--clk-card-bg);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .solar-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .solar-swatch {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .solar-swatch--midnight {
+      background: var(--clk-sun-midnight);
+      box-shadow: 0 0 0 1px var(--clk-sun-midnight-ring);
+    }
+    .solar-swatch--rise { background: var(--clk-sun-rise); }
+    .solar-swatch--noon { background: var(--clk-sun-noon); }
+    .solar-swatch--set  { background: var(--clk-sun-set); }
+
+    /* =========================================================
+       CONCENTRIC SYMMETRIC-TOOTHED SECTOR DIAL (SVG + READOUT)
+       ========================================================= */
+    .dial-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: var(--dial-size, 500px);
+      max-width: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      flex-shrink: 0;
+    }
+
+    .dial-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+    }
+
+    .dial-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .dial-ring-group {
+      transition: filter 0.22s ease;
+    }
+
+    .dial-ring-group.is-ring-hovered {
+      filter: var(--clk-ring-shadow);
+    }
+
+    .dial-ring-backing {
+      fill: var(--clk-ring-base);
+      stroke: none;
+      pointer-events: none;
+      transition: fill 0.4s ease;
+    }
+
+    .dial-sector {
+      fill: var(--clk-sector-fill);
+      stroke: var(--clk-sector-stroke);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+      cursor: pointer;
+      transition: fill 0.12s ease;
+    }
+
+    .dial-widget--live .dial-sector {
+      cursor: default;
+    }
+
+    @media (hover: hover) {
+      .dial-widget:not(.dial-widget--live) .dial-sector:hover:not(.is-selected) {
+        fill: var(--clk-sector-hover);
+      }
+    }
+
+    .dial-sector.is-selected {
+      fill: var(--clk-sector-active);
+      stroke: var(--clk-sector-active);
+    }
+
+    /* 6-Tier Sector Typography: Hours (micro / minor / major) & Minutes (micro / minor / major) */
+    .dial-sector-label {
+      font-family: var(--sys-font);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+      transition: fill 0.12s ease;
+    }
+
+    .dial-sector-label.is-hour.is-micro {
+      fill: var(--clk-label-micro);
+      font-size: 9.5px;
+    }
+
+    .dial-sector-label.is-hour.is-minor {
+      fill: var(--clk-label-minor);
+      font-size: 12px;
+    }
+
+    .dial-sector-label.is-hour.is-major {
+      fill: var(--clk-label-major);
+      font-size: 15px;
+    }
+
+    .dial-sector-label.is-minute.is-micro {
+      fill: var(--clk-label-micro);
+      font-size: 9.2px;
+    }
+
+    .dial-sector-label.is-minute.is-minor {
+      fill: var(--clk-label-minor);
+      font-size: 11.5px;
+    }
+
+    .dial-sector-label.is-minute.is-major {
+      fill: var(--clk-label-major);
+      font-size: 14px;
+    }
+
+    .dial-widget--compact .dial-sector-label.is-major {
+      font-size: 17px;
+    }
+
+    .dial-sector-label.is-selected {
+      fill: var(--clk-active-text);
+    }
+
+    /* =========================================================
+       LIVE CHRONOMETER: I/T-BAR HANDS, INNER SECOND DOTS & MID SOLAR RING
+       ========================================================= */
+    .dial-t-hand {
+      stroke: var(--text);
+      stroke-width: 2.8;
+      stroke-linecap: butt;
+      fill: none;
+      pointer-events: none;
+      filter: var(--clk-hand-shadow);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
+    }
+
+    .dial-sec-dot {
+      fill: var(--text);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .dial-sec-dot.is-lit {
+      opacity: 1;
+    }
+
+    .dial-solar-band {
+      stroke: none;
+      pointer-events: none;
+    }
+
+    .dial-solar-border {
+      fill: none;
+      stroke: var(--clk-rule);
+      stroke-width: 0.7;
+      pointer-events: none;
+    }
+
+    /* Mode A: Readout inside the open center (500px and 250px) */
+    .dial-readout--center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 24%;
+      height: 24%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--dial-size, 500px) * 0.008);
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .dial-readout--center .dial-digital-time {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--sys-font);
+      font-size: calc(var(--dial-size, 500px) * 0.075);
+      line-height: 1;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dial-readout--center .dial-digital-sub {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--dial-size, 500px) * 0.028);
+      font-size: calc(var(--dial-size, 500px) * 0.021);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* Mode B: External full-width readout BELOW the dial (150px and 75px) */
+    .dial-readout--below {
+      width: 100%;
+      margin-top: calc(var(--dial-size, 150px) * 0.075);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      pointer-events: none;
+    }
+
+    .dial-readout--below .dial-digital-time {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--sys-font);
+      font-size: calc(var(--dial-size, 150px) * 0.34);
+      line-height: 0.94;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dial-readout--below .dial-digital-sub {
+      width: 100%;
+      margin-top: calc(var(--dial-size, 150px) * 0.03);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(var(--dial-size, 150px) * 0.08);
+      font-size: max(9px, calc(var(--dial-size, 150px) * 0.085));
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    /* Shared Readout Digit & Label States */
+    .dial-digit-part {
+      color: var(--text);
+      transition: color 0.14s ease;
+    }
+
+    .dial-digit-part.is-previewing {
+      color: var(--clk-preview-digit);
+    }
+
+    .dial-digit-colon {
+      color: var(--text);
+      transition: opacity 0.18s ease;
+    }
+
+    .dial-digit-colon.is-tick-off {
+      opacity: 0.22;
+    }
+
+    .dial-sub-unit {
+      color: var(--text-dim);
+      transition: color 0.14s ease;
+    }
+
+    .dial-sub-unit.is-blinking {
+      animation: clkSubPulse 1.05s ease-in-out infinite;
+    }
+
+    /* Thinner sector hairlines on small dials */
+    .dial-widget--compact .dial-sector {
+      stroke-width: 0.75;
+    }
+
+    .dial-widget--micro .dial-sector {
+      stroke-width: 0.55;
+    }
+
+    /* =========================================================
+       DEMO ACTIONS & SIMULATED FORM INPUT
+       ========================================================= */
+    .clock-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--clk-rule);
+    }
+
+    .clk-btn {
+      font-family: var(--sys-font);
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--clk-rule);
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .clk-btn:hover {
+      background: var(--clk-card-hover);
+      border-color: var(--clk-rule-strong);
+      box-shadow: 0 0 18px rgba(var(--glow-rgb), calc(var(--glow-alpha) * 0.45));
+    }
+
+    .clk-btn--primary {
+      border-color: var(--clk-rule-strong);
+      background: var(--clk-card-bg);
+    }
+
+    .clock-output-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--clk-rule);
+      background: var(--clk-card-bg);
+    }
+
+    .clock-output-label {
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .clock-output-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .clock-active-source {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .clock-output-input {
+      font-family: var(--sys-font);
+      font-size: 18px;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--clk-rule-strong);
+      padding: 4px 12px;
+      width: 110px;
+      text-align: center;
+      outline: none;
+    }
+
+    .clock-output-input.is-flashed {
+      background: var(--clk-sector-active);
+      color: var(--clk-active-text);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    @media (max-width: 720px) {
+      .clock-main {
+        padding: 12px 0 40px;
+        gap: 20px;
+      }
+
+      .clock-card {
+        padding: 16px 14px 18px;
+        gap: 16px;
+      }
+
+      .clock-ring-legend {
+        display: none;
+      }
+
+      .scale-mini-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .dial-widget--100 {
+        width: min(100%, 420px);
+        --dial-size: min(86vw, 420px);
+      }
+    }
+  </style>
+</head>
+<body data-page="clock" data-root="../">
+  <div class="page">
+    <main class="clock-main">
+
+      <!-- =========================================================
+           CARD 1: INTERACTIVE TIME PICKER (SCALE LAB)
+           ========================================================= -->
+      <section class="clock-card" aria-label="24-hour symmetric toothed sector time picker scale lab">
+        <div class="clock-card-head">
+          <div class="clock-card-title" data-clk-i18n="title">Выбор времени</div>
+          <div class="clock-head-meta">
+            <span class="clock-ring-legend" data-clk-i18n="legend">внутри: часы · снаружи: минуты</span>
+            <span class="clock-badge-24h">24H</span>
+          </div>
+        </div>
+
+        <div class="scale-showcase">
+          <!-- 100% Scale (500x500) -->
+          <div class="scale-primary-block" data-scale-cell="500×500">
+            <div class="dial-widget dial-widget--100" id="dial-500" style="--dial-size: 500px;"></div>
+            <div class="scale-tag"><strong>100%</strong> · 500 × 500 px</div>
+          </div>
+
+          <!-- 250x250 / 150x150 / 75x75 Scales -->
+          <div class="scale-mini-grid">
+            <div class="scale-cell" data-scale-cell="250×250">
+              <div class="scale-cell-body">
+                <div class="dial-widget dial-widget--compact" id="dial-250" style="--dial-size: 250px;"></div>
+              </div>
+              <div class="scale-tag"><strong>50%</strong> · 250 × 250 px</div>
+            </div>
+
+            <div class="scale-cell" data-scale-cell="150×150">
+              <div class="scale-cell-body">
+                <div class="dial-widget dial-widget--compact" id="dial-150" style="--dial-size: 150px;"></div>
+              </div>
+              <div class="scale-tag"><strong>30%</strong> · 150 × 150 px</div>
+            </div>
+
+            <div class="scale-cell" data-scale-cell="75×75">
+              <div class="scale-cell-body">
+                <div class="dial-widget dial-widget--micro" id="dial-75" style="--dial-size: 75px;"></div>
+              </div>
+              <div class="scale-tag"><strong>15%</strong> · 75 × 75 px</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="clock-actions">
+          <button type="button" class="clk-btn" id="resetBtn" data-clk-i18n="reset">Сбросить</button>
+          <button type="button" class="clk-btn clk-btn--primary" id="applyBtn" data-clk-i18n="apply">Применить</button>
+        </div>
+
+        <div class="clock-output-bar">
+          <label for="appliedTimeInput" class="clock-output-label" data-clk-i18n="outputLabel">Значение для поля формы:</label>
+          <div class="clock-output-meta">
+            <span class="clock-active-source" id="activeSourceBadge">500×500</span>
+            <input type="text" id="appliedTimeInput" class="clock-output-input" value="00:00" readonly>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           CARD 2: LIVE 24H SOLAR CHRONOMETER (500x500)
+           ========================================================= -->
+      <section class="clock-card" aria-label="24-hour live solar chronometer">
+        <div class="clock-card-head">
+          <div class="clock-card-title" data-clk-i18n="liveTitle">Текущее время</div>
+          <div class="clock-head-meta">
+            <span class="clock-ring-legend" data-clk-i18n="liveLegend">внутри: секунды и часы · орбита: солнце · снаружи: минуты</span>
+            <span class="clock-badge-24h">TALLINN 24H</span>
+          </div>
+        </div>
+
+        <div class="scale-primary-block">
+          <div class="dial-widget dial-widget--100 dial-widget--live" id="dial-live" style="--dial-size: 500px;"></div>
+          <div class="solar-meta-bar" id="solarMetaBar">
+            <span class="solar-meta-item"><span class="solar-swatch solar-swatch--midnight"></span><span data-clk-i18n="solarMidnight">полночь</span> <strong id="solarMidnightVal">--:--</strong></span>
+            <span class="solar-meta-item"><span class="solar-swatch solar-swatch--rise"></span><span data-clk-i18n="sunrise">рассвет</span> <strong id="solarRiseVal">--:--</strong></span>
+            <span class="solar-meta-item"><span class="solar-swatch solar-swatch--noon"></span><span data-clk-i18n="solarNoon">полдень</span> <strong id="solarNoonVal">--:--</strong></span>
+            <span class="solar-meta-item"><span class="solar-swatch solar-swatch--set"></span><span data-clk-i18n="sunset">закат</span> <strong id="solarSetVal">--:--</strong></span>
+          </div>
+          <div class="scale-tag"><strong>LIVE</strong> · 500 × 500 px</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="../translation.js"></script>
+  <script src="../shell.js"></script>
+  <script>
+    (function () {
+      const CLOCK_I18N = {
+        ru: {
+          title: 'Выбор времени',
+          legend: 'внутри: часы · снаружи: минуты',
+          liveTitle: 'Текущее время',
+          liveLegend: 'внутри: секунды и часы · орбита: солнце · снаружи: минуты',
+          solarMidnight: 'полночь',
+          sunrise: 'рассвет',
+          solarNoon: 'полдень',
+          sunset: 'закат',
+          hour: 'час',
+          minute: 'мин',
+          reset: 'Сбросить',
+          apply: 'Применить',
+          outputLabel: 'Значение для поля формы:'
+        },
+        en: {
+          title: 'Select Time',
+          legend: 'inner: hours · outer: minutes',
+          liveTitle: 'Current Time',
+          liveLegend: 'inner: seconds & hours · orbit: sun · outer: minutes',
+          solarMidnight: 'midnight',
+          sunrise: 'sunrise',
+          solarNoon: 'solar noon',
+          sunset: 'sunset',
+          hour: 'hour',
+          minute: 'min',
+          reset: 'Reset',
+          apply: 'Apply',
+          outputLabel: 'Form field output:'
+        },
+        et: {
+          title: 'Vali kellaaeg',
+          legend: 'sees: tunnid · väljas: minutid',
+          liveTitle: 'Praegune kellaaeg',
+          liveLegend: 'sees: sekundid ja tunnid · orbiit: päike · väljas: minutid',
+          solarMidnight: 'kesköö',
+          sunrise: 'päikesetõus',
+          solarNoon: 'keskpäev',
+          sunset: 'loojang',
+          hour: 'tund',
+          minute: 'min',
+          reset: 'Lähtesta',
+          apply: 'Kinnita',
+          outputLabel: 'Vormivälja väärtus:'
+        }
+      };
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const resetBtn = document.getElementById('resetBtn');
+      const applyBtn = document.getElementById('applyBtn');
+      const appliedTimeInput = document.getElementById('appliedTimeInput');
+      const activeSourceBadge = document.getElementById('activeSourceBadge');
+      const solarMidnightVal = document.getElementById('solarMidnightVal');
+      const solarRiseVal = document.getElementById('solarRiseVal');
+      const solarNoonVal = document.getElementById('solarNoonVal');
+      const solarSetVal = document.getElementById('solarSetVal');
+
+      // Tallinn coordinates & timezone
+      const TALLINN_LAT = 59.4370;
+      const TALLINN_LNG = 24.7536;
+      const TALLINN_TZ = 'Europe/Tallinn';
+
+      const VIEWBOX_SIZE = 510;
+      const CX = VIEWBOX_SIZE / 2; // 255
+      const CY = VIEWBOX_SIZE / 2; // 255
+      const W = 52;
+      const GAP = W; // 52
+
+      const R_HOUR_IN = 85;
+      const R_HOUR_OUT = R_HOUR_IN + W;          // 137
+      const R_MIN_IN = R_HOUR_OUT + GAP;         // 189
+      const R_MIN_OUT = R_MIN_IN + W;            // 241
+      const TOOTH_DELTA = Math.round(W * 0.11 * 10) / 10; // 5.7
+
+      // Swapped orbits:
+      // 1. Astronomical Solar Ring moves to the middle gap between Hours (137) and Minutes (189)
+      const R_SUN_IN = 158.0;
+      const R_SUN_OUT = 168.0;
+
+      // 2. 60-Second Dots move inside the inner hour ring (inner tooth edge is 79.3)
+      const R_SEC_DOTS = 67.5;
+
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatMinutesOfDay(mins) {
+        if (!Number.isFinite(mins)) return '--:--';
+        const wrapped = ((Math.round(mins) % 1440) + 1440) % 1440;
+        const h = Math.floor(wrapped / 60);
+        const m = wrapped % 60;
+        return `${pad2(h)}:${pad2(m)}`;
+      }
+
+      // =========================================================
+      // NOAA FULL SOLAR DAY CALCULATOR (All Sun Clock Phases)
+      // =========================================================
+      function getTallinnClockParts(dateObj) {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: TALLINN_TZ,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).formatToParts(dateObj);
+
+        const map = {};
+        parts.forEach(p => {
+          if (p.type !== 'literal') map[p.type] = Number(p.value);
+        });
+
+        const utcAsTallinn = Date.UTC(map.year, map.month - 1, map.day, map.hour, map.minute, map.second);
+        const utcActual = Date.UTC(
+          dateObj.getUTCFullYear(),
+          dateObj.getUTCMonth(),
+          dateObj.getUTCDate(),
+          dateObj.getUTCHours(),
+          dateObj.getUTCMinutes(),
+          dateObj.getUTCSeconds()
+        );
+        const tzOffsetMinutes = Math.round((utcAsTallinn - utcActual) / 60000);
+
+        return {
+          year: map.year,
+          month: map.month,
+          day: map.day,
+          hour: map.hour === 24 ? 0 : map.hour,
+          minute: map.minute,
+          second: map.second,
+          ms: dateObj.getMilliseconds(),
+          tzOffsetMinutes,
+          dateKey: `${map.year}-${pad2(map.month)}-${pad2(map.day)}`
+        };
+      }
+
+      function computeFullSolarDay(year, month, day, lat, lng, tzOffsetMinutes) {
+        const rad = Math.PI / 180;
+        const deg = 180 / Math.PI;
+
+        const jd = Math.floor(Date.UTC(year, month - 1, day) / 86400000) + 2440587.5;
+        const jc = (jd - 2451545.0) / 36525.0;
+
+        const geomMeanLongSun = (280.46646 + jc * (36000.76983 + jc * 0.0003032)) % 360;
+        const geomMeanAnomSun = 357.52911 + jc * (35999.05029 - 0.0001537 * jc);
+        const eccentEarthOrbit = 0.016708634 - jc * (0.000042037 + 0.0000001267 * jc);
+
+        const sunEqOfCtr =
+          Math.sin(geomMeanAnomSun * rad) * (1.914602 - jc * (0.004817 + 0.000014 * jc)) +
+          Math.sin(2 * geomMeanAnomSun * rad) * (0.019993 - 0.000101 * jc) +
+          Math.sin(3 * geomMeanAnomSun * rad) * 0.000289;
+
+        const sunTrueLong = geomMeanLongSun + sunEqOfCtr;
+        const sunAppLong = sunTrueLong - 0.00569 - 0.00478 * Math.sin((125.04 - 1934.136 * jc) * rad);
+
+        const meanObliqEcliptic =
+          23 + (26 + (21.448 - jc * (46.815 + jc * (0.00059 - jc * 0.001813))) / 60) / 60;
+        const obliqCorr = meanObliqEcliptic + 0.00256 * Math.cos((125.04 - 1934.136 * jc) * rad);
+
+        const sunDeclin = Math.asin(Math.sin(obliqCorr * rad) * Math.sin(sunAppLong * rad)) * deg;
+
+        const varY = Math.tan((obliqCorr / 2) * rad) ** 2;
+        const eqOfTime =
+          4 *
+          deg *
+          (varY * Math.sin(2 * geomMeanLongSun * rad) -
+            2 * eccentEarthOrbit * Math.sin(geomMeanAnomSun * rad) +
+            4 * eccentEarthOrbit * varY * Math.sin(geomMeanAnomSun * rad) * Math.cos(2 * geomMeanLongSun * rad) -
+            0.5 * varY * varY * Math.sin(4 * geomMeanLongSun * rad) -
+            1.25 * eccentEarthOrbit * eccentEarthOrbit * Math.sin(2 * geomMeanAnomSun * rad));
+
+        const solarNoonMin = 720 - 4 * lng - eqOfTime + tzOffsetMinutes;
+        const solarMidnightMin = solarNoonMin - 720;
+
+        function minutesFromNoonForZenith(zenithDeg) {
+          const cosHa =
+            Math.cos(zenithDeg * rad) / (Math.cos(lat * rad) * Math.cos(sunDeclin * rad)) -
+            Math.tan(lat * rad) * Math.tan(sunDeclin * rad);
+          if (cosHa >= 1) return 0;
+          if (cosHa <= -1) return 720;
+          return Math.acos(cosHa) * deg * 4;
+        }
+
+        const dtAstro = minutesFromNoonForZenith(108.0);
+        const dtNaut = minutesFromNoonForZenith(102.0);
+        const dtCivil = minutesFromNoonForZenith(96.0);
+        const dtHorizon = minutesFromNoonForZenith(90.833);
+        const dtDiscClear = minutesFromNoonForZenith(89.7);
+        const dtGolden = minutesFromNoonForZenith(84.0);
+
+        const hasSunriseSunset = dtHorizon > 0 && dtHorizon < 720;
+
+        const tMidnightStart = solarNoonMin - 720;
+        const tAstroDawn = solarNoonMin - dtAstro;
+        const tNautDawn = solarNoonMin - dtNaut;
+        const tCivilDawn = solarNoonMin - dtCivil;
+        const tSunrise = solarNoonMin - dtHorizon;
+        const tEndSunrise = solarNoonMin - dtDiscClear;
+        const tEndGolden = solarNoonMin - dtGolden;
+        const tStartGolden = solarNoonMin + dtGolden;
+        const tBeginSunset = solarNoonMin + dtDiscClear;
+        const tSunset = solarNoonMin + dtHorizon;
+        const tCivilDusk = solarNoonMin + dtCivil;
+        const tNautDusk = solarNoonMin + dtNaut;
+        const tAstroDusk = solarNoonMin + dtAstro;
+        const tMidnightEnd = solarNoonMin + 720;
+
+        const segments = [
+          { start: tMidnightStart, end: tAstroDawn,   fill: 'var(--sun-night)' },
+          { start: tAstroDawn,     end: tNautDawn,    fill: 'var(--sun-astro)' },
+          { start: tNautDawn,      end: tCivilDawn,   fill: 'var(--sun-naut)'  },
+          { start: tCivilDawn,     end: tSunrise,     fill: 'var(--sun-civil)' },
+          { start: tSunrise,       end: tEndSunrise,  fill: 'var(--sun-edge)'  },
+          { start: tEndSunrise,    end: tEndGolden,   fill: 'var(--sun-gold)'  },
+          { start: tEndGolden,     end: tStartGolden, fill: 'var(--sun-day)'   },
+          { start: tStartGolden,   end: tBeginSunset, fill: 'var(--sun-gold)'  },
+          { start: tBeginSunset,   end: tSunset,      fill: 'var(--sun-edge)'  },
+          { start: tSunset,        end: tCivilDusk,   fill: 'var(--sun-civil)' },
+          { start: tCivilDusk,     end: tNautDusk,    fill: 'var(--sun-naut)'  },
+          { start: tNautDusk,      end: tAstroDusk,   fill: 'var(--sun-astro)' },
+          { start: tAstroDusk,     end: tMidnightEnd, fill: 'var(--sun-night)' }
+        ].filter(seg => seg.end - seg.start > 0.25);
+
+        return {
+          solarMidnightMin,
+          solarNoonMin,
+          sunriseMin: hasSunriseSunset ? tSunrise : null,
+          sunsetMin: hasSunriseSunset ? tSunset : null,
+          segments
+        };
+      }
+
+      // =========================================================
+      // GEOMETRY HELPERS (00:00 IS AT BOTTOM / +PI/2, START EDGE IS -HALF STEP)
+      // =========================================================
+      function getSectorAngles(index, total) {
+        const step = (Math.PI * 2) / total;
+        const centerAngle = Math.PI / 2 + index * step;
+        return {
+          center: centerAngle,
+          start: centerAngle - step / 2,
+          end: centerAngle + step / 2
+        };
+      }
+
+      function minutesToDialAngleRad(minutesOfDay) {
+        const hourStep = (Math.PI * 2) / 24;
+        const startOfZeroHour = Math.PI / 2 - hourStep / 2;
+        return startOfZeroHour + (minutesOfDay / 1440) * Math.PI * 2;
+      }
+
+      function polar(r, angleRad) {
+        return {
+          x: CX + r * Math.cos(angleRad),
+          y: CY + r * Math.sin(angleRad)
+        };
+      }
+
+      function buildAnnularSectorPath(rInner, rOuter, startAngle, endAngle) {
+        let delta = endAngle - startAngle;
+        if (delta >= Math.PI * 2 - 1e-5) {
+          return [
+            `M ${(CX - rOuter).toFixed(3)} ${CY.toFixed(3)}`,
+            `A ${rOuter} ${rOuter} 0 1 0 ${(CX + rOuter).toFixed(3)} ${CY.toFixed(3)}`,
+            `A ${rOuter} ${rOuter} 0 1 0 ${(CX - rOuter).toFixed(3)} ${CY.toFixed(3)}`,
+            `M ${(CX - rInner).toFixed(3)} ${CY.toFixed(3)}`,
+            `A ${rInner} ${rInner} 0 1 1 ${(CX + rInner).toFixed(3)} ${CY.toFixed(3)}`,
+            `A ${rInner} ${rInner} 0 1 1 ${(CX - rInner).toFixed(3)} ${CY.toFixed(3)}`,
+            'Z'
+          ].join(' ');
+        }
+
+        const p1 = polar(rOuter, startAngle);
+        const p2 = polar(rOuter, endAngle);
+        const p3 = polar(rInner, endAngle);
+        const p4 = polar(rInner, startAngle);
+        const largeArc = delta > Math.PI ? 1 : 0;
+
+        return [
+          `M ${p1.x.toFixed(3)} ${p1.y.toFixed(3)}`,
+          `A ${rOuter} ${rOuter} 0 ${largeArc} 1 ${p2.x.toFixed(3)} ${p2.y.toFixed(3)}`,
+          `L ${p3.x.toFixed(3)} ${p3.y.toFixed(3)}`,
+          `A ${rInner} ${rInner} 0 ${largeArc} 0 ${p4.x.toFixed(3)} ${p4.y.toFixed(3)}`,
+          'Z'
+        ].join(' ');
+      }
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      }
+
+      function getHourTier(h) {
+        if (h % 6 === 0) return 'major';
+        if (h % 3 === 0) return 'minor';
+        return 'micro';
+      }
+
+      function getMinuteTier(m) {
+        if (m % 15 === 0) return 'major';
+        if (m % 5 === 0) return 'minor';
+        return 'micro';
+      }
+
+      class SectorClock24 {
+        constructor(container, options, onInteract) {
+          this.container = container;
+          this.label = options.label;
+          this.liveMode = Boolean(options.liveMode);
+          this.teethMode = options.teethMode || 'all';
+          this.numbersMode = options.numbersMode || 'all';
+          this.showUnitLabels = options.showUnitLabels !== false;
+          this.readoutPosition = options.readoutPosition || 'center';
+          this.onInteract = onInteract;
+
+          this.selectedHour = 0;
+          this.selectedMinute = 0;
+          this.hoverHour = null;
+          this.hoverMinute = null;
+
+          this.hourGroupEl = null;
+          this.minuteGroupEl = null;
+          this.solarGroupEl = null;
+          this.hourHandEl = null;
+          this.minuteHandEl = null;
+          this.secondDots = [];
+          this.lastLitSecond = -1;
+          this.lastSolarDateKey = '';
+
+          this.hourPaths = [];
+          this.hourLabels = new Map();
+          this.minutePaths = [];
+          this.minuteLabels = new Map();
+
+          this.renderSkeleton();
+          this.buildSvg();
+          if (!this.liveMode) {
+            this.updateSelectionUI();
+          }
+        }
+
+        hasHourTooth(h, tier) {
+          if (this.teethMode === 'all') return tier === 'major' || tier === 'minor';
+          if (this.teethMode === 'major') return tier === 'major';
+          if (this.teethMode === 'noon') return h === 12;
+          return false;
+        }
+
+        hasMinuteTooth(m, tier) {
+          if (this.teethMode === 'all') return tier === 'major' || tier === 'minor';
+          if (this.teethMode === 'major') return tier === 'major';
+          if (this.teethMode === 'noon') return m === 30;
+          return false;
+        }
+
+        hasLabel(tier) {
+          if (this.numbersMode === 'all') return true;
+          if (this.numbersMode === 'major') return tier === 'major';
+          return false;
+        }
+
+        renderSkeleton() {
+          const subHtml = this.showUnitLabels
+            ? `<div class="dial-digital-sub">
+                 <span class="dial-sub-unit" data-unit="hour" data-clk-i18n="hour">час</span>
+                 <span class="dial-sub-unit" data-unit="minute" data-clk-i18n="minute">мин</span>
+               </div>`
+            : '';
+
+          const readoutHtml = `
+            <div class="dial-readout dial-readout--${this.readoutPosition}">
+              <div class="dial-digital-time">
+                <span class="dial-digit-part" data-part="hour">00</span><span class="dial-digit-colon" data-part="colon">:</span><span class="dial-digit-part" data-part="minute">00</span>
+              </div>
+              ${subHtml}
+            </div>
+          `;
+
+          if (this.readoutPosition === 'below') {
+            this.container.innerHTML = `
+              <div class="dial-stage">
+                <svg class="dial-svg" viewBox="0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}" role="group" aria-label="24-hour clock (${this.label})"></svg>
+              </div>
+              ${readoutHtml}
+            `;
+          } else {
+            this.container.innerHTML = `
+              <div class="dial-stage">
+                <svg class="dial-svg" viewBox="0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}" role="group" aria-label="24-hour clock (${this.label})"></svg>
+                ${readoutHtml}
+              </div>
+            `;
+          }
+
+          this.svgEl = this.container.querySelector('.dial-svg');
+          this.digitalHourEl = this.container.querySelector('[data-part="hour"]');
+          this.digitalColonEl = this.container.querySelector('[data-part="colon"]');
+          this.digitalMinuteEl = this.container.querySelector('[data-part="minute"]');
+          this.labelHourEl = this.container.querySelector('[data-unit="hour"]');
+          this.labelMinuteEl = this.container.querySelector('[data-unit="minute"]');
+        }
+
+        buildTHand(rInnerRing, rOuterRing, capHalfWidth) {
+          const rStart = rInnerRing - TOOTH_DELTA - 3.6;
+          const rEnd = rOuterRing + TOOTH_DELTA + 3.6;
+
+          const y1 = CY + rStart;
+          const y2 = CY + rEnd;
+          const d = [
+            `M ${(CX - capHalfWidth).toFixed(2)} ${y1.toFixed(2)} H ${(CX + capHalfWidth).toFixed(2)}`,
+            `M ${CX.toFixed(2)} ${y1.toFixed(2)} V ${y2.toFixed(2)}`,
+            `M ${(CX - capHalfWidth).toFixed(2)} ${y2.toFixed(2)} H ${(CX + capHalfWidth).toFixed(2)}`
+          ].join(' ');
+
+          const pathEl = createSvgEl('path', {
+            d,
+            class: 'dial-t-hand'
+          });
+          pathEl.style.transformOrigin = `${CX}px ${CY}px`;
+          return pathEl;
+        }
+
+        renderSolarLayer(solarData) {
+          if (!this.solarGroupEl) return;
+          this.solarGroupEl.innerHTML = '';
+
+          // Pure 360° solid color band segments in the middle gap (no triangles or dots)
+          solarData.segments.forEach(seg => {
+            const aStart = minutesToDialAngleRad(seg.start);
+            const aEnd = minutesToDialAngleRad(seg.end);
+            const dStr = buildAnnularSectorPath(R_SUN_IN, R_SUN_OUT, aStart - 0.001, aEnd + 0.001);
+            this.solarGroupEl.appendChild(createSvgEl('path', {
+              d: dStr,
+              class: 'dial-solar-band',
+              fill: seg.fill
+            }));
+          });
+
+          // Subtle inner & outer hairline borders framing the solar ring
+          this.solarGroupEl.appendChild(createSvgEl('circle', {
+            cx: CX,
+            cy: CY,
+            r: R_SUN_IN,
+            class: 'dial-solar-border'
+          }));
+          this.solarGroupEl.appendChild(createSvgEl('circle', {
+            cx: CX,
+            cy: CY,
+            r: R_SUN_OUT,
+            class: 'dial-solar-border'
+          }));
+        }
+
+        buildSvg() {
+          const frag = document.createDocumentFragment();
+
+          // 1. Inner Ring: 24 Hours
+          this.hourGroupEl = createSvgEl('g', { class: 'dial-ring-group' });
+          const hourBackings = [];
+          const hourTeeth = [];
+          const hourTextNodes = [];
+
+          for (let h = 0; h < 24; h++) {
+            const tier = getHourTier(h);
+            const isTooth = this.hasHourTooth(h, tier);
+            const showNum = this.hasLabel(tier);
+            const { center, start, end } = getSectorAngles(h, 24);
+
+            const rIn = isTooth ? R_HOUR_IN - TOOTH_DELTA : R_HOUR_IN;
+            const rOut = isTooth ? R_HOUR_OUT + TOOTH_DELTA : R_HOUR_OUT;
+            const dStr = buildAnnularSectorPath(rIn, rOut, start, end);
+
+            hourBackings.push(createSvgEl('path', { d: dStr, class: 'dial-ring-backing' }));
+
+            const pathAttrs = {
+              d: dStr,
+              class: 'dial-sector dial-sector--hour'
+            };
+            if (!this.liveMode) {
+              pathAttrs.role = 'button';
+              pathAttrs.tabindex = '0';
+              pathAttrs['aria-label'] = `${pad2(h)} hours`;
+            }
+
+            const path = createSvgEl('path', pathAttrs);
+
+            if (!this.liveMode) {
+              path.addEventListener('pointerenter', (e) => {
+                if (e.pointerType === 'mouse') {
+                  this.hoverHour = h;
+                  this.updateHoverAndReadout();
+                }
+              });
+              path.addEventListener('pointerleave', (e) => {
+                if (e.pointerType === 'mouse' && this.hoverHour === h) {
+                  this.hoverHour = null;
+                  this.updateHoverAndReadout();
+                }
+              });
+              path.addEventListener('click', () => {
+                this.selectedHour = h;
+                this.updateSelectionUI();
+                if (this.onInteract) this.onInteract(this);
+              });
+              path.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  this.selectedHour = h;
+                  this.updateSelectionUI();
+                  if (this.onInteract) this.onInteract(this);
+                }
+              });
+            }
+
+            this.hourPaths.push(path);
+            if (isTooth) {
+              hourTeeth.push(path);
+            } else {
+              this.hourGroupEl.appendChild(path);
+            }
+
+            if (showNum) {
+              const labelR = (rIn + rOut) / 2;
+              const pos = polar(labelR, center);
+              const textEl = createSvgEl('text', {
+                x: pos.x.toFixed(2),
+                y: pos.y.toFixed(2),
+                class: `dial-sector-label is-hour is-${tier}`
+              });
+              textEl.textContent = String(h);
+              this.hourLabels.set(h, textEl);
+              hourTextNodes.push(textEl);
+            }
+          }
+
+          const hourBackingFrag = document.createDocumentFragment();
+          hourBackings.forEach(node => hourBackingFrag.appendChild(node));
+          this.hourGroupEl.insertBefore(hourBackingFrag, this.hourGroupEl.firstChild);
+          hourTeeth.forEach(node => this.hourGroupEl.appendChild(node));
+          hourTextNodes.forEach(node => this.hourGroupEl.appendChild(node));
+
+          // 2. Outer Ring: 60 Minutes
+          this.minuteGroupEl = createSvgEl('g', { class: 'dial-ring-group' });
+          const minuteBackings = [];
+          const minuteTeeth = [];
+          const minuteTextNodes = [];
+
+          for (let m = 0; m < 60; m++) {
+            const tier = getMinuteTier(m);
+            const isTooth = this.hasMinuteTooth(m, tier);
+            const showNum = this.hasLabel(tier);
+            const { center, start, end } = getSectorAngles(m, 60);
+
+            const rIn = isTooth ? R_MIN_IN - TOOTH_DELTA : R_MIN_IN;
+            const rOut = isTooth ? R_MIN_OUT + TOOTH_DELTA : R_MIN_OUT;
+            const dStr = buildAnnularSectorPath(rIn, rOut, start, end);
+
+            minuteBackings.push(createSvgEl('path', { d: dStr, class: 'dial-ring-backing' }));
+
+            const pathAttrs = {
+              d: dStr,
+              class: 'dial-sector dial-sector--minute'
+            };
+            if (!this.liveMode) {
+              pathAttrs.role = 'button';
+              pathAttrs.tabindex = '0';
+              pathAttrs['aria-label'] = `${pad2(m)} minutes`;
+            }
+
+            const path = createSvgEl('path', pathAttrs);
+
+            if (!this.liveMode) {
+              path.addEventListener('pointerenter', (e) => {
+                if (e.pointerType === 'mouse') {
+                  this.hoverMinute = m;
+                  this.updateHoverAndReadout();
+                }
+              });
+              path.addEventListener('pointerleave', (e) => {
+                if (e.pointerType === 'mouse' && this.hoverMinute === m) {
+                  this.hoverMinute = null;
+                  this.updateHoverAndReadout();
+                }
+              });
+              path.addEventListener('click', () => {
+                this.selectedMinute = m;
+                this.updateSelectionUI();
+                if (this.onInteract) this.onInteract(this);
+              });
+              path.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  this.selectedMinute = m;
+                  this.updateSelectionUI();
+                  if (this.onInteract) this.onInteract(this);
+                }
+              });
+            }
+
+            this.minutePaths.push(path);
+            if (isTooth) {
+              minuteTeeth.push(path);
+            } else {
+              this.minuteGroupEl.appendChild(path);
+            }
+
+            if (showNum) {
+              const labelR = (rIn + rOut) / 2;
+              const pos = polar(labelR, center);
+              const textEl = createSvgEl('text', {
+                x: pos.x.toFixed(2),
+                y: pos.y.toFixed(2),
+                class: `dial-sector-label is-minute is-${tier}`
+              });
+              textEl.textContent = String(m);
+              this.minuteLabels.set(m, textEl);
+              minuteTextNodes.push(textEl);
+            }
+          }
+
+          const minuteBackingFrag = document.createDocumentFragment();
+          minuteBackings.forEach(node => minuteBackingFrag.appendChild(node));
+          this.minuteGroupEl.insertBefore(minuteBackingFrag, this.minuteGroupEl.firstChild);
+          minuteTeeth.forEach(node => this.minuteGroupEl.appendChild(node));
+          minuteTextNodes.forEach(node => this.minuteGroupEl.appendChild(node));
+
+          frag.appendChild(this.hourGroupEl);
+          frag.appendChild(this.minuteGroupEl);
+
+          // 3. Live Mode Overlays:
+          //    - Solar Ring in the middle channel (R=163)
+          //    - 60 Second Dots on the inner orbit (R=67.5)
+          //    - T-bar Hands over hours and minutes
+          if (this.liveMode) {
+            this.solarGroupEl = createSvgEl('g', { class: 'dial-solar-group' });
+            frag.appendChild(this.solarGroupEl);
+
+            const dotsGroup = createSvgEl('g', { class: 'dial-sec-dots-group' });
+            for (let s = 0; s < 60; s++) {
+              const { center } = getSectorAngles(s, 60);
+              const pos = polar(R_SEC_DOTS, center);
+              const dotEl = createSvgEl('circle', {
+                cx: pos.x.toFixed(2),
+                cy: pos.y.toFixed(2),
+                r: '2.3',
+                class: 'dial-sec-dot'
+              });
+              this.secondDots.push(dotEl);
+              dotsGroup.appendChild(dotEl);
+            }
+            frag.appendChild(dotsGroup);
+
+            const handsGroup = createSvgEl('g', { class: 'dial-hands-group' });
+            this.hourHandEl = this.buildTHand(R_HOUR_IN, R_HOUR_OUT, 6.2);
+            this.minuteHandEl = this.buildTHand(R_MIN_IN, R_MIN_OUT, 5.2);
+            handsGroup.appendChild(this.hourHandEl);
+            handsGroup.appendChild(this.minuteHandEl);
+            frag.appendChild(handsGroup);
+          }
+
+          this.svgEl.innerHTML = '';
+          this.svgEl.appendChild(frag);
+        }
+
+        updateLiveTime(dateObj) {
+          if (!this.liveMode) return;
+          const nowParts = getTallinnClockParts(dateObj);
+          const h = nowParts.hour;
+          const m = nowParts.minute;
+          const s = nowParts.second;
+          const ms = nowParts.ms;
+
+          if (nowParts.dateKey !== this.lastSolarDateKey) {
+            this.lastSolarDateKey = nowParts.dateKey;
+            const solar = computeFullSolarDay(
+              nowParts.year,
+              nowParts.month,
+              nowParts.day,
+              TALLINN_LAT,
+              TALLINN_LNG,
+              nowParts.tzOffsetMinutes
+            );
+            this.renderSolarLayer(solar);
+
+            if (solarMidnightVal) solarMidnightVal.textContent = formatMinutesOfDay(solar.solarMidnightMin);
+            if (solarRiseVal) solarRiseVal.textContent = formatMinutesOfDay(solar.sunriseMin);
+            if (solarNoonVal) solarNoonVal.textContent = formatMinutesOfDay(solar.solarNoonMin);
+            if (solarSetVal) solarSetVal.textContent = formatMinutesOfDay(solar.sunsetMin);
+          }
+
+          this.digitalHourEl.textContent = pad2(h);
+          this.digitalMinuteEl.textContent = pad2(m);
+
+          if (this.digitalColonEl) {
+            this.digitalColonEl.classList.toggle('is-tick-off', ms >= 500);
+          }
+
+          // Hour T-hand: discrete steps of 1 minute
+          const totalMinutes = h * 60 + m;
+          const hourAngleDeg = (totalMinutes / 1440) * 360 - 7.5;
+          if (this.hourHandEl) {
+            this.hourHandEl.style.transform = `rotate(${hourAngleDeg.toFixed(3)}deg)`;
+          }
+
+          // Minute T-hand: discrete steps of 5 seconds
+          const fiveSecSteps = m * 12 + Math.floor(s / 5);
+          const minuteAngleDeg = (fiveSecSteps / 720) * 360 - 3.0;
+          if (this.minuteHandEl) {
+            this.minuteHandEl.style.transform = `rotate(${minuteAngleDeg.toFixed(3)}deg)`;
+          }
+
+          // Inner 60-dot second ring: instant switch without fade-out
+          if (s !== this.lastLitSecond) {
+            if (this.lastLitSecond >= 0 && this.secondDots[this.lastLitSecond]) {
+              this.secondDots[this.lastLitSecond].classList.remove('is-lit');
+            }
+            if (this.secondDots[s]) {
+              this.secondDots[s].classList.add('is-lit');
+            }
+            this.lastLitSecond = s;
+          }
+        }
+
+        updateHoverAndReadout() {
+          if (this.liveMode) return;
+          const isHourActive = this.hoverHour !== null;
+          const isMinuteActive = this.hoverMinute !== null;
+
+          const displayH = isHourActive ? this.hoverHour : this.selectedHour;
+          const displayM = isMinuteActive ? this.hoverMinute : this.selectedMinute;
+
+          this.digitalHourEl.textContent = pad2(displayH);
+          this.digitalMinuteEl.textContent = pad2(displayM);
+
+          this.digitalHourEl.classList.toggle('is-previewing', isHourActive);
+          this.digitalMinuteEl.classList.toggle('is-previewing', isMinuteActive);
+
+          if (this.labelHourEl) {
+            this.labelHourEl.classList.toggle('is-blinking', isHourActive);
+          }
+          if (this.labelMinuteEl) {
+            this.labelMinuteEl.classList.toggle('is-blinking', isMinuteActive);
+          }
+
+          if (this.hourGroupEl) {
+            this.hourGroupEl.classList.toggle('is-ring-hovered', isHourActive);
+          }
+          if (this.minuteGroupEl) {
+            this.minuteGroupEl.classList.toggle('is-ring-hovered', isMinuteActive);
+          }
+        }
+
+        updateSelectionUI() {
+          if (this.liveMode) return;
+          this.hourPaths.forEach((path, h) => {
+            const active = h === this.selectedHour;
+            path.classList.toggle('is-selected', active);
+            path.setAttribute('aria-pressed', String(active));
+          });
+
+          this.hourLabels.forEach((labelEl, h) => {
+            labelEl.classList.toggle('is-selected', h === this.selectedHour);
+          });
+
+          this.minutePaths.forEach((path, m) => {
+            const active = m === this.selectedMinute;
+            path.classList.toggle('is-selected', active);
+            path.setAttribute('aria-pressed', String(active));
+          });
+
+          this.minuteLabels.forEach((labelEl, m) => {
+            labelEl.classList.toggle('is-selected', m === this.selectedMinute);
+          });
+
+          this.updateHoverAndReadout();
+        }
+
+        reset() {
+          if (this.liveMode) return;
+          this.selectedHour = 0;
+          this.selectedMinute = 0;
+          this.hoverHour = null;
+          this.hoverMinute = null;
+          this.updateSelectionUI();
+        }
+
+        getFormatted() {
+          return `${pad2(this.selectedHour)}:${pad2(this.selectedMinute)}`;
+        }
+      }
+
+      let activeInstance = null;
+
+      function setActiveInstance(instance) {
+        activeInstance = instance;
+        activeSourceBadge.textContent = instance.label;
+        document.querySelectorAll('[data-scale-cell]').forEach(cell => {
+          cell.classList.toggle('is-last-edited', cell.getAttribute('data-scale-cell') === instance.label);
+        });
+      }
+
+      const pickerInstances = [
+        new SectorClock24(document.getElementById('dial-500'), {
+          label: '500×500',
+          teethMode: 'all',
+          numbersMode: 'all',
+          showUnitLabels: true,
+          readoutPosition: 'center'
+        }, setActiveInstance),
+
+        new SectorClock24(document.getElementById('dial-250'), {
+          label: '250×250',
+          teethMode: 'all',
+          numbersMode: 'major',
+          showUnitLabels: false,
+          readoutPosition: 'center'
+        }, setActiveInstance),
+
+        new SectorClock24(document.getElementById('dial-150'), {
+          label: '150×150',
+          teethMode: 'major',
+          numbersMode: 'none',
+          showUnitLabels: true,
+          readoutPosition: 'below'
+        }, setActiveInstance),
+
+        new SectorClock24(document.getElementById('dial-75'), {
+          label: '75×75',
+          teethMode: 'noon',
+          numbersMode: 'none',
+          showUnitLabels: true,
+          readoutPosition: 'below'
+        }, setActiveInstance)
+      ];
+
+      setActiveInstance(pickerInstances[0]);
+
+      // Live 500x500 Solar Chronometer Instance
+      const liveClock = new SectorClock24(document.getElementById('dial-live'), {
+        label: 'LIVE',
+        liveMode: true,
+        teethMode: 'all',
+        numbersMode: 'all',
+        showUnitLabels: true,
+        readoutPosition: 'center'
+      });
+
+      function tickLiveClock() {
+        liveClock.updateLiveTime(new Date());
+      }
+
+      tickLiveClock();
+      setInterval(tickLiveClock, 100);
+
+      function applyLanguage() {
+        const lang = document.documentElement.lang || 'ru';
+        const dict = CLOCK_I18N[lang] || CLOCK_I18N.ru;
+        document.querySelectorAll('[data-clk-i18n]').forEach(el => {
+          const key = el.getAttribute('data-clk-i18n');
+          if (dict[key]) el.textContent = dict[key];
+        });
+      }
+
+      resetBtn.addEventListener('click', () => {
+        pickerInstances.forEach(inst => inst.reset());
+        appliedTimeInput.value = '00:00';
+      });
+
+      applyBtn.addEventListener('click', () => {
+        const formatted = activeInstance ? activeInstance.getFormatted() : '00:00';
+        appliedTimeInput.value = formatted;
+        appliedTimeInput.classList.remove('is-flashed');
+        void appliedTimeInput.offsetWidth;
+        appliedTimeInput.classList.add('is-flashed');
+        setTimeout(() => appliedTimeInput.classList.remove('is-flashed'), 260);
+      });
+
+      window.addEventListener('ri:langchange', applyLanguage);
+      applyLanguage();
+    })();
+  </script>
+</body>
+</html>

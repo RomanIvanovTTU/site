@@ -48,6 +48,10 @@
       en: ['HEMA', 'Olympic'],
       et: ['HEMA', 'Olympic']
     }
+    clock: { 
+      ru: ['ночь', 'день'], 
+      en: ['night', 'day'], 
+      et: ['öö', 'päev'] }
   };
 
   const MOOD_PREFIX = {

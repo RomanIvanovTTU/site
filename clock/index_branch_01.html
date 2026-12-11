@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clock — ROMAN IVANOV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600&family=WDXL+Lubrifont+SC&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shell.css">
+  <style>
+    :root {
+      --card-bg: rgba(14, 14, 18, 0.78);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --dial-face: #121216;
+      --dial-segment: rgba(255, 255, 255, 0.055);
+      --dial-segment-stroke: rgba(255, 255, 255, 0.16);
+      --dial-num: rgba(243, 243, 245, 0.88);
+      --dial-num-dim: rgba(243, 243, 245, 0.44);
+      --hand-color: #f3f3f5;
+      --pill-bg: rgba(255, 255, 255, 0.05);
+      --pill-hover: rgba(255, 255, 255, 0.11);
+      --modal-backdrop: rgba(4, 4, 7, 0.76);
+      --modal-bg: #111116;
+      --modal-row-alt: rgba(255, 255, 255, 0.035);
+      --accent-focus: rgba(255, 255, 255, 0.35);
+    }
+
+    :root[data-theme="positive"] {
+      --card-bg: rgba(255, 255, 255, 0.86);
+      --card-border: rgba(17, 17, 20, 0.16);
+      --dial-face: #f6f5f2;
+      --dial-segment: #e9e8e4;
+      --dial-segment-stroke: rgba(17, 17, 20, 0.22);
+      --dial-num: #111114;
+      --dial-num-dim: rgba(17, 17, 20, 0.48);
+      --hand-color: #111114;
+      --pill-bg: rgba(17, 17, 20, 0.045);
+      --pill-hover: rgba(17, 17, 20, 0.1);
+      --modal-backdrop: rgba(240, 239, 234, 0.78);
+      --modal-bg: #f8f7f3;
+      --modal-row-alt: rgba(17, 17, 20, 0.035);
+      --accent-focus: rgba(17, 17, 20, 0.32);
+    }
+
+    .clock-main {
+      width: 100%;
+      max-width: 980px;
+      margin: auto;
+      padding: 18px 0 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .chronometer-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      padding: 24px 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.22);
+      transition: background 0.4s ease, border-color 0.4s ease;
+    }
+
+    .chrono-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--sys-font);
+      letter-spacing: 0.06em;
+    }
+
+    .chrono-title {
+      font-size: 18px;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .chrono-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .chrono-hint {
+      font-size: 14px;
+      color: var(--text-dim);
+    }
+
+    .loc-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--pill-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .loc-trigger:hover {
+      background: var(--pill-hover);
+      border-color: var(--accent-focus);
+    }
+
+    .loc-trigger svg {
+      width: 13px;
+      height: 13px;
+      opacity: 0.78;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       SVG DIAL CONTAINER
+       ========================================================= */
+    .dial-stage {
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px 0;
+    }
+
+    .dial-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    /* =========================================================
+       SOLAR SUMMARY PILL (CLICKABLE TRIGGER)
+       ========================================================= */
+    .solar-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      background: var(--pill-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 9px 18px;
+      cursor: pointer;
+      font-family: var(--sys-font);
+      font-size: 15.5px;
+      letter-spacing: 0.04em;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .solar-pill-btn:hover {
+      background: var(--pill-hover);
+      border-color: var(--accent-focus);
+      transform: translateY(-1px);
+    }
+
+    .solar-pill-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .solar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .solar-pill-label {
+      color: var(--text-muted);
+    }
+
+    .solar-pill-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .solar-pill-info-icon {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      opacity: 0.55;
+      border: 1px solid var(--card-border);
+      padding: 1px 5px;
+      margin-left: 2px;
+    }
+
+    .chrono-meta {
+      font-family: var(--sys-font);
+      font-size: 13.5px;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+
+    /* =========================================================
+       MODALS (SOLAR BREAKDOWN & LOCATION PICKER)
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      background: var(--modal-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .modal-dialog.modal-sm {
+      max-width: 480px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--card-border);
+      flex-shrink: 0;
+    }
+
+    .modal-title {
+      font-family: var(--sys-font);
+      font-size: 20px;
+      letter-spacing: 0.05em;
+      color: var(--text);
+    }
+
+    .modal-subtitle {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .modal-close-x {
+      background: none;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px 8px;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .modal-close-x:hover {
+      color: var(--text);
+      border-color: var(--card-border);
+    }
+
+    .modal-body {
+      padding: 16px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-section-title {
+      font-family: var(--sys-font);
+      font-size: 14.5px;
+      letter-spacing: 0.07em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    /* Color Legend Grid */
+    .color-legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 14px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 13px;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      flex-shrink: 0;
+    }
+
+    .legend-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .legend-name {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .legend-deg {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* 15 Events Table */
+    .events-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+    }
+
+    .events-table tr {
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .events-table tr:nth-child(even) {
+      background: var(--modal-row-alt);
+    }
+
+    .events-table td {
+      padding: 7px 8px;
+      vertical-align: middle;
+    }
+
+    .ev-cell-swatch {
+      width: 24px;
+    }
+
+    .ev-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .ev-cell-name {
+      color: var(--text);
+    }
+
+    .ev-cell-alt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .ev-cell-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      text-align: right;
+      white-space: nowrap;
+      width: 72px;
+    }
+
+    /* Location Picker Controls */
+    .geo-detect-btn {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--pill-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-family: var(--sys-font);
+      font-size: 16px;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .geo-detect-btn:hover:not(:disabled) {
+      background: var(--pill-hover);
+      border-color: var(--accent-focus);
+    }
+
+    .geo-detect-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .geo-status {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      color: var(--text-dim);
+      min-height: 18px;
+    }
+
+    .city-presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .city-btn {
+      padding: 8px 10px;
+      background: var(--pill-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .city-btn:hover {
+      color: var(--text);
+      background: var(--pill-hover);
+    }
+
+    .city-btn.active {
+      color: var(--text);
+      border-color: var(--text);
+      font-weight: 500;
+    }
+
+    .custom-coords-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-family: var(--sys-font);
+      font-size: 13.5px;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+
+    .field-input {
+      background: var(--pill-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--text);
+    }
+
+    .apply-coords-btn {
+      margin-top: 4px;
+      padding: 9px 14px;
+      background: var(--text);
+      color: var(--bg);
+      border: 1px solid var(--text);
+      font-family: var(--sys-font);
+      font-size: 15.5px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .apply-coords-btn:hover {
+      opacity: 0.88;
+    }
+
+    .modal-foot {
+      padding: 12px 22px 16px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+    }
+
+    .modal-close-bottom {
+      padding: 8px 22px;
+      background: var(--pill-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      font-family: var(--sys-font);
+      font-size: 16px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .modal-close-bottom:hover {
+      background: var(--pill-hover);
+      border-color: var(--accent-focus);
+    }
+
+    @media (max-width: 640px) {
+      .chronometer-card {
+        padding: 16px 14px 18px;
+      }
+      .color-legend-grid {
+        grid-template-columns: 1fr;
+      }
+      .city-presets {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .solar-pill-btn {
+        font-size: 14px;
+        padding: 8px 12px;
+        gap: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body data-page="clock" data-root="../">
+  <div class="page">
+    <main class="clock-main">
+      <section class="chronometer-card" aria-label="24-hour astronomical chronometer">
+        <div class="chrono-header">
+          <div class="chrono-title" id="uiTitle">ТЕКУЩЕЕ ВРЕМЯ</div>
+          <div class="chrono-right">
+            <span class="chrono-hint" id="uiHint">внутри: секунды и часы · орбита: солнце · снаружи: минуты</span>
+            <button type="button" class="loc-trigger" id="openLocModalBtn" aria-label="Change location">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+                <circle cx="12" cy="11" r="2.2"/>
+              </svg>
+              <span id="locBadgeText">TALLINN 24H</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="dial-stage">
+          <svg id="chronometerSvg" class="dial-svg" viewBox="0 0 500 500" role="img" aria-label="24H Solar Dial"></svg>
+        </div>
+
+        <button type="button" class="solar-pill-btn" id="openSolarModalBtn" aria-label="Open full solar phase breakdown">
+          <span class="solar-pill-item">
+            <span class="solar-dot" style="background:#0f172a;"></span>
+            <span class="solar-pill-label" id="pillMidnightLbl">полночь</span>
+            <span class="solar-pill-time" id="pillMidnightVal">--:--</span>
+          </span>
+          <span class="solar-pill-item">
+            <span class="solar-dot" style="background:#ef4444;"></span>
+            <span class="solar-pill-label" id="pillSunriseLbl">рассвет</span>
+            <span class="solar-pill-time" id="pillSunriseVal">--:--</span>
+          </span>
+          <span class="solar-pill-item">
+            <span class="solar-dot" style="background:#f97316;"></span>
+            <span class="solar-pill-label" id="pillNoonLbl">полдень</span>
+            <span class="solar-pill-time" id="pillNoonVal">--:--</span>
+          </span>
+          <span class="solar-pill-item">
+            <span class="solar-dot" style="background:#3b82f6;"></span>
+            <span class="solar-pill-label" id="pillSunsetLbl">закат</span>
+            <span class="solar-pill-time" id="pillSunsetVal">--:--</span>
+          </span>
+          <span class="solar-pill-info-icon">ⓘ</span>
+        </button>
+
+        <div class="chrono-meta" id="chronoMeta">LIVE · 500 × 500 PX</div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: FULL SOLAR RING BREAKDOWN (7 COLORS + 15 EVENTS)
+       ========================================================= -->
+  <div class="modal-overlay" id="solarModal" role="dialog" aria-modal="true" aria-labelledby="solarModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="solarModalTitle">Астрономическое кольцо дня</h2>
+          <div class="modal-subtitle" id="solarModalSub">Tallinn · 59.4370° N, 24.7536° E</div>
+        </div>
+        <button type="button" class="modal-close-x" data-close-modal="solarModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <div class="modal-section-title" id="legendSectionTitle">Расшифровка цветов орбиты</div>
+          <div class="color-legend-grid" id="colorLegendGrid"></div>
+        </div>
+        <div>
+          <div class="modal-section-title" id="eventsSectionTitle">Все 15 астрономических фаз суток</div>
+          <table class="events-table">
+            <tbody id="eventsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="modal-close-bottom" data-close-modal="solarModal" id="solarModalCloseBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: LOCATION & TIMEZONE SELECTOR
+       ========================================================= -->
+  <div class="modal-overlay" id="locModal" role="dialog" aria-modal="true" aria-labelledby="locModalTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="locModalTitle">Локация и часовой пояс</h2>
+          <div class="modal-subtitle" id="locModalSub">Пересчёт солнечной орбиты и местного времени</div>
+        </div>
+        <button type="button" class="modal-close-x" data-close-modal="locModal" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <button type="button" class="geo-detect-btn" id="detectGeoBtn">
+            <span>⌖</span>
+            <span id="detectGeoText">Определить моё местоположение</span>
+          </button>
+          <div class="geo-status" id="geoStatus"></div>
+        </div>
+
+        <div>
+          <div class="modal-section-title" id="presetsSectionTitle">Быстрый выбор города</div>
+          <div class="city-presets" id="cityPresetsGrid"></div>
+        </div>
+
+        <div>
+          <div class="modal-section-title" id="customSectionTitle">Произвольные координаты</div>
+          <div class="custom-coords-grid">
+            <div class="field-group full">
+              <label class="field-label" for="inputLocName" id="lblLocName">Название</label>
+              <input type="text" id="inputLocName" class="field-input" placeholder="Tallinn">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inputLat" id="lblLat">Широта (Lat)</label>
+              <input type="number" step="0.0001" min="-90" max="90" id="inputLat" class="field-input">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="inputLng" id="lblLng">Долгота (Lng)</label>
+              <input type="number" step="0.0001" min="-180" max="180" id="inputLng" class="field-input">
+            </div>
+            <div class="field-group full">
+              <label class="field-label" for="inputTz" id="lblTz">Часовой пояс (IANA)</label>
+              <input type="text" id="inputTz" class="field-input" placeholder="Europe/Tallinn">
+            </div>
+            <div class="field-group full">
+              <button type="button" class="apply-coords-btn" id="applyCoordsBtn">Применить координаты</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="modal-close-bottom" data-close-modal="locModal" id="locModalCloseBtn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../shell.js"></script>
+  <script>
+    (function () {
+      const STORAGE_LOC_KEY = 'ri_clock_location_v1';
+
+      const CITY_PRESETS = [
+        { id: 'tallinn', name: 'Tallinn', lat: 59.4370, lng: 24.7536, tz: 'Europe/Tallinn' },
+        { id: 'tartu', name: 'Tartu', lat: 58.3776, lng: 26.7290, tz: 'Europe/Tallinn' },
+        { id: 'helsinki', name: 'Helsinki', lat: 60.1699, lng: 24.9384, tz: 'Europe/Helsinki' },
+        { id: 'riga', name: 'Riga', lat: 56.9496, lng: 24.1052, tz: 'Europe/Riga' },
+        { id: 'stockholm', name: 'Stockholm', lat: 59.3293, lng: 18.0686, tz: 'Europe/Stockholm' },
+        { id: 'berlin', name: 'Berlin', lat: 52.5200, lng: 13.4050, tz: 'Europe/Berlin' },
+        { id: 'london', name: 'London', lat: 51.5074, lng: -0.1278, tz: 'Europe/London' },
+        { id: 'newyork', name: 'New York', lat: 40.7128, lng: -74.0060, tz: 'America/New_York' },
+        { id: 'tokyo', name: 'Tokyo', lat: 35.6762, lng: 139.6503, tz: 'Asia/Tokyo' }
+      ];
+
+      const DICT = {
+        ru: {
+          title: 'ТЕКУЩЕЕ ВРЕМЯ',
+          hint: 'внутри: секунды и часы · орбита: солнце · снаружи: минуты',
+          hourMin: 'ЧАС   МИН',
+          midnight: 'полночь',
+          sunrise: 'рассвет',
+          noon: 'полдень',
+          sunset: 'закат',
+          solarModalTitle: 'Астрономическое кольцо дня',
+          legendSection: 'Расшифровка цветов орбиты',
+          eventsSection: 'Все 15 астрономических фаз суток',
+          close: 'Закрыть',
+          locModalTitle: 'Локация и часовой пояс',
+          locModalSub: 'Пересчёт солнечной орбиты и местного времени',
+          detectGeo: 'Определить моё местоположение',
+          detecting: 'Запрашиваем координаты у браузера...',
+          geoDenied: 'Доступ к геолокации отклонён или недоступен. Выберите город вручную.',
+          geoSuccess: 'Координаты определены по устройству.',
+          presetsSection: 'Быстрый выбор города',
+          customSection: 'Произвольные координаты',
+          lblName: 'Название',
+          lblLat: 'Широта (Lat)',
+          lblLng: 'Долгота (Lng)',
+          lblTz: 'Часовой пояс (IANA)',
+          applyCoords: 'Применить координаты',
+          invalidTz: 'Неверный формат часового пояса (пример: Europe/Tallinn)',
+          myLocation: 'Моя локация',
+          neverPhase: 'Не наступает в эти сутки',
+          colors: [
+            { color: '#0f172a', name: 'Астрономическая ночь', deg: 'Солнце < −18°' },
+            { color: '#1e3a8a', name: 'Астрономические сумерки', deg: '−18° … −12°' },
+            { color: '#1d4ed8', name: 'Навигационные сумерки', deg: '−12° … −6°' },
+            { color: '#3b82f6', name: 'Гражданские сумерки', deg: '−6° … −0.83°' },
+            { color: '#ef4444', name: 'Восход / Закат (касание диска)', deg: '−0.83° … +0.3°' },
+            { color: '#f97316', name: 'Золотой час', deg: '+0.3° … +6°' },
+            { color: '#facc15', name: 'Яркий солнечный день', deg: 'Солнце > +6°' }
+          ],
+          events: {
+            midnightStart: 'Солнечная полночь (начало)',
+            astroDawn: 'Астрономический рассвет',
+            nautDawn: 'Навигационный рассвет',
+            civilDawn: 'Гражданский рассвет',
+            sunrise: 'Восход солнца',
+            sunriseEnd: 'Окончание восхода',
+            goldenEnd: 'Окончание утреннего золотого часа',
+            solarNoon: 'Солнечный полдень',
+            goldenStart: 'Начало вечернего золотого часа',
+            sunsetStart: 'Начало заката',
+            sunset: 'Закат солнца',
+            civilDusk: 'Гражданские сумерки (конец)',
+            nautDusk: 'Навигационные сумерки (конец)',
+            astroDusk: 'Астрономические сумерки (конец)',
+            midnightNext: 'Солнечная полночь (следующая)'
+          }
+        },
+        en: {
+          title: 'CURRENT TIME',
+          hint: 'inner: seconds & hours · orbit: sun · outer: minutes',
+          hourMin: 'HOUR  MIN',
+          midnight: 'midnight',
+          sunrise: 'sunrise',
+          noon: 'noon',
+          sunset: 'sunset',
+          solarModalTitle: 'Astronomical Day Ring Breakdown',
+          legendSection: 'Orbit Color Legend',
+          eventsSection: 'All 15 Solar Phases of the Day',
+          close: 'Close',
+          locModalTitle: 'Location & Timezone',
+          locModalSub: 'Recalculate solar orbit and local time',
+          detectGeo: 'Detect my location',
+          detecting: 'Requesting device coordinates...',
+          geoDenied: 'Geolocation denied or unavailable. Choose a city manually.',
+          geoSuccess: 'Location detected from device.',
+          presetsSection: 'Quick City Presets',
+          customSection: 'Custom Coordinates',
+          lblName: 'Location Name',
+          lblLat: 'Latitude (Lat)',
+          lblLng: 'Longitude (Lng)',
+          lblTz: 'Timezone (IANA)',
+          applyCoords: 'Apply Coordinates',
+          invalidTz: 'Invalid IANA timezone (e.g. Europe/Tallinn)',
+          myLocation: 'My Location',
+          neverPhase: 'Does not occur today',
+          colors: [
+            { color: '#0f172a', name: 'Astronomical Night', deg: 'Sun < −18°' },
+            { color: '#1e3a8a', name: 'Astronomical Twilight', deg: '−18° … −12°' },
+            { color: '#1d4ed8', name: 'Nautical Twilight', deg: '−12° … −6°' },
+            { color: '#3b82f6', name: 'Civil Twilight', deg: '−6° … −0.83°' },
+            { color: '#ef4444', name: 'Sunrise / Sunset Disc', deg: '−0.83° … +0.3°' },
+            { color: '#f97316', name: 'Golden Hour', deg: '+0.3° … +6°' },
+            { color: '#facc15', name: 'Full Daylight', deg: 'Sun > +6°' }
+          ],
+          events: {
+            midnightStart: 'Solar Midnight (Start)',
+            astroDawn: 'Astronomical Dawn',
+            nautDawn: 'Nautical Dawn',
+            civilDawn: 'Civil Dawn',
+            sunrise: 'Sunrise',
+            sunriseEnd: 'End of Sunrise',
+            goldenEnd: 'End of Golden Hour',
+            solarNoon: 'Solar Noon',
+            goldenStart: 'Start of Golden Hour',
+            sunsetStart: 'Beginning of Sunset',
+            sunset: 'Sunset',
+            civilDusk: 'Civil Dusk',
+            nautDusk: 'Nautical Dusk',
+            astroDusk: 'Astronomical Dusk',
+            midnightNext: 'Solar Midnight (Next)'
+          }
+        },
+        et: {
+          title: 'PRAEGUNE AEG',
+          hint: 'sees: sekundid ja tunnid · orbiit: päike · väljas: minutid',
+          hourMin: 'TUND  MIN',
+          midnight: 'kesköö',
+          sunrise: 'päikesetõus',
+          noon: 'keskpäev',
+          sunset: 'loojang',
+          solarModalTitle: 'Astronoomilise päevaringi selgitus',
+          legendSection: 'Orbiidi värvide tähendus',
+          eventsSection: 'Kõik 15 ööpäeva astronoomilist faasi',
+          close: 'Sulge',
+          locModalTitle: 'Asukoht ja ajavöönd',
+          locModalSub: 'Päikeseorbiidi ja kohaliku aja ümberarvutus',
+          detectGeo: 'Tuvasta minu asukoht',
+          detecting: 'Koordinaatide küsimine seadmelt...',
+          geoDenied: 'Asukoha tuvastamine keelatud. Vali linn käsitsi.',
+          geoSuccess: 'Asukoht tuvastatud seadmest.',
+          presetsSection: 'Linnade kiirvalik',
+          customSection: 'Kohandatud koordinaadid',
+          lblName: 'Nimi',
+          lblLat: 'Laiuskraad (Lat)',
+          lblLng: 'Pikkuskraad (Lng)',
+          lblTz: 'Ajavöönd (IANA)',
+          applyCoords: 'Rakenda koordinaadid',
+          invalidTz: 'Vigane ajavöönd (näide: Europe/Tallinn)',
+          myLocation: 'Minu asukoht',
+          neverPhase: 'Sel kuupäeval ei esine',
+          colors: [
+            { color: '#0f172a', name: 'Astronoomiline öö', deg: 'Päike < −18°' },
+            { color: '#1e3a8a', name: 'Astronoomiline hämarik', deg: '−18° … −12°' },
+            { color: '#1d4ed8', name: 'Nautiline hämarik', deg: '−12° … −6°' },
+            { color: '#3b82f6', name: 'Tsiviilhämarik', deg: '−6° … −0.83°' },
+            { color: '#ef4444', name: 'Päikesetõus / -loojang', deg: '−0.83° … +0.3°' },
+            { color: '#f97316', name: 'Kuldne tund', deg: '+0.3° … +6°' },
+            { color: '#facc15', name: 'Ere päevavalgus', deg: 'Päike > +6°' }
+          ],
+          events: {
+            midnightStart: 'Päikesekesköö (algus)',
+            astroDawn: 'Astronoomiline koit',
+            nautDawn: 'Nautiline koit',
+            civilDawn: 'Tsiviilkoit',
+            sunrise: 'Päikesetõus',
+            sunriseEnd: 'Päikesetõusu lõpp',
+            goldenEnd: 'Kuldse tunni lõpp',
+            solarNoon: 'Päikesekeskpäev',
+            goldenStart: 'Kuldse tunni algus',
+            sunsetStart: 'Päikeseloojangu algus',
+            sunset: 'Päikeseloojang',
+            civilDusk: 'Tsiviileha',
+            nautDusk: 'Nautiline eha',
+            astroDusk: 'Astronoomiline eha',
+            midnightNext: 'Päikesekesköö (järgmine)'
+          }
+        }
+      };
+
+      function getLang() {
+        const l = document.documentElement.lang || localStorage.getItem('ri_site_lang') || 'ru';
+        return DICT[l] ? l : 'ru';
+      }
+
+      function loadLocation() {
+        try {
+          const raw = localStorage.getItem(STORAGE_LOC_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed.lat === 'number' && typeof parsed.lng === 'number' && parsed.tz) {
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return { ...CITY_PRESETS[0] };
+      }
+
+      let currentLoc = loadLocation();
+
+      function saveLocation(loc) {
+        currentLoc = loc;
+        localStorage.setItem(STORAGE_LOC_KEY, JSON.stringify(loc));
+        lastSolarDateKey = '';
+        updateStaticTexts();
+        renderTick();
+      }
+
+      // =========================================================
+      // TIMEZONE-AWARE DATE & OFFSET HELPERS
+      // =========================================================
+      function getZonedParts(date, timeZone) {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hourCycle: 'h23'
+        });
+        const parts = fmt.formatToParts(date);
+        const map = {};
+        for (const p of parts) {
+          if (p.type !== 'literal') map[p.type] = Number(p.value);
+        }
+        return {
+          year: map.year,
+          month: map.month,
+          day: map.day,
+          hour: map.hour,
+          minute: map.minute,
+          second: map.second,
+          ms: date.getMilliseconds()
+        };
+      }
+
+      function getTimezoneOffsetMinutes(date, timeZone) {
+        const p = getZonedParts(date, timeZone);
+        const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+        const utcFloor = Math.floor(date.getTime() / 1000) * 1000;
+        return Math.round((asUtc - utcFloor) / 60000);
+      }
+
+      function formatMinutesHHMM(totalMin) {
+        if (totalMin === null || Number.isNaN(totalMin)) return '—';
+        let m = Math.round(totalMin) % 1440;
+        if (m < 0) m += 1440;
+        const hh = String(Math.floor(m / 60)).padStart(2, '0');
+        const mm = String(m % 60).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      // =========================================================
+      // NOAA SOLAR POSITION & ALL 15 EVENTS CALCULATOR
+      // =========================================================
+      const DEG2RAD = Math.PI / 180;
+      const RAD2DEG = 180 / Math.PI;
+
+      function getDayOfYear(year, month, day) {
+        const start = Date.UTC(year, 0, 0);
+        const curr = Date.UTC(year, month - 1, day);
+        return Math.floor((curr - start) / 86400000);
+      }
+
+      function computeSolarDay(year, month, day, lat, lng, tzOffsetMin) {
+        const doy = getDayOfYear(year, month, day);
+        const gamma = (2 * Math.PI / 365) * (doy - 1);
+
+        const eqTime = 229.18 * (
+          0.000075 +
+          0.001868 * Math.cos(gamma) -
+          0.032077 * Math.sin(gamma) -
+          0.014615 * Math.cos(2 * gamma) -
+          0.040849 * Math.sin(2 * gamma)
+        );
+
+        const decl =
+          0.006918 -
+          0.399912 * Math.cos(gamma) +
+          0.070257 * Math.sin(gamma) -
+          0.006758 * Math.cos(2 * gamma) +
+          0.000907 * Math.sin(2 * gamma) -
+          0.002697 * Math.cos(3 * gamma) +
+          0.00148 * Math.sin(3 * gamma);
+
+        const solarNoonMin = 720 - 4 * lng - eqTime + tzOffsetMin;
+        const solarMidnightStart = solarNoonMin - 720;
+        const solarMidnightNext = solarNoonMin + 720;
+
+        function calcEventMinutes(altDeg, isMorning) {
+          const zenith = (90 - altDeg) * DEG2RAD;
+          const latRad = lat * DEG2RAD;
+          const cosHa = (Math.cos(zenith) / (Math.cos(latRad) * Math.cos(decl))) - Math.tan(latRad) * Math.tan(decl);
+          if (cosHa > 1 || cosHa < -1) return null;
+          const haDeg = Math.acos(cosHa) * RAD2DEG;
+          return isMorning ? (solarNoonMin - haDeg * 4) : (solarNoonMin + haDeg * 4);
+        }
+
+        const events = [
+          { key: 'midnightStart', alt: null, color: '#0f172a', min: solarMidnightStart },
+          { key: 'astroDawn', alt: '-18°', color: '#1e3a8a', min: calcEventMinutes(-18, true) },
+          { key: 'nautDawn', alt: '-12°', color: '#1d4ed8', min: calcEventMinutes(-12, true) },
+          { key: 'civilDawn', alt: '-6°', color: '#3b82f6', min: calcEventMinutes(-6, true) },
+          { key: 'sunrise', alt: '-0.83°', color: '#ef4444', min: calcEventMinutes(-0.833, true) },
+          { key: 'sunriseEnd', alt: '+0.3°', color: '#f97316', min: calcEventMinutes(0.3, true) },
+          { key: 'goldenEnd', alt: '+6°', color: '#facc15', min: calcEventMinutes(6, true) },
+          { key: 'solarNoon', alt: 'max', color: '#facc15', min: solarNoonMin },
+          { key: 'goldenStart', alt: '+6°', color: '#f97316', min: calcEventMinutes(6, false) },
+          { key: 'sunsetStart', alt: '+0.3°', color: '#ef4444', min: calcEventMinutes(0.3, false) },
+          { key: 'sunset', alt: '-0.83°', color: '#3b82f6', min: calcEventMinutes(-0.833, false) },
+          { key: 'civilDusk', alt: '-6°', color: '#1d4ed8', min: calcEventMinutes(-6, false) },
+          { key: 'nautDusk', alt: '-12°', color: '#1e3a8a', min: calcEventMinutes(-12, false) },
+          { key: 'astroDusk', alt: '-18°', color: '#0f172a', min: calcEventMinutes(-18, false) },
+          { key: 'midnightNext', alt: null, color: '#0f172a', min: solarMidnightNext }
+        ];
+
+        // Sample 240 segments across 1440 minutes (every 6 min) for exact arc color rendering
+        function solarAltitudeAtMinute(localMin) {
+          const trueSolarMin = (localMin - tzOffsetMin + eqTime + 4 * lng);
+          const haRad = ((trueSolarMin / 4) - 180) * DEG2RAD;
+          const latRad = lat * DEG2RAD;
+          const sinAlt = Math.sin(latRad) * Math.sin(decl) + Math.cos(latRad) * Math.cos(decl) * Math.cos(haRad);
+          return Math.asin(Math.max(-1, Math.min(1, sinAlt))) * RAD2DEG;
+        }
+
+        function colorForAltitude(alt) {
+          if (alt < -18) return '#0f172a';
+          if (alt < -12) return '#1e3a8a';
+          if (alt < -6) return '#1d4ed8';
+          if (alt < -0.833) return '#3b82f6';
+          if (alt < 0.3) return '#ef4444';
+          if (alt < 6) return '#f97316';
+          return '#facc15';
+        }
+
+        const arcs = [];
+        const steps = 288; // 5-minute resolution
+        const stepMin = 1440 / steps;
+        for (let i = 0; i < steps; i++) {
+          const m0 = i * stepMin;
+          const m1 = (i + 1) * stepMin;
+          const alt = solarAltitudeAtMinute((m0 + m1) * 0.5);
+          const col = colorForAltitude(alt);
+          if (arcs.length && arcs[arcs.length - 1].color === col) {
+            arcs[arcs.length - 1].endMin = m1;
+          } else {
+            arcs.push({ startMin: m0, endMin: m1, color: col });
+          }
+        }
+
+        return {
+          events,
+          arcs,
+          summary: {
+            midnight: solarMidnightStart,
+            sunrise: calcEventMinutes(-0.833, true),
+            noon: solarNoonMin,
+            sunset: calcEventMinutes(-0.833, false)
+          }
+        };
+      }
+
+      // =========================================================
+      // BUILD SVG 24H CHRONOMETER DIAL
+      // =========================================================
+      const svgEl = document.getElementById('chronometerSvg');
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function createSvg(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      // 0h / 0m at BOTTOM (180° clockwise from top 12 o'clock)
+      function minuteToRad(minOfDay) {
+        return ((minOfDay / 1440) * 360 + 180) * DEG2RAD;
+      }
+
+      function unitToRad(val, max) {
+        return ((val / max) * 360 + 180) * DEG2RAD;
+      }
+
+      function polarPoint(cx, cy, r, rad) {
+        return {
+          x: cx + r * Math.sin(rad),
+          y: cy - r * Math.cos(rad)
+        };
+      }
+
+      function buildRingSectorPath(cx, cy, rIn, rOut, a0, a1) {
+        const p1 = polarPoint(cx, cy, rOut, a0);
+        const p2 = polarPoint(cx, cy, rOut, a1);
+        const p3 = polarPoint(cx, cy, rIn, a1);
+        const p4 = polarPoint(cx, cy, rIn, a0);
+        const largeArc = (a1 - a0) > Math.PI ? 1 : 0;
+        return [
+          `M ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`,
+          `A ${rOut} ${rOut} 0 ${largeArc} 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`,
+          `L ${p3.x.toFixed(2)} ${p3.y.toFixed(2)}`,
+          `A ${rIn} ${rIn} 0 ${largeArc} 0 ${p4.x.toFixed(2)} ${p4.y.toFixed(2)}`,
+          'Z'
+        ].join(' ');
+      }
+
+      const CX = 250, CY = 250;
+      let solarRingGroup, handsGroup, digitalTimeText, digitalSubText;
+
+      function initDialGeometry() {
+        svgEl.innerHTML = '';
+
+        // 1. Outer 60-minute ring (r = 186 .. 226)
+        const outerGroup = createSvg('g');
+        for (let m = 0; m < 60; m++) {
+          const isMajor = m % 5 === 0;
+          const rIn = isMajor ? 182 : 187;
+          const rOut = isMajor ? 228 : 223;
+          const step = (2 * Math.PI) / 60;
+          const pad = step * 0.07;
+          const a0 = unitToRad(m - 0.5, 60) + pad;
+          const a1 = unitToRad(m + 0.5, 60) - pad;
+
+          outerGroup.appendChild(createSvg('path', {
+            d: buildRingSectorPath(CX, CY, rIn, rOut, a0, a1),
+            fill: 'var(--dial-segment)',
+            stroke: 'var(--dial-segment-stroke)',
+            'stroke-width': '0.8'
+          }));
+
+          const pos = polarPoint(CX, CY, (rIn + rOut) / 2, unitToRad(m, 60));
+          const txt = createSvg('text', {
+            x: pos.x.toFixed(2),
+            y: pos.y.toFixed(2),
+            fill: isMajor ? 'var(--dial-num)' : 'var(--dial-num-dim)',
+            'font-family': 'JetBrains Mono, monospace',
+            'font-size': isMajor ? '11.5' : '8.2',
+            'font-weight': isMajor ? '600' : '400',
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central'
+          });
+          txt.textContent = String(m);
+          outerGroup.appendChild(txt);
+        }
+        svgEl.appendChild(outerGroup);
+
+        // 2. Solar 24h orbit ring container (r = 158 .. 170)
+        solarRingGroup = createSvg('g');
+        svgEl.appendChild(solarRingGroup);
+
+        // 3. Inner 24-hour ring (r = 104 .. 146)
+        const innerGroup = createSvg('g');
+        for (let h = 0; h < 24; h++) {
+          const isMajor = h % 3 === 0;
+          const rIn = isMajor ? 100 : 105;
+          const rOut = isMajor ? 148 : 143;
+          const step = (2 * Math.PI) / 24;
+          const pad = step * 0.055;
+          const a0 = unitToRad(h - 0.5, 24) + pad;
+          const a1 = unitToRad(h + 0.5, 24) - pad;
+
+          innerGroup.appendChild(createSvg('path', {
+            d: buildRingSectorPath(CX, CY, rIn, rOut, a0, a1),
+            fill: 'var(--dial-segment)',
+            stroke: 'var(--dial-segment-stroke)',
+            'stroke-width': '0.8'
+          }));
+
+          const pos = polarPoint(CX, CY, (rIn + rOut) / 2, unitToRad(h, 24));
+          const txt = createSvg('text', {
+            x: pos.x.toFixed(2),
+            y: pos.y.toFixed(2),
+            fill: isMajor ? 'var(--dial-num)' : 'var(--dial-num-dim)',
+            'font-family': 'JetBrains Mono, monospace',
+            'font-size': isMajor ? '13' : '9.5',
+            'font-weight': isMajor ? '600' : '400',
+            'text-anchor': 'middle',
+            'dominant-baseline': 'central'
+          });
+          txt.textContent = String(h);
+          innerGroup.appendChild(txt);
+        }
+        svgEl.appendChild(innerGroup);
+
+        // 4. Center digital display
+        const centerGroup = createSvg('g');
+        digitalTimeText = createSvg('text', {
+          x: CX,
+          y: CY - 4,
+          fill: 'var(--text)',
+          'font-family': 'JetBrains Mono, monospace',
+          'font-size': '33',
+          'font-weight': '600',
+          'letter-spacing': '1',
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central'
+        });
+        digitalTimeText.textContent = '00:00';
+        centerGroup.appendChild(digitalTimeText);
+
+        digitalSubText = createSvg('text', {
+          x: CX,
+          y: CY + 23,
+          fill: 'var(--text-dim)',
+          'font-family': 'JetBrains Mono, monospace',
+          'font-size': '9.5',
+          'letter-spacing': '2',
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central'
+        });
+        digitalSubText.textContent = 'ЧАС   МИН';
+        centerGroup.appendChild(digitalSubText);
+        svgEl.appendChild(centerGroup);
+
+        // 5. Hands layer (Hour caliper, Minute caliper, Orbiting Second dot)
+        handsGroup = createSvg('g');
+        svgEl.appendChild(handsGroup);
+      }
+
+      function renderSolarRing(arcs) {
+        solarRingGroup.innerHTML = '';
+        const rIn = 158, rOut = 169;
+        for (const arc of arcs) {
+          const a0 = minuteToRad(arc.startMin);
+          const a1 = minuteToRad(arc.endMin + 0.3);
+          solarRingGroup.appendChild(createSvg('path', {
+            d: buildRingSectorPath(CX, CY, rIn, rOut, a0, a1),
+            fill: arc.color
+          }));
+        }
+      }
+
+      function renderHands(hourFloat, minuteFloat, secondFloat) {
+        handsGroup.innerHTML = '';
+
+        // Hour caliper marker across inner ring (r = 95 .. 154)
+        const hRad = unitToRad(hourFloat, 24);
+        const hP1 = polarPoint(CX, CY, 94, hRad);
+        const hP2 = polarPoint(CX, CY, 154, hRad);
+        handsGroup.appendChild(createSvg('line', {
+          x1: hP1.x.toFixed(2), y1: hP1.y.toFixed(2),
+          x2: hP2.x.toFixed(2), y2: hP2.y.toFixed(2),
+          stroke: 'var(--hand-color)',
+          'stroke-width': '2.4',
+          'stroke-linecap': 'round'
+        }));
+        // Perpendicular end-caps on hour hand
+        const perpH = hRad + Math.PI / 2;
+        [94, 154].forEach(radLen => {
+          const c = polarPoint(CX, CY, radLen, hRad);
+          const c1 = polarPoint(c.x, c.y, 7, perpH);
+          const c2 = polarPoint(c.x, c.y, -7, perpH);
+          handsGroup.appendChild(createSvg('line', {
+            x1: c1.x.toFixed(2), y1: c1.y.toFixed(2),
+            x2: c2.x.toFixed(2), y2: c2.y.toFixed(2),
+            stroke: 'var(--hand-color)',
+            'stroke-width': '2.2',
+            'stroke-linecap': 'round'
+          }));
+        });
+
+        // Minute caliper marker across outer ring (r = 176 .. 234)
+        const mRad = unitToRad(minuteFloat, 60);
+        const mP1 = polarPoint(CX, CY, 176, mRad);
+        const mP2 = polarPoint(CX, CY, 234, mRad);
+        handsGroup.appendChild(createSvg('line', {
+          x1: mP1.x.toFixed(2), y1: mP1.y.toFixed(2),
+          x2: mP2.x.toFixed(2), y2: mP2.y.toFixed(2),
+          stroke: 'var(--hand-color)',
+          'stroke-width': '2.2',
+          'stroke-linecap': 'round'
+        }));
+        const perpM = mRad + Math.PI / 2;
+        [176, 234].forEach(radLen => {
+          const c = polarPoint(CX, CY, radLen, mRad);
+          const c1 = polarPoint(c.x, c.y, 8, perpM);
+          const c2 = polarPoint(c.x, c.y, -8, perpM);
+          handsGroup.appendChild(createSvg('line', {
+            x1: c1.x.toFixed(2), y1: c1.y.toFixed(2),
+            x2: c2.x.toFixed(2), y2: c2.y.toFixed(2),
+            stroke: 'var(--hand-color)',
+            'stroke-width': '2',
+            'stroke-linecap': 'round'
+          }));
+        });
+
+        // Smooth orbiting seconds indicator dot inside center cavity (r = 84)
+        const sRad = unitToRad(secondFloat, 60);
+        const sPos = polarPoint(CX, CY, 84, sRad);
+        handsGroup.appendChild(createSvg('circle', {
+          cx: sPos.x.toFixed(2),
+          cy: sPos.y.toFixed(2),
+          r: '2.6',
+          fill: 'var(--hand-color)'
+        }));
+      }
+
+      // =========================================================
+      // STATE UPDATE & LIVE LOOP
+      // =========================================================
+      let lastSolarDateKey = '';
+      let cachedSolarData = null;
+
+      function renderTick() {
+        const now = new Date();
+        let parts, tzOffset;
+        try {
+          parts = getZonedParts(now, currentLoc.tz);
+          tzOffset = getTimezoneOffsetMinutes(now, currentLoc.tz);
+        } catch (e) {
+          parts = getZonedParts(now, 'Europe/Tallinn');
+          tzOffset = getTimezoneOffsetMinutes(now, 'Europe/Tallinn');
+        }
+
+        const dateKey = `${parts.year}-${parts.month}-${parts.day}_${currentLoc.lat}_${currentLoc.lng}_${tzOffset}`;
+        if (dateKey !== lastSolarDateKey) {
+          lastSolarDateKey = dateKey;
+          cachedSolarData = computeSolarDay(parts.year, parts.month, parts.day, currentLoc.lat, currentLoc.lng, tzOffset);
+          renderSolarRing(cachedSolarData.arcs);
+
+          document.getElementById('pillMidnightVal').textContent = formatMinutesHHMM(cachedSolarData.summary.midnight);
+          document.getElementById('pillSunriseVal').textContent = formatMinutesHHMM(cachedSolarData.summary.sunrise);
+          document.getElementById('pillNoonVal').textContent = formatMinutesHHMM(cachedSolarData.summary.noon);
+          document.getElementById('pillSunsetVal').textContent = formatMinutesHHMM(cachedSolarData.summary.sunset);
+        }
+
+        const hh = String(parts.hour).padStart(2, '0');
+        const mm = String(parts.minute).padStart(2, '0');
+        digitalTimeText.textContent = `${hh}:${mm}`;
+
+        const secFloat = parts.second + parts.ms / 1000;
+        const minFloat = parts.minute + secFloat / 60;
+        const hourFloat = parts.hour + minFloat / 60;
+        renderHands(hourFloat, minFloat, secFloat);
+      }
+
+      // =========================================================
+      // UI TEXTS & MODALS POPULATION
+      // =========================================================
+      function formatCoordStr(lat, lng) {
+        const ns = lat >= 0 ? 'N' : 'S';
+        const ew = lng >= 0 ? 'E' : 'W';
+        return `${Math.abs(lat).toFixed(4)}° ${ns}, ${Math.abs(lng).toFixed(4)}° ${ew}`;
+      }
+
+      function updateStaticTexts() {
+        const t = DICT[getLang()];
+        document.getElementById('uiTitle').textContent = t.title;
+        document.getElementById('uiHint').textContent = t.hint;
+        if (digitalSubText) digitalSubText.textContent = t.hourMin;
+
+        document.getElementById('pillMidnightLbl').textContent = t.midnight;
+        document.getElementById('pillSunriseLbl').textContent = t.sunrise;
+        document.getElementById('pillNoonLbl').textContent = t.noon;
+        document.getElementById('pillSunsetLbl').textContent = t.sunset;
+
+        document.getElementById('locBadgeText').textContent = `${currentLoc.name.toUpperCase()} 24H`;
+
+        // Solar breakdown modal texts
+        document.getElementById('solarModalTitle').textContent = t.solarModalTitle;
+        document.getElementById('legendSectionTitle').textContent = t.legendSection;
+        document.getElementById('eventsSectionTitle').textContent = t.eventsSection;
+        document.getElementById('solarModalCloseBtn').textContent = t.close;
+
+        // Location modal texts
+        document.getElementById('locModalTitle').textContent = t.locModalTitle;
+        document.getElementById('locModalSub').textContent = t.locModalSub;
+        document.getElementById('detectGeoText').textContent = t.detectGeo;
+        document.getElementById('presetsSectionTitle').textContent = t.presetsSection;
+        document.getElementById('customSectionTitle').textContent = t.customSection;
+        document.getElementById('lblLocName').textContent = t.lblName;
+        document.getElementById('lblLat').textContent = t.lblLat;
+        document.getElementById('lblLng').textContent = t.lblLng;
+        document.getElementById('lblTz').textContent = t.lblTz;
+        document.getElementById('applyCoordsBtn').textContent = t.applyCoords;
+        document.getElementById('locModalCloseBtn').textContent = t.close;
+      }
+
+      function populateSolarModal() {
+        const t = DICT[getLang()];
+        const now = new Date();
+        const parts = getZonedParts(now, currentLoc.tz);
+        const dateStr = `${String(parts.day).padStart(2, '0')}.${String(parts.month).padStart(2, '0')}.${parts.year}`;
+        document.getElementById('solarModalSub').textContent =
+          `${currentLoc.name} · ${formatCoordStr(currentLoc.lat, currentLoc.lng)} · ${dateStr} (${currentLoc.tz})`;
+
+        // 7 colors legend
+        const legendGrid = document.getElementById('colorLegendGrid');
+        legendGrid.innerHTML = '';
+        t.colors.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'legend-item';
+          row.innerHTML = `
+            <span class="legend-swatch" style="background:${item.color};"></span>
+            <span class="legend-text">
+              <span class="legend-name">${item.name}</span>
+              <span class="legend-deg">${item.deg}</span>
+            </span>
+          `;
+          legendGrid.appendChild(row);
+        });
+
+        // 15 astronomical events table
+        const tbody = document.getElementById('eventsTableBody');
+        tbody.innerHTML = '';
+        if (cachedSolarData && cachedSolarData.events) {
+          cachedSolarData.events.forEach(ev => {
+            const tr = document.createElement('tr');
+            const label = t.events[ev.key] || ev.key;
+            const timeFormatted = ev.min === null ? t.neverPhase : formatMinutesHHMM(ev.min);
+            const altLabel = ev.alt ? ev.alt : '';
+            tr.innerHTML = `
+              <td class="ev-cell-swatch"><span class="ev-dot" style="background:${ev.color};"></span></td>
+              <td class="ev-cell-name">${label}</td>
+              <td class="ev-cell-alt">${altLabel}</td>
+              <td class="ev-cell-time">${timeFormatted}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      }
+
+      function populateLocationModal() {
+        document.getElementById('geoStatus').textContent = '';
+        document.getElementById('inputLocName').value = currentLoc.name;
+        document.getElementById('inputLat').value = currentLoc.lat;
+        document.getElementById('inputLng').value = currentLoc.lng;
+        document.getElementById('inputTz').value = currentLoc.tz;
+
+        const grid = document.getElementById('cityPresetsGrid');
+        grid.innerHTML = '';
+        CITY_PRESETS.forEach(city => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'city-btn' + (
+            Math.abs(city.lat - currentLoc.lat) < 0.01 && Math.abs(city.lng - currentLoc.lng) < 0.01 ? ' active' : ''
+          );
+          btn.textContent = city.name;
+          btn.addEventListener('click', () => {
+            saveLocation({ ...city });
+            closeModal('locModal');
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      // =========================================================
+      // MODAL OPEN / CLOSE HANDLERS (X, BACKDROP, ESC, BOTTOM BTN)
+      // =========================================================
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === 'solarModal') populateSolarModal();
+        if (id === 'locModal') populateLocationModal();
+        el.classList.add('is-open');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('is-open');
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-overlay.is-open').forEach(m => m.classList.remove('is-open'));
+      }
+
+      document.getElementById('openSolarModalBtn').addEventListener('click', () => openModal('solarModal'));
+      document.getElementById('openLocModalBtn').addEventListener('click', () => openModal('locModal'));
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      document.querySelectorAll('.modal-overlay').forEach(overlay => {
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeModal(overlay.id);
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeAllModals();
+      });
+
+      // Browser Geolocation Detection
+      document.getElementById('detectGeoBtn').addEventListener('click', () => {
+        const t = DICT[getLang()];
+        const btn = document.getElementById('detectGeoBtn');
+        const statusEl = document.getElementById('geoStatus');
+
+        if (!navigator.geolocation) {
+          statusEl.textContent = t.geoDenied;
+          return;
+        }
+
+        btn.disabled = true;
+        statusEl.textContent = t.detecting;
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            btn.disabled = false;
+            const lat = Number(pos.coords.latitude.toFixed(4));
+            const lng = Number(pos.coords.longitude.toFixed(4));
+            const detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Tallinn';
+            const shortCity = detectedTz.includes('/') ? detectedTz.split('/').pop().replace(/_/g, ' ') : t.myLocation;
+
+            statusEl.textContent = t.geoSuccess;
+            saveLocation({
+              id: 'geo',
+              name: shortCity,
+              lat,
+              lng,
+              tz: detectedTz
+            });
+            closeModal('locModal');
+          },
+          () => {
+            btn.disabled = false;
+            statusEl.textContent = t.geoDenied;
+          },
+          { enableHighAccuracy: false, timeout: 8000 }
+        );
+      });
+
+      // Custom Coordinates Apply
+      document.getElementById('applyCoordsBtn').addEventListener('click', () => {
+        const t = DICT[getLang()];
+        const statusEl = document.getElementById('geoStatus');
+        const name = (document.getElementById('inputLocName').value || '').trim() || 'Custom';
+        const lat = parseFloat(document.getElementById('inputLat').value);
+        const lng = parseFloat(document.getElementById('inputLng').value);
+        const tz = (document.getElementById('inputTz').value || '').trim();
+
+        if (Number.isNaN(lat) || lat < -90 || lat > 90 || Number.isNaN(lng) || lng < -180 || lng > 180) {
+          statusEl.textContent = 'Lat: -90..90, Lng: -180..180';
+          return;
+        }
+
+        try {
+          new Intl.DateTimeFormat('en-GB', { timeZone: tz }).format(new Date());
+        } catch (e) {
+          statusEl.textContent = t.invalidTz;
+          return;
+        }
+
+        saveLocation({ id: 'custom', name, lat, lng, tz });
+        closeModal('locModal');
+      });
+
+      // Sync language switch from shell.js
+      const langObserver = new MutationObserver(() => {
+        updateStaticTexts();
+        if (document.getElementById('solarModal').classList.contains('is-open')) {
+          populateSolarModal();
+        }
+      });
+      langObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+      // Initialize
+      initDialGeometry();
+      updateStaticTexts();
+      renderTick();
+      setInterval(renderTick, 50);
+    })();
+  </script>
+</body>
+</html>
